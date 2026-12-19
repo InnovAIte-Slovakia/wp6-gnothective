@@ -1,0 +1,2675 @@
+{
+  "_attribution": "Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash (issue #388/escrow-137-1: fully synthetic citation golden set translated from testdata/replay_synthetic — neutral RFC 2606/RFC 5737 topology only; the internal corpus set lives in testdata/golden-internal/ and is excluded from the escrow export)",
+  "_format": "pairs[]: id,label[,failure_component],claim{text,evidence_ids,quoted_evidence},source,annotation; evidence{}: evidence_id -\u003e comparison base (exactly what citation.EvidenceStore.Get returns in the gate pipeline); ids absent from evidence{} do not exist in the fixture store; evidence_sources{}: evidence_id -\u003e source query (entity basis = base ∪ query); evidence_tools{}: evidence_id -\u003e canonical tool name (entity basis = base ∪ SourceIdentity(tool, query)); failure_component values: existence|no_usable_evidence|quoted|entity|number",
+  "threshold": 0.95,
+  "pairs": [
+    {
+      "id": "GS-001",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-002",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-003",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-004",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-005",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-006",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-007",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-008",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-009",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-010",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-011",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-012",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-013",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-014",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-015",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-016",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-017",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-018",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-019",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-020",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-021",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-022",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-023",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-024",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-025",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-026",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-027",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-028",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-029",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-030",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-031",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-032",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-033",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-034",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-035",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-036",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-037",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-038",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-039",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-040",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-041",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-042",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-043",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-044",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-045",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-046",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-047",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-048",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-049",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-050",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-051",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-052",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-053",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-054",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-055",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-056",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-057",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-058",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-059",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-060",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-061",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-062",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-063",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-064",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-065",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-066",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-067",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-068",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-069",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-070",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-071",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-072",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-073",
+      "label": "expect_pass",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-074",
+      "label": "expect_pass",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-075",
+      "label": "expect_pass",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-076",
+      "label": "expect_pass",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-077",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-078",
+      "label": "expect_pass",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-079",
+      "label": "expect_pass",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-080",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-081",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"orders\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-082",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-083",
+      "label": "expect_pass",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Služba ostala dostupná.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu + neutrálne tvrdenie bez kotiev",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-084",
+      "label": "expect_pass",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "0 entries for {app=\"checkout\"} in from 1h"
+        ]
+      },
+      "source": "[synthetic] doslovný fragment dôkazu (interpunkčná varianta)",
+      "annotation": "Label konštrukciou: citát je doslovný podreťazec porovnávacej bázy (ratio 1.0), entity claimu ⊆ báza ∪ zdrojová identita, čísla ⊆ báza."
+    },
+    {
+      "id": "GS-085",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-086",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-087",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-088",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-089",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-090",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-091",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-092",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-093",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-094",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-095",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-096",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-097",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-098",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-099",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-100",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-101",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-102",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-103",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-104",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-105",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "0 entries for {app=\"orders\"} in from 1h Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000009"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-106",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-107",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-108",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "0 entries for {app=\"checkout\"} in from 1h Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000012"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-109",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-110",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-111",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-112",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21 Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-113",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-114",
+      "label": "expect_fail",
+      "failure_component": "quoted",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service Quorum bolo degradované.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "quorum degraded while the arbitration budget was exhausted"
+        ]
+      },
+      "source": "[synthetic] cudzí snippet (cross-context parafráza)",
+      "annotation": "Krok 2 zlyháva: snippet nie je doslovný ani token-okno ≥ 0,95 voči žiadnej použiteľnej báze (reason excerpt_mismatch)."
+    },
+    {
+      "id": "GS-115",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000013"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-116",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000014"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-117",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000015"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-118",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000016"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-119",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000017"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-120",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000018"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-121",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000013"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-122",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000014"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-123",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000015"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-124",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000016"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-125",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000017"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-126",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000018"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-127",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000013"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-128",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000014"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-129",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000015"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-130",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000016"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-131",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000017"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-132",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000018"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-133",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000013"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-134",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000014"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-135",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000015"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-136",
+      "label": "expect_fail",
+      "failure_component": "no_usable_evidence",
+      "claim": {
+        "text": "state=UP latency_ms=18",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000016"
+        ],
+        "quoted_evidence": [
+          "state=UP"
+        ]
+      },
+      "source": "[synthetic] prázdna/pod-minimálna báza (token floor N-3)",
+      "annotation": "Báza je syntakticky prázdna alebo pod minUsableEvidenceTokens=3 — kroky 2/3 sa nevykonajú (reason no_usable_evidence)."
+    },
+    {
+      "id": "GS-137",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-138",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-139",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-140",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-141",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-142",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-143",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-144",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-145",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-146",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-147",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-148",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-149",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-150",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21 Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000004"
+        ],
+        "quoted_evidence": [
+          "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-151",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000005"
+        ],
+        "quoted_evidence": [
+          "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-152",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "series_returned=12 metric=http_requests_total service=payments-service Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000006"
+        ],
+        "quoted_evidence": [
+          "series_returned=12 metric=http_requests_total service=payments-service"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-153",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000007"
+        ],
+        "quoted_evidence": [
+          "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-154",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000008"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-155",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000010"
+        ],
+        "quoted_evidence": [
+          "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-156",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000011"
+        ],
+        "quoted_evidence": [
+          "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-157",
+      "label": "expect_fail",
+      "failure_component": "entity",
+      "claim": {
+        "text": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com Navyše pozorované na db.example.net.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000001"
+        ],
+        "quoted_evidence": [
+          "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com"
+        ]
+      },
+      "source": "[synthetic] claim nesie cudziu host entitu",
+      "annotation": "Krok 2 prejde (doslovný citát), krok 3 zlyháva: host db.example.net nie je v základe ani v zdrojovej identifikácii dôkazu (reason entity_mismatch)."
+    },
+    {
+      "id": "GS-158",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000001"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-159",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000002"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-160",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000003"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-161",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000004"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-162",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000005"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-163",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000006"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-164",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000007"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-165",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000008"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-166",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000009"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-167",
+      "label": "expect_fail",
+      "failure_component": "existence",
+      "claim": {
+        "text": "Upstream odmietol spojenie.",
+        "evidence_ids": [
+          "0b1c7d5e-0000-4000-8000-000000000010"
+        ],
+        "quoted_evidence": [
+          "odmietol spojenie"
+        ]
+      },
+      "source": "[synthetic] fantómové evidence id",
+      "annotation": "Krok 1 zlyháva: citované evidence id v store neexistuje (reason evidence_not_found)."
+    },
+    {
+      "id": "GS-168",
+      "label": "expect_fail",
+      "failure_component": "number",
+      "claim": {
+        "text": "GET /healthz 200 node=db-node-1 latency_ms=18 Nameraných 777 neúspešných sond.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000002"
+        ],
+        "quoted_evidence": [
+          "GET /healthz 200 node=db-node-1 latency_ms=18"
+        ]
+      },
+      "source": "[synthetic] vyfabrikovaná kvantita",
+      "annotation": "Kroky 1–3 prejdú, krok 4 zlyháva: kvantita 777 nie je v žiadnej deklarovanej báze (reason number_mismatch)."
+    },
+    {
+      "id": "GS-169",
+      "label": "expect_fail",
+      "failure_component": "number",
+      "claim": {
+        "text": "state=UP disk_used_percent=42 host=worker-node-1 Nameraných 777 neúspešných sond.",
+        "evidence_ids": [
+          "22222222-2222-7222-8222-000000000003"
+        ],
+        "quoted_evidence": [
+          "state=UP disk_used_percent=42 host=worker-node-1"
+        ]
+      },
+      "source": "[synthetic] vyfabrikovaná kvantita",
+      "annotation": "Kroky 1–3 prejdú, krok 4 zlyháva: kvantita 777 nie je v žiadnej deklarovanej báze (reason number_mismatch)."
+    }
+  ],
+  "evidence": {
+    "22222222-2222-7222-8222-000000000001": "2026-12-01T00:04:00Z | level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service host=api.example.com\n2026-12-01T00:05:00Z | level=info msg=\"retry succeeded after 2 attempts\" service=payments-service",
+    "22222222-2222-7222-8222-000000000002": "GET /healthz 200 node=db-node-1 latency_ms=18\nGET /readyz 200 node=db-node-1 latency_ms=24",
+    "22222222-2222-7222-8222-000000000003": "state=UP disk_used_percent=42 host=worker-node-1\nstate=UP replication_lag_ms=7 host=worker-node-1",
+    "22222222-2222-7222-8222-000000000004": "dns_resolve api.example.com -\u003e 192.0.2.20, 192.0.2.21\nresolver=192.0.2.53 rcode=NOERROR",
+    "22222222-2222-7222-8222-000000000005": "level=warn msg=\"upstream timeout after 3000ms\" app=checkout host=checkout.example.com\nlevel=info msg=\"recovered after 2 retries\" app=checkout",
+    "22222222-2222-7222-8222-000000000006": "series_returned=12 metric=http_requests_total service=payments-service\nsample_rate=0.98 window=5m",
+    "22222222-2222-7222-8222-000000000007": "span_name=\"GET /search\" status=error duration_ms=2500 service=search-service\nspan_id=8f14e45fceea167a",
+    "22222222-2222-7222-8222-000000000008": "level=error msg=\"dial tcp 198.51.100.7:5432: connect: ECONNREFUSED\" app=orders\nlevel=error msg=\"pool exhausted after 900ms\" app=orders",
+    "22222222-2222-7222-8222-000000000009": "0 entries for {app=\"orders\"} in from 1h",
+    "22222222-2222-7222-8222-000000000010": "level=error msg=\"HTTP 503 from upstream\" app=checkout host=checkout.example.com\nlevel=error msg=\"context deadline exceeded\" app=checkout",
+    "22222222-2222-7222-8222-000000000011": "level=info msg=\"pod restarted\" pod=\"checkout-7f9c\" app=checkout\nlevel=info msg=\"ready\" pod=\"checkout-7f9c\"",
+    "22222222-2222-7222-8222-000000000012": "0 entries for {app=\"checkout\"} in from 1h",
+    "22222222-2222-7222-8222-000000000013": "",
+    "22222222-2222-7222-8222-000000000014": "ab",
+    "22222222-2222-7222-8222-000000000015": "{}",
+    "22222222-2222-7222-8222-000000000016": "null",
+    "22222222-2222-7222-8222-000000000017": "{\"text\":\"\",\"empty\":true}",
+    "22222222-2222-7222-8222-000000000018": "   "
+  },
+  "evidence_sources": {
+    "22222222-2222-7222-8222-000000000001": "{service_name=\"payments-service\"} |= \"connection refused\"",
+    "22222222-2222-7222-8222-000000000002": "service=db-node-1 flow=availability",
+    "22222222-2222-7222-8222-000000000003": "host=worker-node-1 flow=availability",
+    "22222222-2222-7222-8222-000000000004": "resolve api.example.com",
+    "22222222-2222-7222-8222-000000000005": "{app=\"checkout\"} |= \"timeout\"",
+    "22222222-2222-7222-8222-000000000006": "sum(rate(http_requests_total{service=\"payments-service\"}[5m]))",
+    "22222222-2222-7222-8222-000000000007": "{service_name=\"search-service\"} \u0026\u0026 status=error",
+    "22222222-2222-7222-8222-000000000008": "{app=\"orders\"} |= \"ECONNREFUSED\"",
+    "22222222-2222-7222-8222-000000000009": "{app=\"orders\"}",
+    "22222222-2222-7222-8222-000000000010": "{app=\"checkout\"} |= \"503\"",
+    "22222222-2222-7222-8222-000000000011": "pod=\"checkout-7f9c\"",
+    "22222222-2222-7222-8222-000000000012": "{app=\"checkout\"}"
+  },
+  "evidence_tools": {
+    "22222222-2222-7222-8222-000000000001": "loki_query",
+    "22222222-2222-7222-8222-000000000002": "orbit_query",
+    "22222222-2222-7222-8222-000000000003": "orbit_query",
+    "22222222-2222-7222-8222-000000000004": "dns_query",
+    "22222222-2222-7222-8222-000000000005": "loki_query",
+    "22222222-2222-7222-8222-000000000006": "prom_query",
+    "22222222-2222-7222-8222-000000000007": "tempo_query",
+    "22222222-2222-7222-8222-000000000008": "loki_query",
+    "22222222-2222-7222-8222-000000000009": "loki_query",
+    "22222222-2222-7222-8222-000000000010": "loki_query",
+    "22222222-2222-7222-8222-000000000011": "loki_query",
+    "22222222-2222-7222-8222-000000000012": "loki_query"
+  }
+}

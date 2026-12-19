@@ -1,0 +1,22 @@
+WHAT IS HAPPENING
+UNCONFIRMED — valuable finding
+The net anomaly on the argocd and harbor pair is benign: harbor-nginx returns HTTP 401 to the initial tags/list request, which is Harbor's standard token-auth challenge.
+verdict: UNPROVEN
+severity: high
+impact (services): argocd, harbor
+quorum: full
+needs a deeper investigation that gnothective cannot perform
+survivor hyp-1: evidence ev-1: https://gnothective.example/investigations/0190a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b/evidence/ev-1
+[Open in GUI] https://gnothective.example/investigations/0190a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b
+[Problem] https://gnothective.example/problems/5f0f0e4a-1c1c-4f5e-9c3a-2b1d0e9f8a7b
+[Review queue] https://gnothective.example/review-queue
+WHY WE BELIEVE IT
+• „tags/list HTTP/1.1" 200 337" — The same tags/list request returns 200 after token fetch
+• „no 5xx responses" — No 5xx responses and no errors are present in the window
+• „/service/token 200" — argocd-repo-server successfully authenticates and pulls
+CONFIDENCE 0.72
+WHAT TO CHECK
+- Confirm harbor-nginx still returns 200 for /service/token.
+- Suppress alerts on 401 responses followed by a 200 token fetch.
+Not seen: k8s_read, loki_label_values (data coverage: 50 %)
+Detail: https://gnothective.example/investigations/0190a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b

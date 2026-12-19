@@ -1,0 +1,132 @@
+{{/*
+  wall.html — NOC wall-display `GET /?wall=1` (audit
+  2026-11-22 commit af16bc8). Samostatný minimálny dokument: NEvolá "layout"
+  (ten by na stenu priniesol search/sign-out formuláre, user menu a footer —
+  wall je čítací režim s 0 formulármi), takže si kreslí vlastné <html>/<body>.
+
+  Dátový model = guiDashboardData (rovnaká assembly ako dashboard, 0 nových
+  query — M2). KPI pás + statusband renderuje ZDIEĽANÝ blok "dashboardKPI"
+ (partials.html) — jediný zdroj čísel (PIT-2026-1121-004). V wall režime blok
+  nenesie vlastný polling (payload.Wall), lebo celý #wall-root sa obnovuje
+  raz za 15 s — dva súbežné swapy v jednom cykle by boli duplicitný request.
+
+  Refresh: hx-get="/?wall=1" + every 15s + hx-select="#wall-root" +
+  hx-target="#wall-root" + hx-swap="outerHTML" — vymieňa sa LEN #wall-root,
+  takže <html>/<body> pozadie (a tým ani prebliknutie pozadia) sa nemení
+  a klientský JS stav prežije swap.
+
+  Layout (AK): vľavo najnovšie verdikty + P1 zdroje, vpravo bežiace
+  investigácie + "Waiting for you" (count + nearest expiry) + exit link
+  (data-testid wall-exit → "/"). Riadky sú capnuté (8/5/5), aby obsah reálne
+  sedel do 900 px výšky — žiadny vertikálny scroll (nie je to skrytý overflow).
+
+  Read-only: 0 <form>, 0 hx-post, žiadne mutation controls.
+*/}}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ .Theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wall display · gnothective</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="wall-mode" data-screen="wall">
+<div class="wall-shell">
+{{/* Koreň wall režimu: id je cieľom hx-select aj hx-target, data-testid je
+     kontrakt testov (test_74_wall.py: wall-root). Atribúty sa po swape
+     re-kreujú serverom, takže polling pokračuje aj po výmene. */}}
+<div id="wall-root" data-testid="wall-root" class="wall-root"
+     hx-get="/?wall=1" hx-trigger="every 15s" hx-select="#wall-root"
+     hx-target="#wall-root" hx-swap="outerHTML">
+<h1 class="sr-only">gnothective wall display</h1>
+
+{{ if .Payload }}
+
+{{ template "dashboardKPI" . }}
+
+<div class="wall-grid">
+  <div class="wall-col">
+    <section class="panel" data-testid="wall-verdicts" aria-label="Latest verdicts">
+      <div class="panel-h"><span class="t">Latest verdicts</span><span class="r">top 8 · click = detail</span></div>
+      {{ if .Payload.VerdictRows }}
+      <ul class="wall-list">
+      {{ range $i, $r := .Payload.VerdictRows }}{{ if lt $i 8 }}
+        <li class="wall-row">
+          <span class="wall-row-chip">{{ if $r.Verdict }}{{ verdictBadge $r.Verdict }}{{ else }}<span class="verdict-none">—</span>{{ end }}</span>
+          <a class="wall-row-text" href="/investigations/{{ $r.ID }}" title="{{ $r.Sentence }}">{{ $r.Sentence }}</a>
+          <span class="wall-row-meta">{{ if $r.Band }}{{ bandTag $r.Band }}{{ else }}—{{ end }} · {{ guiTimeHTML $r.FinishedAt }}</span>
+        </li>
+      {{ end }}{{ end }}
+      </ul>
+      {{ else }}
+      <p class="placeholder">No finished investigations (—).</p>
+      {{ end }}
+    </section>
+
+    <section class="panel" data-testid="wall-p1" aria-label="Active P1 sources">
+      <div class="panel-h"><span class="t">P1 sources</span><span class="r">top 5 · active</span></div>
+      {{ if .Payload.ActiveP1 }}
+      <ul class="wall-list">
+      {{ range $i, $p := .Payload.ActiveP1 }}{{ if lt $i 5 }}
+        <li class="wall-row">
+          <span class="wall-row-chip"><span class="chip sev-{{ guiDash $p.Severity }}">{{ guiDash $p.Severity }}</span></span>
+          <a class="wall-row-text" href="/problems/{{ $p.ID }}" title="{{ $p.Fingerprint }}"><code>{{ guiTrunc $p.Fingerprint 36 }}</code></a>
+          <span class="wall-row-meta">×{{ $p.RecurrenceCount }} · {{ guiScore $p.PriorityScore }}</span>
+        </li>
+      {{ end }}{{ end }}
+      </ul>
+      {{ else }}
+      <p class="placeholder">No active P1 problems (—).</p>
+      {{ end }}
+    </section>
+  </div>
+
+  <div class="wall-col">
+    <section class="panel" data-testid="wall-running" aria-label="Running investigations">
+      <div class="panel-h"><span class="t">Running investigations</span><span class="r">live · step</span></div>
+      {{ if .Payload.RunningInvests }}
+      <ul class="wall-list">
+      {{ range $i, $inv := .Payload.RunningInvests }}{{ if lt $i 5 }}
+        <li class="wall-row">
+          <span class="wall-row-chip"><span class="chip state-{{ guiDash $inv.State }}">{{ guiDash $inv.State }}</span></span>
+          <a class="wall-row-text" href="/investigations/{{ $inv.ID }}" title="{{ $inv.ProblemClusterID }}"><code>{{ guiTrunc $inv.ProblemClusterID 28 }}</code></a>
+          <span class="wall-row-meta">{{ guiTimeHTML $inv.StartedAt }}</span>
+        </li>
+      {{ end }}{{ end }}
+      </ul>
+      {{ else }}
+      <p class="placeholder">Nothing is running (—).</p>
+      {{ end }}
+    </section>
+
+    {{/* „Waiting for you": pravdivý pending počet fronty revízie (ten istý
+         COUNT(*) ako nav badge, 0 nových query) + najbližšia expirácia z toho
+         istého statusband snapshotu; zároveň jediné interaktívne prvky steny:
+         odkaz do fronty a exit link (testid wall-exit, href="/"). */}}
+    <section class="panel" data-testid="wall-waiting" aria-label="Waiting for you">
+      <div class="panel-h"><span class="t">Waiting for you</span><span class="r">review queue</span></div>
+      <div class="wall-waiting">
+        <span class="wall-big" data-testid="wall-review-count">{{ if .Payload.Statusband.ReviewPendingKnown }}{{ .Payload.Statusband.ReviewPending }}{{ else }}—{{ end }}</span>
+        <div class="wall-waiting-meta">
+          <span class="k">pending review items</span>
+          <span class="v">nearest expiry {{ if .Payload.Statusband.NearestExpiryIn }}{{ guiHumanDur .Payload.Statusband.NearestExpiryIn.Seconds }}{{ else }}—{{ end }}</span>
+          <a class="wall-row-text" href="/review-queue" title="Decisions happen exclusively in the review queue">→ Review queue</a>
+        </div>
+        <a class="wall-exit" data-testid="wall-exit" href="/" title="Exit wall display and return to the overview">Exit wall display</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+{{ else }}
+<p class="placeholder">Dashboard data unavailable.</p>
+{{ end }}
+</div>
+</div>
+{{/* htmx 2.0.11 vendored (bez CDN, bez Alpine). app.js sa
+     zámerne NEnačítava: wall nepotrebuje klávesové skratky ani relatívne časy
+     (server renderuje guiTimeHTML) a app.js gzip budget zostáva nedotknutý. */}}
+<script src="/static/htmx.min.js"></script>
+</body>
+</html>
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->

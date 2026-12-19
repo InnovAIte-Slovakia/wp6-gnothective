@@ -1,0 +1,175 @@
+{{/*
+ layout.html - base chrome for every gnothective GUI view.
+
+  Server-rendered Go html/template. Child views (dashboard/problems/.../admin)
+  override the "title" and "body" blocks and then invoke {{ template "layout" . }}.
+
+  Navigation is role-gated: each section below is annotated with its minimum
+ role. The server renders a section only when the
+  authenticated session role qualifies (UX gate); the API re-enforces the role
+  on every data call (security gate - GUI is not a security boundary). The
+  concrete {{ if }} guards are wired in S3 alongside the session store.
+
+  NO external URLs anywhere: HTMX (+ its htmx-ext-sse extension), app.js and
+ app.css are served from /static (embedded, no CDN).
+*/}}
+{{ define "layout" }}<!DOCTYPE html>
+<html lang="en" data-theme="{{ .Theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ block "title" . }}gnothective{{ end }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-screen="{{ .View }}">
+  {{/* ---- app shell header (v1.2 §4): 48 px lišta — brand,
+       4 taby (Prehľad · Problémy · Review N · Správa), deps glyfy, hľadanie,
+       user menu. Staré odkazy Kvalita/Admin z nav ZMIZLI. R7:
+       tab „Správa" mieri na konsolidovanú obrazovku /sprava (staré GET
+       /config /admin /quality 302 na /sprava#<sekcia>). Žiadna nová
+       bezpečnostná hranica: guardy sú server-side (guiGuard). ---- */}}
+  <header class="topbar">
+    <a class="brand" href="/">gnothective</a>
+
+    {{/* ---- 4 taby (viewer+; Správa editor+) ---- */}}
+    {{ if ge .Level 1 }}
+    <nav class="topbar-tabs" aria-label="Primary">
+      <a class="tab" href="/" data-testid="nav-prehlad"{{ if eq .View "dashboard" }} aria-current="page"{{ end }}>Overview</a>
+      <a class="tab" href="/problems" data-testid="nav-problemy"{{ if eq .View "problems" }} aria-current="page"{{ end }}>Problems</a>
+      {{/* review queue (S5): viewer+ číta frontu, akcie sú
+           editor+ a gateuje ich server-side guiActionGuard — tab je preto
+           viditeľný už pre viewerov (UX vrstva, nie bezpečnostná hranica).
+           Badge = PRAVDIVÝ COUNT(*) pending (ReviewKnown=false ⇒
+           badge sa nevykreslí — úprimná neprítomnosť, žiadna falošná nula). */}}
+      <a class="tab" href="/review-queue" data-testid="nav-review"{{ if eq .View "reviewqueue" }} aria-current="page"{{ end }}>Review{{ if .NavCounts.ReviewKnown }} <span class="nav-count" data-testid="nav-review-count">{{ .NavCounts.ReviewPending }}</span>{{ end }}</a>
+      {{/* API access guide — viditeľný pre každú prihlásenú
+           rolu LEN keď je auth namontovaný (.APIAccess z guiGuard); bez issuera
+           odkaz AJ sekcia zmiznú (server-side render, UX vrstva). */}}
+      {{ if .APIAccess }}<a class="tab" href="/api-access" data-testid="nav-api-access"{{ if eq .View "apiaccess" }} aria-current="page"{{ end }}>API</a>{{ end }}
+      {{ if ge .Level 2 }}<a class="tab" href="/sprava" data-testid="nav-sprava"{{ if eq .View "sprava" }} aria-current="page"{{ end }}>Operations</a>{{ end }}
+    </nav>
+    {{ end }}
+
+ {{/* ---- health chip (D2, F-803): deps glyfy ● ◐ ○ + textový
+         názov + outbox pending badge, server-render z .HealthChip (guiGuard choke
+         point, ten istý HealthStatus() seam čo /admin), 0 JS (M3). Klik = /admin
+         drill-down len pre admin+ (nižšia rola vidí badge ako
+         neodkazový indikátor — .OutboxBadgeAdminLink). ---- */}}
+    {{ if ge .Level 1 }}{{ template "navHealthChip" .HealthChip }}{{ end }}
+
+    {{/* ---- hľadanie: pole je
+         focusovateľné (`/` = fokus, krok 2) a písanie doňho nesmie
+         spúšťať skratky (editable guard v app.js). Endpoint na globálne hľadanie
+         stále neexistuje — odoslanie formulára ostáva nedoriešené, TODO(UI-16):
+         napojiť na textový filter problémov. Enable je zámerná odchýlka od
+         MR-4 (disabled pole by `/` ani „j" netestovalo). ---- */}}
+    <form class="topbar-search" role="search" action="/problems" method="get">
+      <input type="search" name="q" placeholder="Search…" aria-label="Search" data-testid="search-input">
+    </form>
+
+ {{/* ---- user dropdown (D1): iniciály + email + rola + téma toggle + explicit Sign out (POST /logout). Zero-JS <details> (P5), žiadny inline/hx JS ---- */}}
+    <details class="user-menu">
+      <summary class="user-chip">
+        <span class="user-avatar" aria-hidden="true">{{ guiInitials .Email }}</span>
+        <span class="user-name">{{ if .Email }}{{ .Email }}{{ else }}guest{{ end }}</span>
+        <span class="user-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="user-dropdown">
+        <div class="user-summary">
+          <span class="user-avatar" aria-hidden="true">{{ guiInitials .Email }}</span>
+          <div class="user-summary-text">
+            <div class="user-name">{{ if .Email }}{{ .Email }}{{ else }}guest{{ end }}</div>
+            <div class="user-role">{{ if .Role }}{{ .Role }}{{ else }}guest{{ end }}</div>
+          </div>
+        </div>
+        {{/* téma toggle (D3): server-render aktívny stav (✓ na aktívnej téme), POST /theme, hodnota = opačná téma (prepne), žiadny JS/FOUC ---- */}}
+        <form method="post" action="/theme" class="theme-toggle">
+          <input type="hidden" name="theme" value="{{ if eq .Theme "light" }}dark{{ else }}light{{ end }}">
+          <button type="submit" class="theme-btn" title="Active {{ if eq .Theme "light" }}light{{ else }}dark{{ end }} theme — click to switch">
+            <span class="theme-name">{{ if eq .Theme "light" }}Light{{ else }}Dark{{ end }}</span>
+            <span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+        </form>
+ {{/* explicit Sign out (D1, POST /logout) */}}
+        <form method="post" action="/logout" class="logout-form">
+          <button type="submit" class="btn btn-ghost user-logout">Sign out</button>
+        </form>
+      </div>
+    </details>
+  </header>
+
+  {{/* ---- notifikačný banner (D5, AK-2): globálna zóna
+       layoutu, server-render, 0 JS / 0 hx-*. Zobrazí sa, keď seam
+       guiHealthChipFrom označí notifikácie ako nedoručované (eskalovaný
+       výpadok doručovania alebo dead-letter riadky); text je doslovný
+       „notifications not delivered", dôvod (ak existuje) ide za pomlčku.
+       Klik = /admin drill-down na outbox kartu. ---- */}}
+  {{ if and (ge .Level 1) .HealthChip.NotificationsUndelivered }}
+  <div class="warn-banner" role="alert">
+    <span aria-hidden="true">⚠</span>
+    notifications not delivered{{ with .HealthChip.Reason }} — {{ . }}{{ end }}
+  </div>
+  {{ end }}
+
+  <main>
+    {{ block "body" . }}{{ end }}
+  </main>
+
+  {{/* toast stack (P3 §6.1): empty server-render live region;
+       toasts are appended by htmx (beforeend:#toast-stack) or by app.js copy
+       feedback; app.js auto-dismisses [data-toast-duration] toasts. */}}
+  <output id="toast-stack" class="toast-stack" aria-live="polite"></output>
+
+  {{/* kbdhelp (P3 S2, prestavané, scope per
+       obrazovka): <dialog> je len kontajner. Riadky renderuje
+       app.js pri otvorení Z REGISTRA skratiek (window.__keyRegistry) a len pre
+       akcie s handlerom, takže zoznam nemôže inzerovať akciu bez handlera
+       (chyba prototypu K-6); `s` sa nikdy neukáže (neexistuje v M7), `p` áno
+       (claim je implementovaný v UI-10). Otvára `?` alebo
+       [data-open-cheatsheet]; Esc / × zavrú natívne. Žiadne statické riadky —
+       jediný zdroj pravdy je register (D5). */}}
+  <dialog id="cheatsheet" class="cheatsheet" data-testid="kbdhelp-dialog">
+    <div class="cheatsheet-head">
+      <h2 id="cheatsheet-title">Keyboard shortcuts</h2>
+      <button type="button" class="btn-ghost btn-sm cheatsheet-close" data-cheatsheet-close aria-label="Close">×</button>
+    </div>
+    <table class="cheatsheet-keys">
+      <thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead>
+      <tbody><!-- renderuje app.js: renderKbdHelp() z window.__keyRegistry --></tbody>
+    </table>
+    <p class="muted">Press <kbd>Esc</kbd> to close.</p>
+  </dialog>
+
+  {{/* footer hint (P3 S2): viewer-visible, static; the ? button
+       opens the cheatsheet via app.js [data-open-cheatsheet] delegation (zero
+       inline JS). */}}
+  <footer class="app-footer">
+    Shortcuts:
+    <button type="button" class="btn btn-ghost btn-sm" data-open-cheatsheet aria-haspopup="dialog" aria-controls="cheatsheet" aria-label="Keyboard shortcuts">?</button>
+  </footer>
+
+  {{/* Embedded client libs: /static/*, never a CDN. */}}
+  <script src="/static/htmx.min.js"></script>
+  {{/* htmx SSE extension (htmx-ext-sse 2.2.4, 0BSD) - powers the UC-04 live stream
+       pane on investigation_detail.html (S3). Loaded after htmx so it can
+       register the "sse" extension via htmx.defineExtension. */}}
+  <script src="/static/htmx-ext-sse.min.js"></script>
+  {{/* app.js interaction layer (P3 S2, registry):
+       vanilla JS, no build step, no framework. Klávesový REGISTER (1–4 / g d /
+       g p / j / k / i / a / / / Esc / ?) s kontextom obrazovky z
+       <body data-screen>, kbdhelp generovaný z registra, copy-to-clipboard,
+       relative-time upgrade of <time datetime>, toast auto-dismiss. Loaded with
+       defer (after htmx + sse ext); zero inline JS. */}}
+  <script src="/static/app.js" defer></script>
+</body>
+</html>{{ end }}
+
+
+
+
+
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

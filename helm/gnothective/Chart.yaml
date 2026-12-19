@@ -1,0 +1,14 @@
+apiVersion: v2
+name: gnothective
+description: A cognitive alert-triage backend (LLM-driven agent loop) for Kubernetes.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+# Kubernetes floor: the chart relies on stable apps/v1 + networking.k8s.io/v1
+# rbac-free manifests and on the distroless nonroot pod security context.
+kubeVersion: ">=1.28.0-0"
+# chart-bump contract (E-V4, frozen spec): the CI job chart-bump bumps
+# .version + .appVersion (TAG minus v) and values .image.tag (full vX.Y.Z) via
+# yq. Initial 0.1.0 / image.tag v0.1.0 = concrete pins, never a mutable :latest.
+#
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash

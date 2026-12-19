@@ -1,0 +1,93 @@
+{{/*
+  quality.html - sekcia #kvalita obrazovky /sprava (pôvodná
+  obrazovka sa stala partialom; GET /quality → 302 /sprava#kvalita).
+  MINIMUM REQUIRED ROLE: viewer+ (read); POST /quality/arbitration/run is
+  editor+ and is gated server-side by guiActionGuard (layout never decides
+  who may act).
+
+  Block "spravaKvalita" dostáva guiViewData s Payload = guiQualityData
+  (guiSectionData obal):
+    Available bool (read seam mounted; false ⇒ honest absence, never a 500)
+    Run       guiQualityRunStatus {Running, StartedBy, StartedAt, LastError}
+    Latest    *guiQualityArbitration (nil = žiadny uložený beh / seam absent)
+    ActionErr string (trigger/read failure banner; empty = none)
+  Plain HTML only: one POST trigger form. NO hx-* attributes and NO inline JS
+  (rule for form views); success = 303, failure = re-render with the
+  ActionErr banner.
+*/}}
+{{ define "spravaKvalita" }}
+<section class="panel" id="kvalita" data-testid="sprava-kvalita">
+<div class="panel-h"><h2 class="t">Quality</h2>{{ if .Payload.Available }}<span class="r">arbitration · corpus</span>{{ end }}</div>
+<div class="panel-b">
+{{ if .Payload }}
+
+{{/* banner: trigger failure or read failure (server-side text) */}}
+{{ if .Payload.ActionErr }}
+<div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+
+{{ if .Payload.Available }}
+{{/* krok 3: každá sekcia obrazovky = JEDEN .panel s .panel-h a
+     hairline oddeľovačmi vnútri — žiadne .card v .card. Podsekcie nesú mono
+     mikrolabel (.sprava-sec-h), texty a kontrakty zostávajú nezmenené. */}}
+<div class="sprava-sec">
+  <h3 class="sprava-sec-h">Run state</h3>
+  <p class="muted">Run: {{ if .Payload.Run.Running }}running{{ else }}not running{{ end }} · Started by {{ guiDash .Payload.Run.StartedBy }} · Started {{ .Payload.Run.StartedAt }}</p>
+  {{ if .Payload.Run.LastError }}<p class="muted">Last error: {{ .Payload.Run.LastError }}</p>{{ end }}
+</div>
+
+<div class="sprava-sec">
+  <h3 class="sprava-sec-h">Last arbitration</h3>
+  {{ if .Payload.Latest }}
+  <table class="table">
+    <tbody>
+      <tr><th scope="row">ID</th><td>{{ .Payload.Latest.ID }}</td></tr>
+      <tr><th scope="row">Created</th><td>{{ .Payload.Latest.CreatedAt }}</td></tr>
+      <tr><th scope="row">Corpus digest</th><td><code>{{ .Payload.Latest.CorpusDigest }}</code></td></tr>
+      <tr><th scope="row">Scope</th><td>{{ guiDash .Payload.Latest.Scope }}</td></tr>
+      <tr><th scope="row">Model</th><td>{{ guiDash .Payload.Latest.Model }}</td></tr>
+      <tr><th scope="row">M1a / M1b / M8</th><td>{{ .Payload.Latest.M1a }} / {{ .Payload.Latest.M1b }} / {{ .Payload.Latest.M8 }}</td></tr>
+      <tr><th scope="row">False PROVEN ID</th><td>{{ .Payload.Latest.FalseProvenIDs }}</td></tr>
+      <tr><th scope="row">Missed PROVEN ID</th><td>{{ .Payload.Latest.MissedProvenIDs }}</td></tr>
+      <tr><th scope="row">Entry count</th><td>{{ .Payload.Latest.Entries }}</td></tr>
+      <tr><th scope="row">Actor</th><td>{{ guiDash .Payload.Latest.Actor }}</td></tr>
+      <tr><th scope="row">Note</th><td>{{ guiDash .Payload.Latest.Note }}</td></tr>
+    </tbody>
+  </table>
+  {{ else }}
+  <p class="placeholder">No stored arbitration run.</p>
+  {{ end }}
+</div>
+{{ else }}
+<p class="placeholder">Quality data unavailable (-).</p>
+{{ end }}
+
+{{/* akcia len editor+ (UX gate, mirror review_queue.html); POST route aj tak
+     vynucuje guiActionGuard server-side — GUI nie je bezpečnostná hranica */}}
+{{ if ge $.Level 2 }}
+<div class="sprava-sec">
+  <h3 class="sprava-sec-h">Run arbitration</h3>
+  <form method="post" action="/quality/arbitration/run" class="stack">
+    <label>Model (optional)
+      <input type="text" name="model" maxlength="200" placeholder="Default from GNOT_ARBITER_MODEL">
+    </label>
+    <label>Scope
+      <select name="scope">
+        <option value="">Default (proven)</option>
+        <option value="proven">proven — only PROVEN investigations</option>
+        <option value="all">all — including non-PROVEN investigations</option>
+      </select>
+    </label>
+    <button type="submit" class="btn">Run arbitration</button>
+  </form>
+</div>
+{{ end }}
+
+{{ else }}
+<p class="placeholder">Quality data unavailable (-).</p>
+{{ end }}
+</div>
+</section>
+{{ end }}
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

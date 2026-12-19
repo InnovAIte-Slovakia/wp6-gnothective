@@ -1,0 +1,71 @@
+{
+  "_attribution": "Generated/modified by AI Kilo, used model gti-litellm/ornith-1.5 (issue #165/T-921 S3: golden set procesných párov — kalibrácia L3 hrany proc↔proc, FP<0.10/FN<0.05 release gate; deterministický, offline)",
+  "_format": "pairs[]: id, label=expect_merge|expect_no_merge, a/b {flow, category, proc, offset_minutes} (offset od t0 fixture testu), source, annotation. Labels = ground truth KONŠTRUKCIOU (nikdy odvodené z behu gate). proc = hodnota `proc:` kotvy (normalizovaný flow, F-105). Harness počíta FP/FN naprieč VŠETKÝMI pármi súboru.",
+  "window_minutes": 30,
+  "pairs": [
+    {
+      "id": "PP-001",
+      "label": "expect_merge",
+      "a": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 10 },
+      "source": "audit #165 (295/393 ghost inštancií; flow demo_pp_injection); pár konštruovaný z F-105 proc identity",
+      "annotation": "pozitív: dva ghost nálezy toho istého producentského procesu v okne → MERGE (cesta ghost inštancie do klastra/investigácie)"
+    },
+    {
+      "id": "PP-002",
+      "label": "expect_merge",
+      "a": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 29 },
+      "source": "audit #165; pár konštruovaný",
+      "annotation": "pozitív na hrane okna: medzera 29 min ≤ 30 min (F-205, hranica inkluzívna) → MERGE"
+    },
+    {
+      "id": "PP-003",
+      "label": "expect_merge",
+      "a": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 5 },
+      "source": "audit #165 (druhá reálna demo_pp_* flow); pár konštruovaný",
+      "annotation": "pozitív: rovnaký proces druhej flow v okne → MERGE"
+    },
+    {
+      "id": "PP-004",
+      "label": "expect_merge",
+      "a": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 3 },
+      "b": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 20 },
+      "source": "audit #165; pár konštruovaný",
+      "annotation": "pozitív: stred okna (17 min) → MERGE"
+    },
+    {
+      "id": "PP-005",
+      "label": "expect_no_merge",
+      "a": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 5 },
+      "source": "audit #165 (kríž dvoch demo_pp_* flow); pár konštruovaný",
+      "annotation": "negatív: cross-flow v okne — rôzny proces producenta → NIKDY MERGE (exkluzívna identita)"
+    },
+    {
+      "id": "PP-006",
+      "label": "expect_no_merge",
+      "a": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 2 },
+      "b": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 10 },
+      "source": "audit #165; pár konštruovaný (opakovanie cross-flow v opačnom poradí)",
+      "annotation": "negatív (symetria): cross-flow v okne → NIKDY MERGE"
+    },
+    {
+      "id": "PP-007",
+      "label": "expect_no_merge",
+      "a": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_injection", "category": "generic", "proc": "demo-pp-injection", "offset_minutes": 31 },
+      "source": "audit #165; pár konštruovaný",
+      "annotation": "negatív okna: rovnaký proces, ale medzera 31 min > 30 min → žiadny merge (okno per pár)"
+    },
+    {
+      "id": "PP-008",
+      "label": "expect_no_merge",
+      "a": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 0 },
+      "b": { "flow": "demo_pp_sbvr_guardrails", "category": "generic", "proc": "demo-pp-sbvr-guardrails", "offset_minutes": 45 },
+      "source": "audit #165; pár konštruovaný (druhá flow)",
+      "annotation": "negatív okna: rovnaký proces, medzera 45 min → žiadny merge"
+    }
+  ]
+}

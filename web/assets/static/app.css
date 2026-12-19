@@ -1,0 +1,2404 @@
+/* app.css - gnothective GUI styling.
+ * Service-native only: system font stack, no external fonts, no CDN.
+ * Design tokens + component layer.
+ * Token layer is the single source of truth; components consume
+ * tokens only (no raw hex outside the token blocks). */
+
+/* =====================================================================
+   TOKEN LAYER — rev. 2.
+   Zdroj hodnôt: PRÍLOHA C = prototyp v1.2 (docs/ux/prototyp-v1.2.html:14-24),
+   dark NOC paleta. Dark je default; light = jeden override blok
+   ([data-theme="light"]). VŠETKY hex literály žijú v `:root` alebo v light
+   override — nikde inde (TestThemeNoHexOutsideTokenBlocks); komponenty
+   konzumujú len var(--…), legacy alias vrstva drží kompatibilitu (F1).
+   ===================================================================== */
+:root {
+  /* ---- rev. 2 povrchy (PRÍLOHA C verbatim) ---- */
+  --bg:            #0A0E14;
+  --surface:       #10141B;
+  --elev:          #151B26;
+  --border:        #1C2330;
+  --border-strong: #2A3444;
+  /* --inset = vrstva pre inputy/code bloky (ekvivalent legacy --bg-inset) */
+  --inset:         #0E141A;
+
+  /* ---- rev. 2 text ---- */
+  --tx:  #E6EDF3;
+  --tx2: #8A94A6;
+  --tx3: #737E91;  /* AA 4,72:1 na --bg (v1 3,02:1 — P1-9); 4,50:1 na --surface = hranica, stráži test */
+
+  /* ---- rev. 2 akcent: teal (jediný brand akcent) ---- */
+  --teal: #2DD4BF;
+
+  /* ---- rev. 2 severity P1..P4 (D1 bandy; červená výhradne P1) ---- */
+  --p1: #E5484D;
+  --p2: #F08C00;
+  --p3: #4C9AFF;
+  --p4: #8A94A6;
+
+  /* ---- rev. 2 verdikty ---- */
+  --proven:     #3FB950;
+  --unproven:   #E3B341;
+  --unresolved: #8A94A6;
+
+  /* ---- rev. 2 dependencies ---- */
+  --dep-ok:   #3FB950;
+  --dep-part: #F5A524;
+  --dep-down: #E5484D;
+
+  /* ---- typografia (PRÍLOHA C) ---- */
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+
+/* §2.3 spacing (4px škála, 8pt grid) */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+
+/* §2.4 typografia (base 14 — density) */
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --fs-xs: .75rem;  --fs-sm: .8125rem;  --fs-base: .875rem;
+  --fs-md: 1rem;    --fs-lg: 1.25rem;   --fs-xl: 1.75rem;    --fs-2xl: 2.25rem;
+  --lh-tight: 1.25; --lh-normal: 1.5;
+
+
+/* §2.5 radii, elevation, motion */
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-full: 999px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 4px 12px rgba(0,0,0,.5);
+  --motion-fast: 120ms ease;  --motion-base: 200ms ease;
+
+
+  /* ---- LEGACY ALIAS LAYER (F1 prechodná vrstva, assumption A6) ----
+     Staré mená tokenov → var() indirekcia na rev. 2. Aliasy žijú LEN v `:root`
+     a sú var()-based, takže ich light override prepne bez duplikácie bloku.
+     Komponenty sa migrujú na rev. 2 mená vo F2+ vlnách; dotedy čítajú aliasy.
+     Výnimka: --border-strong je PRIAMO rev. 2 token (#2A3444, predtým
+     #3a4652) — rovnaké meno, nová hodnota, žiadny alias. */
+  --bg-app:         var(--bg);
+  --bg-surface:     var(--surface);
+  --bg-elevated:    var(--elev);
+  --bg-inset:       var(--inset);
+  --border-subtle:  var(--border);
+  --border-default: var(--border-strong);
+
+  --text-primary:   var(--tx);
+  --text-secondary: var(--tx2);
+  --text-disabled:  var(--tx3);
+  --text-inverse:   var(--bg);
+
+  --accent:        var(--teal);
+  --accent-hover:  color-mix(in srgb, var(--teal) 82%, var(--tx));
+  --accent-subtle: color-mix(in srgb, var(--teal) 14%, transparent);
+
+  /* §2.2 semantic — severity / state / health → rev. 2 tokeny */
+  --sev-critical: var(--p1);
+  --sev-high:     var(--p2);
+  --sev-medium:   var(--unproven);
+  --sev-low:      var(--p4);
+
+  --state-active:   var(--p3);
+  --state-stale:    var(--unproven);
+  --state-muted:    var(--p4);
+  --state-resolved: var(--proven);
+  --state-failed:   var(--p1);
+  --state-stalled:  var(--p2);
+
+  --health-ok:       var(--dep-ok);
+  --health-degraded: var(--dep-part);
+  --health-down:     var(--dep-down);
+  --health-unknown:  var(--p4);
+}
+
+/* ---------------------------------------------------------------------
+   LIGHT THEME OVERRIDE — jeden blok ([data-theme="light"]; default dark).
+   Hodnoty sú TEXT-GRADE: každý token ≥ 4,5:1 voči --bg (#F5F7FA) aj
+   --surface (#FFFFFF); výpočet stráži TestThemeTokensRev2ContrastAA a tabuľka
+   je v rev. 2. Prototyp v1.2 light nemá — dark hodnoty by na
+   svetlom povrchu padli (napr. --proven #3FB950 ≈ 2,1:1), preto sú
+   proven/unproven/p1/teal/… zámerne ztmavené deriváty (riziková
+   línia: „Light režim stratí kontrast").
+   Jediný blok — css:S4666 (žiadne duplicitné selektory).
+   --------------------------------------------------------------------- */
+[data-theme="light"] {
+  --bg:      #F5F7FA;
+  --surface: #FFFFFF;
+  --elev:    #FFFFFF;
+  --border:        #C9D2DD;
+  --border-strong: #A9B6C4;
+  --inset:         #EEF1F5;
+
+  --tx:  #1A2330;  /* 14,75:1 / 15,83:1 */
+  --tx2: #5A6572;  /*  5,53:1 /  5,93:1 */
+  --tx3: #626C7A;  /*  4,96:1 /  5,32:1 — v1 --text-disabled #9aa5b1 bolo 2,33:1 FAIL (P1-9) */
+
+  --teal: #0E6B63; /*  5,93:1 /  6,36:1 */
+
+  --p1: #B91C1C;   /*  6,03:1 /  6,47:1 */
+  --p2: #8A4A06;   /*  6,39:1 /  6,86:1 */
+  --p3: #2563EB;   /*  4,82:1 /  5,17:1 */
+  --p4: #5A6572;   /*  5,53:1 /  5,93:1 */
+
+  --proven:     #076B3F; /* 6,15:1 / 6,60:1 */
+  --unproven:   #7A5200; /* 6,45:1 / 6,92:1 */
+  --unresolved: #5A6572; /* 5,53:1 / 5,93:1 */
+
+  --dep-ok:   #076B3F;
+  --dep-part: #7A5200;
+  --dep-down: #B91C1C;
+}
+
+/* =====================================================================
+   REV. 2 PRIMITIVES — z prototypu v1.2, každý
+   selektor PRÁVE RAZ (prototyp pravidlá duplikoval — chyba K-2; stráži
+   TestThemeSelectorUniqueness). Výlučne rev. 2 tokeny (var(--…)).
+   ===================================================================== */
+
+/* shell tabs — 4 taby PREHĽAD/PROBLÉMY/REVIEW/SPRÁVA (prototyp :36-63) */
+nav.tabs { display: flex; gap: 2px; }
+nav.tabs button {
+  background: none; border: none; color: var(--tx2);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; padding: 6px 10px; cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+nav.tabs button:hover { color: var(--tx); }
+nav.tabs button:focus { outline: none; }
+nav.tabs button:focus-visible { outline: 1px solid var(--teal); outline-offset: 2px; }
+nav.tabs button.active { color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, transparent); }
+nav.tabs button .cnt { color: var(--unproven); }
+
+/* split layout + nosplit (prototyp :166, :271); skrytie #sidepanel patrí do
+   F2 layoutu, kde panel vzniká — žiadne mŕtve pravidlo. */
+.wrap-split { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: var(--sp-3); align-items: start; }
+.wrap-split.nosplit { grid-template-columns: 1fr; }
+
+/* decision bar — 2-krokové potvrdenie nesie .armed (prototyp :263, :268) */
+.decide { display: flex; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--border); flex-wrap: wrap; }
+.decide .btn.armed { border-color: var(--p1); color: var(--p1); background: color-mix(in srgb, var(--p1) 10%, transparent); }
+
+/* severity pruh — 3 px ľavý pruh P-bandu (D1: UI zobrazuje len P1-P4, žiadne "critical") */
+.sev-bar-P1 { border-left: 3px solid var(--p1); }
+.sev-bar-P2 { border-left: 3px solid var(--p2); }
+.sev-bar-P3 { border-left: 3px solid var(--p3); }
+.sev-bar-P4 { border-left: 3px solid var(--p4); }
+
+/* .badge BASE — musí byť PRED .badge.b-* (root cause):
+   pravidlo bolo deklarované AŽ za variantmi a keďže ani jeden variant
+   nenastavoval radius ani font, base do nich injektoval `--radius-full`
+   (999 px pilulka) a sans font — verdikt sa zobrazoval ako SaaS chip.
+   Tvar = prototyp v1.2 :124; farbu/rám/pozadie nesú varianty. Holý .badge
+   (partials.html — mute „permanent") dostáva neutrálny --tx2 tag: rovnaký
+   kontrast ako .b-elim (5,46:1 dark / 5,34:1 light). */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em;
+  padding: 2px 7px; border-radius: 3px;
+  border: 1px solid; white-space: nowrap;
+  color: var(--tx2);
+  border-color: color-mix(in srgb, var(--tx2) 50%, transparent);
+  background: color-mix(in srgb, var(--tx2) 8%, transparent);
+}
+
+/* verdikt badge (prototyp :124-131) — tint 8 %, border 50 %, text = token.
+   Odchýlka od prototypu (zdôvodnená): tint 10 % by v dark režime
+   stlačil `--unresolved`/`--p3` text pod AA a `.b-elim` s `--tx3` má na tinte
+   4,04:1 — preto 8 % a `--tx2` (5,46:1 dark / 5,34:1 light). */
+.badge.b-proven     { color: var(--proven);     border: 1px solid color-mix(in srgb, var(--proven) 50%, transparent);     background: color-mix(in srgb, var(--proven) 8%, transparent); }
+.badge.b-unproven   { color: var(--unproven);   border: 1px solid color-mix(in srgb, var(--unproven) 50%, transparent);   background: color-mix(in srgb, var(--unproven) 8%, transparent); }
+.badge.b-unresolved { color: var(--unresolved); border: 1px solid color-mix(in srgb, var(--unresolved) 50%, transparent); background: color-mix(in srgb, var(--unresolved) 8%, transparent); }
+.badge.b-cand       { color: var(--p3);         border: 1px solid color-mix(in srgb, var(--p3) 50%, transparent);         background: color-mix(in srgb, var(--p3) 8%, transparent); }
+.badge.b-elim       { color: var(--tx2);        border: 1px solid color-mix(in srgb, var(--tx2) 50%, transparent);        background: color-mix(in srgb, var(--tx2) 8%, transparent); }
+.badge.b-disputed   { color: var(--p2);         border: 1px solid color-mix(in srgb, var(--p2) 50%, transparent);         background: color-mix(in srgb, var(--p2) 8%, transparent); }
+
+/* TTL chipy + P-band tag — 3 prahy TTL a 4 bandy;
+   výlučne rev. 2 tokeny (žiadne nové hex, stráži TestThemeNoHexOutsideTokenBlocks).
+   Triedy konzumuje web/templates/partials.html (blocky m7-ttl / m7-band-tag),
+   text nesie význam sám — farba je len doplnok (krok 4). */
+.ttl-p1       { color: var(--p1); }
+.ttl-unproven { color: var(--unproven); }
+.ttl-tx2      { color: var(--tx2); }
+.band-tag {
+  display: inline-block; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .04em; padding: 0 4px; border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.band-P1 { color: var(--p1); }
+.band-P2 { color: var(--p2); }
+.band-P3 { color: var(--p3); }
+.band-P4 { color: var(--p4); }
+
+/* =====================================================================
+   NOC PANEL / PAGE PRIMITIVES — verbatim
+   z prototypu v1.2 (:30 microlabel, :87-91 panel + panel-h). Dôvod: každá
+   obrazovka si dovtedy skladala „sondu" z .card (radius 6 px, padding 24 px),
+   čo v hustote NOC neexistuje — panel je 4 px rám s 8/12 px hlavičkou, obsah
+   si riadi obrazovka. Výlučne rev. 2 tokeny (žiadny hex).
+   ===================================================================== */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.panel-h {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+}
+.panel-h .t {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx2);
+}
+.panel-h .r { font-family: var(--mono); font-size: 10px; color: var(--tx3); }
+.microlabel {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx2);
+}
+/* nadpis obrazovky v hustote NOC (prototyp: 15 px, žiadne 28 px <h1>) */
+.page-h1 { font-size: 15px; font-weight: 600; margin: 0 0 var(--sp-3); }
+.page-h1 .sub { font-family: var(--mono); font-size: 10.5px; color: var(--tx3); }
+/* utility: text len pre čítačku obrazovky (rovnaký vzor ako .sr-only) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; white-space: nowrap; border: 0;
+}
+
+/* =====================================================================
+   BASE RESETS
+   ===================================================================== */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  /* hustota NOC (prototyp v1.2 :26): 13 px / 1,45 namiesto
+     14 px / 1,5 — obsah začína o riadok skôr, tabuľky sú kompaktnejšie */
+  line-height: 1.45;
+  font-size: 13px;
+}
+
+h1 { font-size: var(--fs-xl); margin: 0 0 var(--sp-4); }
+h2 { font-size: var(--fs-md); margin: var(--sp-5) 0 var(--sp-2); }
+h3 { font-size: var(--fs-base); margin: var(--sp-4) 0 var(--sp-2); color: var(--text-secondary); }
+
+code { font-family: var(--font-mono); }
+
+/* copyable curl block on /api-access (read-only guide) */
+.code-block { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); overflow-x: auto;
+  background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--fs-sm); }
+
+/* main: hustota NOC — 16 px namiesto 32 px, šírka 1560 px (prototyp v1.2;
+   prototyp v1.2 drží obsah od y≈64 px, nie od 193 px) */
+main { padding: var(--sp-4); max-width: 1560px; margin: 0 auto; }
+
+/* =====================================================================
+   NAV (app shell §3.1)
+   ===================================================================== */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav .brand { font-weight: 700; color: var(--text-primary); text-decoration: none; margin-right: auto; }
+.nav a { color: var(--text-secondary); text-decoration: none; }
+.nav a:hover { color: var(--text-primary); }
+/* aktívny odkaz (D1): --accent text + 2px bottom bar; aria-current je server-render (žiadny JS) */
+.nav a[aria-current="page"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 0 var(--accent); }
+
+/* =====================================================================
+   APP SHELL HEADER — 48 px lišta v1.2 §4:
+   brand · 4 taby (Prehľad/Problémy/Review N/Správa) · deps glyfy · hľadanie ·
+   user menu. Výlučne existujúce tokeny (žiadny literál farby).
+   ===================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 var(--sp-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+/* brand = mono 13 px v --teal (prototyp v1.2 :35) — biely 16 px sans je preč */
+.topbar .brand {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal);
+  letter-spacing: .02em;
+  text-decoration: none;
+}
+.topbar .user-menu { margin-left: 0; }
+.topbar-tabs { display: flex; align-items: center; gap: 2px; }
+.topbar-tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--tx2);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-bottom: none;
+}
+.topbar-tabs .tab:hover { color: var(--tx); }
+.topbar-tabs .tab:focus-visible { outline: 1px solid var(--teal); outline-offset: 2px; }
+.topbar-tabs .tab[aria-current="page"] {
+  color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 8%, transparent);
+}
+/* počet review bodov: holé mono číslo, NIE pilulka —
+   farbu nesie --unproven (review = zlatá), tabular-nums drží šírku 9→10 */
+.nav-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--unproven);
+}
+/* hľadanie: 150 px mono pole s mono „/" indikátorom
+   (indikátor je CSS ::after — žiadny markup navyše, placeholder aj
+   aria-label="Search" z layoutu ostávajú) */
+.topbar-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+}
+.topbar-search::after {
+  content: "/";
+  position: absolute;
+  right: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tx3);
+  pointer-events: none;
+}
+.topbar-search input {
+  width: 150px;
+  padding: 0 16px 0 0;
+  background: transparent;
+  border: 0;
+  color: var(--tx);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.topbar-search input::placeholder { color: var(--tx3); }
+.topbar-search input:disabled { opacity: .55; cursor: not-allowed; }
+
+/* user dropdown (D1) — zero-JS <details> menu, všetky tokeny */
+.user-menu { position: relative; margin-left: auto; }
+.user-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  list-style: none; cursor: pointer; padding: 2px 4px;
+  background: transparent; border: 0;
+  color: var(--tx2); font-family: var(--mono); font-size: 11px;
+}
+.user-chip::-webkit-details-marker { display: none; }
+.user-chip:hover { color: var(--tx); }
+/* v shelli nie je kruhový avatar — identitu nesie mono e-mail (prototyp :64-66);
+   avatar ostáva len v dropdowne (vlastná hlavička menu, test_10 ju netestuje) */
+.user-chip .user-avatar { display: none; }
+.user-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.user-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; border-radius: var(--radius-full);
+  background: var(--accent); color: var(--text-inverse);
+  font: 600 var(--fs-xs) var(--font-sans); text-transform: uppercase;
+}
+.user-chevron { color: var(--text-secondary); font-size: .7em; }
+.user-name { white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+/* dropdown panel — otvorené <details> bez scrollu, elevation povrch */
+.user-dropdown {
+  position: absolute; right: 0; top: calc(100% + var(--sp-1));
+  min-width: 14rem; padding: var(--sp-3);
+  background: var(--bg-elevated); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column; gap: var(--sp-3); z-index: 20;
+}
+.user-summary { display: flex; gap: var(--sp-3); align-items: center; }
+.user-summary-text { display: flex; flex-direction: column; min-width: 0; }
+.user-summary .user-name { font-weight: 600; }
+.user-role { color: var(--text-secondary); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; }
+/* téma toggle v dropdowne (D3): server-render aktívny stav (✓), POST /theme */
+.theme-toggle { margin: 0; }
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  width: 100%; padding: var(--sp-2) var(--sp-3); cursor: pointer;
+  background: var(--bg-inset); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); color: var(--text-primary); font-size: var(--fs-sm);
+}
+.theme-btn:hover { border-color: var(--border-strong); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-check { color: var(--accent); font-weight: 700; }
+/* explicit Sign out (D1, POST /logout) — full-width v dropdowne */
+.logout-form { margin: 0; }
+.user-logout { width: 100%; justify-content: center; }
+
+/* =====================================================================
+   BREADCRUMB (app shell §3.2 — detail pages): Dashboard / Problems / {tail},
+   clickable crumbs + monospace current tail. Only existing tokens consumed;
+   WCAG §7.1 values unchanged (M1).
+   ===================================================================== */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-sm);
+}
+.breadcrumb li { display: inline-flex; align-items: center; }
+/* separator "/" between crumbs (not before the first) */
+.breadcrumb li + li::before {
+  content: "/";
+  color: var(--text-disabled);
+  padding: 0 var(--sp-2);
+}
+.breadcrumb a { color: var(--text-secondary); text-decoration: none; }
+.breadcrumb a:hover { color: var(--text-primary); }
+/* monospace current tail (§3.2) */
+.breadcrumb .crumb-current { font-family: var(--font-mono); color: var(--text-primary); }
+
+/* =====================================================================
+   PLACEHOLDER / EMPTY (restyled to tokens; §4.7)
+   ===================================================================== */
+.placeholder {
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-5);
+}
+
+/* §4.7 empty state s CTA */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-6);
+  text-align: center;
+}
+.empty p { color: var(--text-secondary); margin: 0 0 var(--sp-2); }
+
+/* =====================================================================
+   CARDS / LAYOUT
+   ===================================================================== */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--sp-4);
+}
+.card-grid .k { color: var(--text-secondary); margin-right: .5rem; }
+.card-grid .v { font-weight: 600; }
+.stack { display: flex; flex-direction: column; gap: var(--sp-3); }
+.inline { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--sp-4); }
+.card-actions { display: flex; gap: var(--sp-2); }
+.form-row { display: flex; gap: var(--sp-4); flex-wrap: wrap; }
+
+/* =====================================================================
+   KPI STRIP (dashboard §5.1 — D5): 5 klikateľných kariet nad foldom —
+   veľké číslo (--fs-2xl tabular-nums) + uppercase label (--fs-xs). Výlučne
+   existujúce tokeny; WCAG §7.1 hodnoty nezmenené (M1). Červenú nesie výhradne
+   P1/critical alert (§2.2:143).
+   ===================================================================== */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-4);
+  margin: 0 0 var(--sp-6);
+}
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.kpi-card:hover { background: var(--bg-elevated); }
+.kpi-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.kpi-value {
+  font: 700 var(--fs-2xl) var(--font-sans);
+  font-variant-numeric: tabular-nums; /* §7.2: cifry neskáču pri refreshi */
+  line-height: 1;
+}
+.kpi-label {
+  font: 600 var(--fs-xs) var(--font-sans);
+  text-transform: uppercase; /* §5.1: uppercase label */
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+}
+/* sekundárny riadok KPI karty (queue split
+   "X clusterovateľné / Y ghost"). Výlučne existujúce tokeny (--fs-xs/
+   --font-sans/--text-secondary), žiadna nová farba ani veľkosť (§8 budget). */
+.kpi-subtitle {
+  font: 500 var(--fs-xs) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+/* P1 count>0 (§5.1): červený 3px left-border + červené číslo; červená výhradne
+   pre P1/critical (§2.2:143), iná karta ju nesmie niesť. */
+.kpi-card--alert { border-left-color: var(--sev-critical); }
+.kpi-card--alert .kpi-value { color: var(--sev-critical); }
+/* úzke ekrany: 5× → 2× grid (P4 density s dýchankom) */
+@media (max-width: 720px) {
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+}
+/* =====================================================================
+   PREHĽAD — statusband · KPI farby · verdikty · rail
+   Výlučne existujúce tokeny rev. 2 (--p1, --unproven, --proven, --bg-surface,
+   --border-*, --tx2, --sp-*, --radius-*, --fs-*): žiadna nová farba ani hex
+   (TestThemeNoHexOutsideTokenBlocks). Horúce farby sú PRESNE tri v KPI rade
+   (alert červená · review zlatá · ok zelená) a najviac dve v páse.
+   Žiadny text-transform: uppercase nad verbatim AK textom (PIT-2026-1117-003).
+   ===================================================================== */
+.dash-overview {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-5);
+}
+.statusband {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+.sb-token {
+  font: 500 var(--fs-sm) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis; /* riziká: úzky viewport ⇒ ellipsis + tooltip */
+  white-space: nowrap;
+  max-width: 100%;
+}
+.sb-token + .sb-token::before {
+  content: "·";
+  margin-right: var(--sp-3);
+  color: var(--text-disabled);
+}
+.sb-token--critical { color: var(--sev-critical); font-weight: 700; }
+.sb-token--review   { color: var(--unproven); font-weight: 700; }
+.kpi-card--review { border-left-color: var(--unproven); }
+.kpi-card--review .kpi-value { color: var(--unproven); }
+.kpi-card--ok { border-left-color: var(--state-resolved); }
+.kpi-card--ok .kpi-value { color: var(--state-resolved); }
+/* Prehľad: hlavný stĺpec + rail (rail je druhý stĺpec, nie overlay) */
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+.dash-main { min-width: 0; }
+.dash-rail { display: grid; gap: var(--sp-3); min-width: 0; }
+.rail-card {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.rail-card h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-md); }
+.rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.rail-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); }
+/* Verdikty (verdict-first riadok): celý riadok je klikací cez stretched link,
+   takže klik kamkoľvek v riadku aj Enter na fokusovanom riadku vedú na ten istý
+   cieľ (/investigations/{ID}); fokus obsluhuje existujúci app.js dispatcher. */
+.vrow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.vrow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 4rem 8rem;
+  gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+.vrow:hover, .vrow:focus-visible { background: var(--bg-elevated); outline: none; }
+.vrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.vrow-chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vrow-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vrow-link::after { content: ""; position: absolute; inset: 0; }
+.vrow-band, .vrow-time { color: var(--text-secondary); font-size: var(--fs-sm); text-align: right; }
+@media (max-width: 1100px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .vrow { grid-template-columns: minmax(0, 1fr) 4rem; }
+  .vrow-band { display: none; }
+}
+
+
+/* =====================================================================
+   SPARKLINE (dashboard §5.1 — D6): 14-day arrived/solved per day, CSS-only
+   bars. height ∝ count riešené v CSS (calc(var(--n) * --sparkline-unit)),
+   nie v šablóne (D4) ani JS (M3/M4) — šablóna len emitne surový count do
+   --n. Farby výlučne tokeny: arrived=new=--state-active (modrá),
+   solved=finished=--state-resolved (zelená) (§5.1 new=blue/finished=green).
+   Výlučne existujúce tokeny; WCAG §7.1 §2.1 hodnoty nezmenené (M1).
+   ===================================================================== */
+.sparkline {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr); /* §5.1: repeat(N,1fr), N=14 dní (D6) */
+  gap: var(--sp-1);
+  align-items: end;
+  height: 48px;               /* track height; bary rastú zdola (align-items:end) */
+  padding: var(--sp-3) 0;
+  --sparkline-unit: 4px;      /* výška ∝ count: 1 count = 4px, capped max-height */
+}
+.sparkline-col {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 100%;
+}
+.sparkline-bar {
+  width: 100%;
+  height: calc(var(--n, 0) * var(--sparkline-unit)); /* ∝ count; --n=0 ⇒ 0px (D4/nil-guard) */
+  max-height: 48px;           /* cap pre veľké county; proporcia zachovaná do capu */
+  min-height: 0;
+  border-radius: 1px;
+}
+.sparkline-bar--arrived { background: var(--state-active); }   /* §5.1: new = blue */
+.sparkline-bar--solved  { background: var(--state-resolved); } /* §5.1: finished = green */
+
+.filters { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; margin: var(--sp-3) 0; }
+
+label { display: inline-flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--text-secondary); }
+.inline label { flex-direction: row; align-items: center; }
+.checkbox { flex-direction: row; align-items: center; color: var(--text-primary); }
+
+input[type=text], input[type=number], input[type=datetime-local], textarea, select {
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  min-width: 12rem;
+}
+textarea { resize: vertical; font-family: var(--font-mono); }
+
+/* =====================================================================
+   CHIP (severity / state / health badge — §4.1, §2.2:143, §7.1:432)
+   Base: text ALWAYS --text-primary on color-mix(sem 13%, povrch) bg.
+   text-transform:uppercase in CSS only — raw lowercase text preserved in DOM
+   (e2e substring asserts; semantic-color text FORBIDDEN, §2.2:143).
+   ===================================================================== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* severity variants (§2.2) */
+.chip.sev-critical { background: color-mix(in srgb, var(--sev-critical) 13%, var(--bg-surface)); }
+.chip.sev-high     { background: color-mix(in srgb, var(--sev-high) 13%, var(--bg-surface)); }
+.chip.sev-medium   { background: color-mix(in srgb, var(--sev-medium) 13%, var(--bg-surface)); }
+.chip.sev-low      { background: color-mix(in srgb, var(--sev-low) 13%, var(--bg-surface)); }
+
+/* state variants — base problem/investigation states use their own token */
+.chip.state-active   { background: color-mix(in srgb, var(--state-active) 13%, var(--bg-surface)); }
+.chip.state-stale    { background: color-mix(in srgb, var(--state-stale) 13%, var(--bg-surface)); }
+.chip.state-muted    { background: color-mix(in srgb, var(--state-muted) 13%, var(--bg-surface)); }
+.chip.state-resolved { background: color-mix(in srgb, var(--state-resolved) 13%, var(--bg-surface)); }
+.chip.state-failed   { background: color-mix(in srgb, var(--state-failed) 13%, var(--bg-surface)); }
+.chip.state-stalled  { background: color-mix(in srgb, var(--state-stalled) 13%, var(--bg-surface)); }
+
+/* investigation-state aliases (§R5: new classes, existing tokens only) */
+.chip.state-investigating,
+.chip.state-verifying { background: color-mix(in srgb, var(--state-active) 13%, var(--bg-surface)); }
+.chip.state-new,
+.chip.state-queued,
+.chip.state-canceled  { background: color-mix(in srgb, var(--state-muted) 13%, var(--bg-surface)); }
+.chip.state-reported,
+.chip.state-closed    { background: color-mix(in srgb, var(--state-resolved) 13%, var(--bg-surface)); }
+
+/* PHASE STEPPER (investigation detail, S5) — 5-fázový reťazec
+   Ingest→Triage→Agent→Verifier→Report; pending/active/done. Výlučne existujúce
+   tokeny (--state-*, --text-*, --sp-*, --radius-full), žiadna nová farba (§8 budget). */
+.stepper-live { margin: var(--sp-3) 0; }
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.stepper .step-label { font: 600 var(--fs-xs) var(--font-sans); color: var(--text-primary); }
+.stepper .step-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  color: var(--text-inverse);
+  background: var(--state-muted);  /* ○ pending */
+}
+.stepper .step--done .step-marker   { background: var(--state-resolved); } /* ✓ */
+.stepper .step--active .step-marker { background: var(--state-active); }   /* ● live */
+.stepper li + li::before { content: "→"; color: var(--state-muted); margin-right: var(--sp-1); }
+
+/* =====================================================================
+   VERDICT BLOCK (investigation detail, D7) — veľký verdict chip
+   (RESOLVED green / UNRESOLVED amber / FAILED red) + confidence percent bar.
+   Výlučne existujúce tokeny (--state-resolved/--state-failed/--sev-high/
+   --state-muted, --text-*, --sp-*, --radius-*); žiadna nová farba (M1 budget).
+   ===================================================================== */
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  font: 700 var(--fs-sm) var(--font-sans);
+  color: var(--text-inverse);
+  background: var(--state-muted);
+  margin: 0 0 var(--sp-3);
+}
+.verdict-chip--resolved   { background: var(--state-resolved); }
+.verdict-chip--unresolved { background: var(--sev-high); }
+.verdict-chip--failed     { background: var(--state-failed); }
+/* Q8 (C10): UNPROVEN = „cenný nález" — ≥2 survivors, gnothective
+   nevie rozhodnúť. Neutrálny informačný akcent (existujúci token --accent):
+   zelená by tvrdila nález, ktorý nemáme, červená vyvrátenie, ktoré nemáme,
+   amber (--sev-high) by splýval s UNRESOLVED. Žiadna nová farba (§8 budget). */
+.verdict-chip--unproven   { background: var(--accent); }
+/* POTENTIAL_CANDIDATE = rozpoznaný kandidát s nevyvráteným
+   rivalom. Neutrálny informačný akcent (rovnaký token ako UNPROVEN) — zelená by
+   tvrdila resolved, červená zlyhanie; žiadna nová farba (§8 budget). */
+.verdict-chip--potential-candidate { background: var(--accent); }
+
+/* =====================================================================
+   VERDICT BANNER + PRAVÝ STĹPEC (investigation detail) —
+   dve osi (verdikt chip + procesný stav badge), causačná veta a certainty
+   riadok hore; hypotézy s protidôkazom; Beh panel v pravom stĺpci.
+   Výlučne existujúce tokeny (--state-*, --text-*, --border-*, --sp-*,
+   --radius-*, --font-mono); žiadna nová farba (§8 budget). Confidence bar (holé %) bol
+   z detailu ODSTRÁNENÝ — nález C z prototypu QA; % nesie iba coverage.
+   ===================================================================== */
+.inv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--sp-4);
+  align-items: start;
+}
+.inv-main { min-width: 0; }
+.inv-side { min-width: 0; position: sticky; top: var(--sp-4); }
+@media (max-width: 900px) {
+  .inv-layout { grid-template-columns: minmax(0, 1fr); }
+  .inv-side { position: static; }
+}
+
+.inv-banner {
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--state-muted);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.inv-banner--resolved { border-left-color: var(--state-resolved); }
+.inv-banner--unresolved { border-left-color: var(--sev-high); }
+.inv-banner--failed { border-left-color: var(--state-failed); }
+.inv-banner--unproven,
+.inv-banner--potential-candidate { border-left-color: var(--accent); }
+.inv-banner-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.inv-banner-state { display: inline-flex; align-items: center; }
+.banner-cause { margin: var(--sp-2) 0 0; color: var(--text-primary); font-size: var(--fs-sm); }
+.banner-cause-label {
+  display: block;
+  font: 600 10px var(--font-sans);
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.banner-certainty {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+.banner-certainty code { color: var(--text-primary); }
+
+/* Hypotézy: karta = riadok s glyfom (△ prežila / ✓ vyradená), počtom citácií
+   a protidôkazom. Farba nikdy nie je jediný nosič — glyf + SK popis sú v texte. */
+.hyp { list-style: none; margin: 0; padding: 0; }
+.hyp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.hyp-row--survivor .hyp-glyph { color: var(--state-resolved); }
+.hyp-row--eliminated .hyp-glyph { color: var(--state-failed); }
+.hyp-row--unresolved .hyp-glyph { color: var(--unproven); }
+.hyp-row--rejected .hyp-glyph { color: var(--state-muted); }
+.hyp-glyph { font-weight: 700; }
+.hyp-state { color: var(--text-secondary); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; }
+.hyp-text { flex: 1 1 320px; }
+.hyp-cits { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.counter-evidence {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  border-left: 2px solid var(--border-strong);
+  padding-left: var(--sp-2);
+}
+
+/* Beh panel (pravý stĺpec): model/verifier/tokeny/volania-budget/trvanie/coverage. */
+.beh-panel h2 { margin-top: 0; }
+.budget-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: var(--sp-1);
+  background: color-mix(in srgb, var(--text-secondary) 15%, var(--bg-surface));
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.budget-bar-fill { display: block; height: 100%; border-radius: var(--radius-full); background: var(--state-active); }
+
+/* Report prose (D7): markdown → HTML render (goldmark, default profile),
+   nahrádza raw <pre>. Hlavičky, odseky, zoznamy, kód; GFM tabuľky default
+   profile nerenderuje → obyčajný text (vedľajší produkt DEC-2, nie bug). */
+.report { color: var(--text-primary); line-height: 1.5; max-width: 85ch; margin-inline: auto; }
+.report h1, .report h2, .report h3 { font-size: var(--fs-base); margin: var(--sp-3) 0 var(--sp-1); }
+.report p { margin: 0 0 var(--sp-2); }
+.report ul { list-style: disc inside; margin: 0 0 var(--sp-2); }
+.report code {
+  font-family: var(--font-mono);
+  background: color-mix(in srgb, var(--text-secondary) 10%, var(--bg-surface));
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-sm);
+}
+
+/* Daily summary (P2, dashboard §5.1): compact per-day inline group reusing
+   .kpi-value/.kpi-label KPI typography (tabular-nums value + uppercase label);
+   baseline-aligned, wrap-safe, výlučne existujúce tokeny. */
+.daily-summary-day {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1);
+}
+
+/* =====================================================================
+   FEEDBACK (investigation detail §5.4 — D8/S7): collapsed <details>
+   „Rate this investigation" + 3 choice karty (radio-backed Confirmed/
+   Incorrect/Partial) + corrected+note textarea; hx-post inline swap (bez
+   redirectu). CSS-only <details> + :has(input:checked) highlight, žiadny JS.
+   Výlučne existujúce tokeny (--text-*//--bg-*//--border-*//--sp-*//--radius-*//
+   --state-resolved/--accent), žiadna nová farba (§8 budget); červená
+   výhradne §2.2:143 tu nepoužitá.
+   ===================================================================== */
+.feedback-details {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  margin: var(--sp-4) 0;
+}
+.feedback-details summary {
+  cursor: pointer;
+  padding: var(--sp-3) var(--sp-4);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  list-style: none;
+}
+.feedback-details summary::-webkit-details-marker { display: none; }
+.feedback-details summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: var(--sp-2);
+  color: var(--text-secondary);
+  transition: transform .1s ease;
+}
+.feedback-details[open] summary::before { transform: rotate(90deg); }
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color .1s ease, background .1s ease;
+}
+.choice-card:hover { background: var(--bg-elevated); }
+.choice-card:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* radio je skryté (label ostáva klikateľný); výber farbený :has(input:checked) */
+.choice-card input { position: absolute; opacity: 0; width: 0; height: 0; }
+.choice-card-text { font-size: var(--fs-sm); font-weight: 600; }
+.choice-card:has(input:checked) {
+  border-color: var(--state-resolved);
+  background: color-mix(in srgb, var(--state-resolved) 13%, var(--bg-surface));
+}
+.feedback-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.feedback-disabled {
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+}
+.feedback-thanks {
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--state-resolved);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  font-weight: 600;
+}
+@media (max-width: 40rem) {
+  .choice-cards { grid-template-columns: 1fr; }
+}
+
+/* health variants (deps) — stavová farba sedí na GLYFE, nie na pilulke
+   (prototyp v1.2 :66 `.health .ok{color:...}`); pravidlá sú
+   v sekcii HEALTH CHIP nižšie, aby boli na jednom mieste s layoutom strip-u. */
+
+/* =====================================================================
+   HEALTH CHIP (nav, D2 / F-803) — globálny health chip
+   v navigácii: deps bodky + červený outbox pending badge. Výlučne existujúce
+   tokeny (--health-*, --sev-critical, --text-*, --sp-*); WCAG §7.1 hodnoty
+   nezmenené (M1). Červenú nesie výhradne down/pending (§2.2:143).
+   ===================================================================== */
+.health-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tx2);
+}
+/* deps položka = glyf ● ◐ ○ + názov, ŽIADNA pilulka ani pozadie (prototyp
+   :64-66). Farbu stavu nesie glyf; názov ostáva --tx2 — farba nikdy nie je
+   jediný nosič (title="<dep>: <stav>" + aria-label = test_61 zostáva zelený). */
+.health-chip .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tx2);
+}
+.health-chip .health-dot { font-size: .85em; line-height: 1; }
+.chip.health-ok       .health-dot { color: var(--dep-ok); }
+.chip.health-degraded .health-dot { color: var(--dep-part); }
+/* down stav = červený glyf + pulzujúca animácia; redukovaný
+   pohyb ⇒ animácia off (§7.2) — jeden selektor, aby css:S4666 nevidel duplicitu */
+.chip.health-down     .health-dot { color: var(--dep-down); animation: health-pulse 1.6s ease-in-out infinite; }
+.chip.health-unknown  .health-dot { color: var(--tx3); }
+@keyframes health-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+/* outbox pending badge (F-803): kompaktný 3 px mono tag v P1 farbe
+   (text + rám 50 % + výplň color-mix) — plná červená pilulka je preč; markup
+   (`a.outbox-badge`, data-outbox-pending) nezmenený.
+   ODCHÝLKA od doslovných 10 % z issue: 10 % tintu dáva --p1 text na tinte
+   len 4,33:1 (dark), 8 % = 4,42:1 — pod AA 4,5:1. Preto 6 % (dark 4,50:1 /
+   light 5,84:1), rovnaká úprava tintu ako pri .badge.b-*
+   (zdôvodnenie: AA je záväzné, prototyp tint nezohľadňoval). */
+.health-chip .outbox-badge {
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--p1) 50%, transparent);
+  background: color-mix(in srgb, var(--p1) 6%, transparent);
+  color: var(--p1);
+  font-size: 10px;
+}
+.health-chip .outbox-badge:hover,
+.health-chip .outbox-badge:focus-visible {
+  color: var(--p1);
+  border-color: var(--p1);
+}
+.outbox-badge .outbox-circle { font-size: .65em; }
+.outbox-count { font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   K/V GRID (§4.2 — closes the "Stateclosed" spacing defect)
+   ===================================================================== */
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.kv dt { color: var(--text-secondary); font-size: var(--fs-sm); }
+.kv dd { margin: 0; font-size: var(--fs-base); }
+
+/* =====================================================================
+   TABLE (§4.3 — density, scan, sticky)
+   ===================================================================== */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: 600 var(--fs-xs) var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border-strong);
+  text-align: left;
+}
+.table td {
+  padding: 6px var(--sp-3);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  height: 32px;
+}
+.table tbody tr:hover { background: var(--bg-elevated); }
+.table tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* numeric columns right-align + tabular-nums (§4.3, §7.2) */
+.table th.num, .table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* zebra ONLY for long tables (§4.3) */
+.table--long tbody tr:nth-child(even) { background: var(--bg-inset); }
+
+/* =====================================================================
+   PROBLEMS — verdict-first riadok (prototyp v1.2)
+   Riadok 32 px (zhodné s .table td), čísla tabular-nums (.num vyššie),
+   anchors jeden riadok s elipsou, trend farba + glyf (farba nikdy nie je
+   jediný nosič — glyf a tooltip nesú ten istý údaj).
+   ===================================================================== */
+.problems-table td { height: 32px; padding-top: 4px; padding-bottom: 4px; }
+.problems-table td.num { font-variant-numeric: tabular-nums; }
+.pband-cell { white-space: nowrap; width: 1%; }
+.pband-bar {
+  display: inline-block;
+  width: 3px;
+  height: 18px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -4px;
+}
+.pband-bar.pband-P1 { background: var(--p1); }
+.pband-bar.pband-P2 { background: var(--p2); }
+.pband-bar.pband-P3 { background: var(--p3); }
+.pband-bar.pband-P4 { background: var(--p4); }
+.problems-table td.anchors { color: var(--text-primary); }
+.anchors-text {
+  display: inline-block;
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.flagmark { color: var(--p2); font-weight: 600; }
+.verdict-none { color: var(--tx2); }
+.tr-bad  { color: var(--p1); font-weight: 600; }
+.tr-good { color: var(--proven); font-weight: 600; }
+.tr-flat { color: var(--tx2); }
+
+/* =====================================================================
+   SEGMENT CHIPY zoznamu problémov (D2/D3)
+   Dva rady segmentov: band (P1..P4 + ⚑ + VŠETKO) a časové preseto
+   (DNES/24H/7D/BEZ LIMITU). Aktívny segment = farba akcentu + plný rám
+   (stav nie je len farba — aria-current nesie server, viď partials.html).
+   Číslo v chipe je COUNT(*) z count dotazu, nie počet riadkov (K-8).
+   ===================================================================== */
+.seg-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-2) 0; }
+.seg-chips--time { margin-top: 0; }
+.seg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding: 2px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: 3px;
+  background: var(--bg-surface);
+  color: var(--tx2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.seg-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.seg-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg-chip--active { border-color: var(--accent); background: var(--accent-subtle); color: var(--text-primary); }
+.seg-chip-count { font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.seg-chip--p1 .seg-chip-count { color: var(--p1); }
+.seg-chip--p2 .seg-chip-count { color: var(--p2); }
+.seg-chip--p3 .seg-chip-count { color: var(--p3); }
+.seg-chip--p4 .seg-chip-count { color: var(--p4); }
+.seg-chip--review .seg-chip-count { color: var(--p2); }
+.seg-summary { color: var(--tx2); font: var(--fs-xs) var(--font-sans); margin: 0 0 var(--sp-2); }
+.pagination-more { margin-top: var(--sp-2); }
+
+.row-actions { white-space: nowrap; text-align: right; }
+
+/* =====================================================================
+   ROW MENU (§5.2 — ⋯ dropdown z riadku; CSS-only, bez JS)
+   ===================================================================== */
+.row-menu-cell { white-space: nowrap; text-align: right; vertical-align: middle; }
+.row-menu { position: relative; display: inline-block; }
+.row-menu > summary.row-menu-btn {
+  list-style: none; cursor: pointer; background: transparent;
+  border: 1px solid var(--border-default); color: var(--text-secondary);
+  border-radius: var(--radius-md); padding: 1px var(--sp-2); font-size: var(--fs-sm);
+  line-height: 1; user-select: none; min-width: 24px; text-align: center;
+}
+.row-menu > summary.row-menu-btn::-webkit-details-marker { display: none; }
+.row-menu > summary.row-menu-btn:hover,
+.row-menu > summary.row-menu-btn:focus-visible { background: var(--bg-elevated); color: var(--text-primary); outline: 2px solid var(--accent); outline-offset: -2px; }
+.row-menu-body {
+  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+  min-width: 13rem; background: var(--bg-elevated); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-2); padding: var(--sp-2);
+  flex-direction: column; gap: var(--sp-2);
+}
+.row-menu[open] .row-menu-body { display: flex; }
+.row-menu-item {
+  display: block; width: 100%; text-align: left; background: transparent;
+  color: var(--text-primary); border: 0; border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3); font: 600 var(--fs-sm) var(--font-sans);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.row-menu-item:hover { background: var(--bg-surface); }
+.row-menu-item.danger { color: var(--sev-critical); }
+.row-menu-ack { display: flex; flex-direction: column; gap: var(--sp-1); }
+.row-menu-field { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); color: var(--text-secondary); }
+.row-menu-field input { width: 100%; box-sizing: border-box; background: var(--bg-inset);
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  padding: 2px var(--sp-2); color: var(--text-primary); font: var(--fs-sm) var(--font-mono); }
+
+/* =====================================================================
+   ACTION BAR + PROBLEM TITLE (§5.3 — sticky akcie v hlavičke,
+   titulok = fingerprint; nad fold)
+   ===================================================================== */
+.problem-header { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-start; }
+.problem-title { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+  font: 600 var(--fs-sm) var(--font-mono); margin: 0 0 var(--sp-3); width: 100%; }
+.problem-title code { font: 600 var(--fs-sm) var(--font-mono); }
+.problem-title .chips { display: inline-flex; gap: var(--sp-2); }
+.action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+  margin: var(--sp-3) 0; padding: var(--sp-3); background: var(--bg-surface);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md); width: 100%; }
+.action-bar .btn { margin: 0; }
+
+/* anchor filter chips (§5.3 — chipy s filter-linkom do /problems) */
+.anchor-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: 0; list-style: none; margin: var(--sp-2) 0; }
+.anchor-chip { display: inline-flex; align-items: center; gap: var(--sp-1);
+  font: 600 var(--fs-xs) var(--font-sans); padding: 2px var(--sp-2); border-radius: var(--radius-full);
+  color: var(--text-primary); background: var(--accent-subtle); text-decoration: none;
+  text-transform: none; letter-spacing: 0;
+}
+.anchor-chip:hover { background: var(--accent); color: var(--text-inverse); }
+.anchor-chip code { background: transparent; border: 0; padding: 0; color: inherit; font: inherit; }
+
+/* =====================================================================
+   BUTTONS (prototyp v1.2 :172-176) — dark NOC outlined:
+   --elev povrch + 1 px --border-strong rám + mono 11 px; hover = teal rám
+   a text. Plná akcentová výplň (bývalé `background: var(--accent)`) je preč —
+   vo v1.2 akcent nesie iba .btn-primary (8 % tint + 55 % rám), potvrdenie
+   .btn-confirm (--proven), varovanie .btn-warn (--p2), deštrukcia .btn-danger
+   (--p1). Výlučne color-mix nad tokenmi (TestThemeNoHexOutsideTokenBlocks).
+   ===================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--elev);
+  color: var(--tx);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--teal); color: var(--teal); }
+.btn-primary { border-color: color-mix(in srgb, var(--teal) 55%, transparent); color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, transparent); }
+.btn-confirm { border-color: color-mix(in srgb, var(--proven) 55%, transparent); color: var(--proven); background: color-mix(in srgb, var(--proven) 12%, transparent); }
+.btn-warn { border-color: color-mix(in srgb, var(--p2) 50%, transparent); color: var(--p2); }
+.btn-danger { border-color: color-mix(in srgb, var(--p1) 50%, transparent); color: var(--p1); background: color-mix(in srgb, var(--p1) 8%, transparent); }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--tx2); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+.btn-sm { padding: 2px 8px; font-size: 10px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* =====================================================================
+   BANNERS / BADGES (restyled to tokens; warn = --unproven amber — rev. 2
+   token: žiadny hex mimo token blokov; kontrast 4,5:1 naprieč témami)
+   ===================================================================== */
+.error-banner {
+  background: color-mix(in srgb, var(--sev-critical) 12%, var(--bg-surface));
+  border: 1px solid var(--sev-critical);
+  color: var(--sev-critical);
+  border-radius: var(--radius-md);
+  padding: var(--sp-2) var(--sp-3);
+  margin: var(--sp-2) 0;
+}
+/* warn-banner (D5): jednořádková hairline lišta — 4 px
+   vertikálny padding + 1 px spodný rám, žiadny rám/radius/box (predtým 55 px
+   blok posúval obsah o 29 px proti prototypu). Text aj dôvod ostávajú tie isté. */
+.warn-banner {
+  padding: 4px var(--sp-4);
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--unproven) 45%, transparent);
+  border-radius: 0;
+  color: var(--unproven);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.muted { color: var(--text-secondary); }
+.warn { color: var(--unproven); }
+
+.badge-row { display: flex; align-items: baseline; gap: var(--sp-3); margin: var(--sp-3) 0; }
+.big-badge {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.login-box {
+  max-width: 360px;
+  margin: 4rem auto;
+  padding: var(--sp-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+/* =====================================================================
+   ACCESSIBILITY (§7.2 — focus-visible ring everywhere, reduced-motion)
+   ===================================================================== */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   TOAST / CHEATSHEET / FOOTER (toasty + klávesové skratky).
+   Výlučne existujúce tokeny (--bg-elevated/--border-default/--border-strong/
+   --text-*//--sp-*//--radius-md/--shadow-2 + --state-resolved/--state-failed/
+   --accent); žiadna nová farba (§8 budget). Kontrastné riadky pridané do
+   Kontrast 4,5:1 (research U-08). Tint pattern z .error-banner (:741) reuse.
+   ===================================================================== */
+.toast-stack {
+  position: fixed;
+  right: var(--sp-6);
+  bottom: var(--sp-6);
+  z-index: 100;                 /* nad obsahom (.nav má z-index: 10) */
+  display: flex;
+  flex-direction: column-reverse;  /* najnovší toast sa ukáže navrch */
+  gap: var(--sp-3);
+  max-width: 100%;
+}
+.toast {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  color: var(--text-primary);
+  padding: var(--sp-3) var(--sp-4);
+  max-width: 26rem;
+  font-size: var(--fs-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  animation: toast-in .2s ease;
+}
+.toast-message { flex: 1 1 auto; word-break: break-word; }
+.toast-info { border-left-color: var(--accent); }
+.toast-success { border-left-color: var(--state-resolved); }
+/* critical 12 % tint ako .error-banner (:741); text ostáva --text-primary */
+.toast-error {
+  border-left-color: var(--state-failed);
+  background: color-mix(in srgb, var(--state-failed) 12%, var(--bg-elevated));
+}
+.toast-dismiss {
+  flex: 0 0 auto;
+  margin: -2px -2px 0 0;        /* × do rohu, bez posunu layoutu */
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--fs-md);
+  line-height: 1;
+  min-width: 24px;              /* §7.2: cieľová veľkosť ≥ 24×24 */
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+}
+.toast-dismiss:hover { color: var(--text-primary); background: var(--bg-surface); }
+.toast-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none !important; } }
+
+/* klávesové skratky — cheatsheet <dialog> (S2) */
+.cheatsheet {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: var(--sp-4);
+  max-width: 26rem;
+  box-shadow: var(--shadow-2);
+}
+.cheatsheet::backdrop { background: rgba(0, 0, 0, .5); }
+.cheatsheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.cheatsheet-head h2 { font-size: var(--fs-md); margin: 0; }
+.cheatsheet-keys { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.cheatsheet-keys td { padding: var(--sp-1) var(--sp-2); vertical-align: top; }
+.cheatsheet-keys td + td { color: var(--text-secondary); }
+.cheatsheet-keys kbd {
+  font-family: var(--font-mono);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-xs);
+}
+
+/* footer hint (S2) — viewer-visible static */
+.app-footer {
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  padding: var(--sp-4) var(--sp-6);
+}
+.app-footer .btn { margin-left: var(--sp-1); }
+
+/* Modified by AI Kilo, used model litellm/ornith-1.5. */
+
+
+
+
+
+
+.problems-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.problems-layout.panel-open { grid-template-columns: minmax(0, 1fr) 420px; }
+.problems-main { min-width: 0; }
+.problems-table { width: 100%; }
+.problems-table tbody tr[data-row] { cursor: pointer; }
+.problems-table tbody tr[data-selected] { box-shadow: inset 2px 0 0 var(--teal); }
+.problems-table tbody tr[data-selected] td:first-child { background: var(--surface); }
+
+.detail-panel {
+  position: sticky; top: var(--sp-4);
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); padding: var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  max-height: calc(100vh - var(--sp-8)); overflow: auto;
+}
+.detail-panel[hidden] { display: none; }
+.detail-panel-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.detail-panel-fingerprint { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-primary); word-break: break-all; flex: 1 1 auto; }
+.detail-panel-close {
+  margin-left: auto; min-width: 24px; min-height: 24px; line-height: 1;
+  background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.detail-panel-close:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.detail-panel-kv { margin: 0; }
+.detail-panel-window { color: var(--text-secondary); font-size: var(--fs-xs); }
+.detail-panel-verdict { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.detail-panel-anchors .anchor-chips { margin: 0; }
+.detail-panel-actions { border-top: 1px solid var(--border-subtle); padding-top: var(--sp-3); }
+
+/* ---------------------------------------------------------------------
+   REVIEW INBOX — triage inbox namiesto 20 916 px
+   steny formulárov: sticky hlavička (pravé počty + kalibrácia), fronta vľavo
+   (qrow = grid PRESNE 4 stĺpcov: dot | band | text | TTL — regresná trieda
+   prototypu K-10 bola 3 stĺpce pre 4 deti), focus karta vpravo (sticky,
+   scrolluje sa vnútri karty, nie v stránke). Výlučne rev. 2 tokeny — žiadna
+   nová farba, žiadny hex mimo token blokov.
+   --------------------------------------------------------------------- */
+.review-header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4);
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--sp-2) 0;
+  margin-bottom: var(--sp-3);
+}
+.review-header-counts { margin: 0; font-size: var(--fs-md); color: var(--text-primary); }
+.review-header-kinds { margin: 0; display: flex; gap: var(--sp-3); color: var(--text-secondary); }
+.review-header-cal { margin: 0; flex: 1 1 auto; color: var(--text-secondary); font-size: var(--fs-sm); }
+.review-header-note { margin: 0; flex-basis: 100%; color: var(--text-disabled); font-size: var(--fs-xs); }
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: var(--sp-4);
+  align-items: start;
+}
+/* Fronta scrolluje VNÚTRI stĺpca (AC: body.scrollHeight ≤ 1400 px
+   pri ≥50 zobrazených bodoch @1440×900) — stránka sa nesmie naťahovať na výšku
+   fronty, inak sa vracia 20 916 px stena, ktorú mal inbox nahradiť. */
+.review-queue-column {
+  min-width: 0;
+  max-height: calc(100vh - var(--sp-8));
+  overflow: auto;
+}
+.review-qlist { list-style: none; margin: 0; padding: 0; }
+
+/* qrow — 4 deti = 4 stĺpce (dot | band | text | TTL); nikdy 3 (K-10). */
+.qrow {
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr) auto;
+  gap: var(--sp-2);
+  align-items: center;
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+}
+.qrow:hover { background: var(--bg-surface); }
+.qrow[data-selected] { box-shadow: inset 2px 0 0 var(--accent); background: var(--bg-surface); }
+.qrow-dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--state-muted); }
+.qrow-dot.state-stale { background: var(--sev-high); }
+.qrow-dot.state-investigating { background: var(--unproven); }
+.qrow-band { font-family: var(--font-mono); }
+.qrow-text { min-width: 0; display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.qrow-statement { color: var(--text-primary); overflow-wrap: anywhere; }
+.qrow-ttl { white-space: nowrap; }
+
+.review-more { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.review-more-count { margin: 0; color: var(--text-secondary); font-size: var(--fs-xs); }
+
+.review-focus {
+  position: sticky; top: var(--sp-6);
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  max-height: calc(100vh - var(--sp-8));
+  overflow: auto;
+}
+.review-focus-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.review-focus-band { font-family: var(--font-mono); }
+.review-focus-id { font-family: var(--font-mono); color: var(--text-secondary); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.review-focus-created { margin-left: auto; color: var(--text-disabled); font-size: var(--fs-xs); }
+.review-focus-why { margin: 0; color: var(--text-secondary); }
+.review-focus-statement { margin: 0; color: var(--text-primary); }
+.review-focus-objection { margin: 0; border-left: 2px solid var(--sev-high); padding-left: var(--sp-2); color: var(--text-secondary); }
+.review-focus-survivors h2,
+.review-focus-evidence h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); color: var(--text-secondary); }
+.review-focus-survivors ul,
+.review-focus-evidence ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.review-evidence-link {
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  padding: 0 var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.review-evidence-link:hover { border-color: var(--border-strong); }
+.m7-evidence-slot:empty { display: none; }
+.m7-evidence-slot {
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  padding: var(--sp-2); background: var(--bg-inset);
+}
+.review-focus-inv { margin: 0; }
+.review-focus-models { color: var(--text-disabled); font-size: var(--fs-xs); margin-left: var(--sp-2); }
+.review-focus-actions {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  border-top: 1px solid var(--border-subtle); padding-top: var(--sp-3);
+}
+.review-action { margin: 0; }
+/* primár druhu (D4): disputed → Downgrade, unproven → Uzavrieť ako nález */
+.review-primary { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.review-focus-decided { margin: 0; color: var(--text-secondary); display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.review-focus-note { flex-basis: 100%; color: var(--text-disabled); }
+
+
+
+.claims-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.claim { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+.claim-text { flex: 1 1 320px; }
+.claim-cits { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); }
+.cit {
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  padding: 0 var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.cit:hover { border-color: var(--border-strong); }
+.cit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cit-unavailable {
+  color: var(--text-disabled); border-style: dashed; cursor: default;
+  font-style: normal;
+}
+.receipt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.evrow {
+  display: grid; grid-template-columns: 108px 120px minmax(0, 1fr);
+  align-items: baseline; gap: var(--sp-2); width: 100%;
+  min-height: 30px; padding: var(--sp-1) var(--sp-2);
+  background: transparent; color: var(--text-primary); text-align: left;
+  border: 0; border-bottom: 1px solid var(--border-subtle); cursor: pointer;
+  font: inherit;
+}
+.evrow:hover { background: var(--bg-inset); }
+.evrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.evrow-ts { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-secondary); }
+.evrow-tool { font-size: var(--fs-xs); color: var(--accent); }
+.evrow-excerpt {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--fs-sm); color: var(--text-secondary);
+}
+.inv-evidence-slot { margin-bottom: var(--sp-3); }
+
+
+
+/* =====================================================================
+   PREHĽAD — vizuálna parita #v-prehlad (prototyp v1.2
+   riadky 369-428). Cieľ: 1 obrazovka @1440×900 (dnes 2974 px): statusband
+   v mono 12 px so stavovým 1 px rámom (sb-ok/sb-warn/sb-crit), KPI pás 76 px
+   (label HORE 10 px mono · hodnota 26 px mono · sublabel 10 px), verdikty ako
+   flush riadky v .panel, rail = 3 kompaktné .panel karty (2fr : 1fr), Daily
+   flow + Funnel ako full-width pásy POD mriežkou, legacy stena zbalená do
+   <details>. Výlučne rev. 2 tokeny (žiadny hex mimo token blokov) — komponenty
+   konzumujú len var(--…).
+   ===================================================================== */
+.statusband {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+}
+.statusband .sb-token { font-family: var(--mono); font-size: 12px; }
+/* čerstvosť dát je POSLEDNÝ token — vpravo, tichšia (prototyp: .sb-fresh) */
+.statusband .sb-token:last-child { margin-left: auto; font-size: 10px; color: var(--tx3); }
+/* stavový rám pásu = deterministický stav systému (pravidlo + farba) */
+.sb-ok   { border-color: color-mix(in srgb, var(--dep-ok) 45%, transparent); }
+.sb-warn { border-color: color-mix(in srgb, var(--unproven) 45%, transparent); }
+.sb-crit { border-color: color-mix(in srgb, var(--p1) 45%, transparent); }
+.sb-ok   .sb-token:first-child { color: var(--dep-ok); }
+.sb-warn .sb-token:first-child { color: var(--unproven); }
+.sb-crit .sb-token:first-child { color: var(--p1); }
+
+/* KPI pás (bod 1): 5 kariet 76 px, label HORE, hodnota 26 px mono,
+   sublabel dole s ellipsis; 3 px ľavé pruhy sú preč — rám je 1 px a červený
+   LEN pri P1 alerte (mockup). Review/ok nesú horúcu farbu číslom. */
+#kpi-strip { grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.kpi-card {
+  min-height: 76px;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.kpi-card .kpi-label { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; }
+.kpi-card .kpi-value { font: 700 26px/1 var(--mono); }
+.kpi-card .kpi-subtitle {
+  font-family: var(--mono);
+  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kpi-card--alert { border-color: color-mix(in srgb, var(--p1) 45%, transparent); }
+.kpi-card--alert .kpi-value { color: var(--p1); }
+.kpi-card--review { border-left-color: var(--border); }
+.kpi-card--ok { border-left-color: var(--border); }
+
+/* mriežka prehľadu: verdikty 2fr · rail 1fr (predtým 1fr : 320px) */
+.dash-grid { grid-template-columns: 2fr 1fr; gap: 12px; }
+.dash-rail { display: flex; flex-direction: column; gap: 12px; }
+/* telo .panel karty (hlavička .panel-h má vlastný padding 8/12) */
+.panel-b { padding: 8px 12px; }
+.rail-cta { font-family: var(--mono); font-size: 12px; color: var(--teal); text-decoration: none; }
+.rail-cta:hover { text-decoration: underline; }
+.dash-rail .kv { gap: 4px var(--sp-3); font-family: var(--mono); font-size: 11px; }
+.dash-rail .kv > .k { color: var(--tx3); }
+.dash-rail .kv > .v { color: var(--tx); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* verdikty: FLUSH riadky v paneli (1 px oddeľovače, žiadne medzery ani rámiky) */
+.vrow-list { gap: 0; }
+.vrow {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  min-height: 34px;
+  padding: 7px 12px;
+}
+.vrow:last-child { border-bottom: none; }
+
+/* Daily flow (bod 3): .barday drží stĺpce AJ dátum — os sa nemôže
+   rozísť od stĺpcov; 10 dní, dvojica 12 px stĺpcov, výška ∝ --n (zero JS). */
+#daily-flow { margin-top: 12px; }
+.bars { display: flex; align-items: flex-end; gap: 14px; padding: 14px 16px 8px; }
+.barday { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.barday .cols { display: flex; align-items: flex-end; gap: 2px; height: 44px; }
+.barday .bar { width: 12px; height: calc(var(--n, 0) * 4px); max-height: 44px; border-radius: 1px; }
+.bar--new { background: var(--state-active); }
+.bar--fin { background: var(--state-resolved); }
+.barday .d { font-family: var(--mono); font-size: 10px; color: var(--tx3); white-space: nowrap; }
+.bars-legend {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 16px 10px;
+  font-family: var(--mono); font-size: 10px; color: var(--tx3);
+}
+.bars-legend .sq { display: inline-block; width: 8px; height: 8px; border-radius: 1px; }
+.bars-legend .sq--new { background: var(--state-active); }
+.bars-legend .sq--fin { background: var(--state-resolved); }
+
+/* Funnel (bod 2): JEDEN full-width horizontálny pás namiesto
+   .card-grid multi-row boxov; šípka „→" je CSS ::before na .stage + .stage. */
+.panel.funnel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.funnel-stages { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.funnel-stages .stage { display: inline-flex; align-items: center; }
+.funnel-stages .stage + .stage::before { content: "→"; margin-right: 10px; color: var(--tx3); }
+.stage-link { display: inline-flex; align-items: baseline; gap: 6px; color: var(--tx); text-decoration: none; }
+.stage-link:hover .stage-label { color: var(--teal); }
+.stage-link .stage-count { font-weight: 700; }
+.stage-window { font-size: 10px; color: var(--tx3); }
+.funnel-mix { font-size: 10.5px; color: var(--tx3); }
+
+/* legacy stena: predvolene zatvorený panel (metriky sa nestrácajú) */
+.legacy-ops { margin-top: 12px; }
+.legacy-ops > summary { cursor: pointer; list-style-position: inside; }
+.legacy-ops > summary::marker { color: var(--tx3); }
+
+
+/* =====================================================================
+   PROBLÉMY — vizuálna parita #v-problemy (prototyp v1.2
+   riadky 431-459). Cieľ: tabuľka hneď pod JEDNÝM kompaktným chip toolbarom
+   (prototyp y=104 px; predtým 342 px). h1 je .sr-only, pokročilé filtre sú
+   zbalené v <details class="filters-drawer"> (auto-open pri aktívnom filtri),
+   band + časové chipy + počítadlo tvoria jeden .chips-toolbar riadok, tabuľka
+   je v .panel ráme s flush 3 px band pruhom na ľavom okraji bunky a side-panel
+   má .panel-h hlavičku + ohraničený .inline-verdict box. Výlučne rev. 2
+   tokeny (--mono/--teal/--p1..--p4/--border/--tx2), žiadny hex mimo token
+   blokov.
+   ===================================================================== */
+
+/* filter drawer: zbalený pokročilý filter, summary = .btn.btn-sm */
+.filters-drawer { margin: 0 0 8px; }
+.filters-drawer > summary { list-style: none; width: fit-content; cursor: pointer; }
+.filters-drawer > summary::marker { content: ""; }
+.filters-drawer[open] > summary { margin-bottom: 6px; }
+.filters-drawer .filters { margin: 0 0 8px; gap: 10px; }
+.filters-drawer .filters label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: var(--tx3);
+  text-transform: uppercase;
+}
+.filters-drawer .filters .btn { align-self: flex-end; }
+
+/* jeden kompaktný riadok chipov (prototyp .chips: gap 6 px, margin-bottom 10 px) */
+.chips-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.chips-toolbar .seg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.chips-toolbar .seg-chips--time { margin-left: 8px; }
+.chips-toolbar .seg-chip {
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--tx2);
+}
+.chips-toolbar .seg-chip--active {
+  color: var(--teal);
+  border-color: color-mix(in srgb, var(--teal) 50%, transparent);
+  background: color-mix(in srgb, var(--teal) 8%, transparent);
+}
+.chips-toolbar .seg-summary { margin: 0 0 0 auto; font-family: var(--mono); font-size: 10px; color: var(--tx3); }
+.chips-toolbar .seg-summary-note { font-family: var(--mono); font-size: 10px; color: var(--tx3); }
+
+/* Layout grid: base pravidlo .problems-layout sa v prehliadači NEPARSUJE
+   (CSSOM ho neobsahuje — display: grid sa nikdy neuplatnil, panel sa roztiahol
+   na plnú šírku). Preto je grid deklarovaný tu znova a explicitne: 1 stĺpec v
+   zavretom stave, 460 px stĺpec panela v otvorenom stave (prototyp .wrap-split). */
+.problems-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+
+/* tabuľka v panelovom ráme (prototyp: .panel okolo table.ptab) */
+.problems-panel { overflow-x: auto; }
+.problems-panel .problems-table thead th { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 7px 10px; }
+.problems-table td.num { font-family: var(--mono); }
+.problems-table td.pband-cell { position: relative; padding-left: 9px; }
+.problems-table td.pband-cell .pband-bar {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; height: auto; min-height: 0;
+  margin: 0; border-radius: 0; vertical-align: baseline;
+}
+.row-detail-link { font-family: var(--mono); font-size: 11px; color: var(--tx3); text-decoration: none; margin-left: 6px; }
+.row-detail-link:hover { color: var(--teal); }
+
+/* side-panel: .panel-h hlavička (prototyp: „Detail problému" | „Esc = zavrieť"),
+   .inline-verdict box pre verdikt aj ⚑ review, akcie ako NOC outlined tlačidlá */
+.problems-layout.panel-open { grid-template-columns: minmax(0, 1fr) 460px; }
+.detail-panel { padding: 0; gap: 0; }
+.detail-panel > .placeholder { padding: 10px 12px; }
+.detail-panel .panel-h { align-items: center; gap: 8px; justify-content: flex-start; }
+.detail-panel .panel-h .r { margin-left: auto; }
+.detail-panel .panel-h .detail-panel-close { margin-left: 8px; }
+.detail-panel-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; }
+.detail-panel-kv { grid-template-columns: 96px 1fr; gap: 4px 10px; }
+.detail-panel-kv dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--tx2); }
+.detail-panel-kv dd { font-family: var(--mono); font-size: 12px; color: var(--tx); }
+.detail-panel .inline-verdict {
+  margin: 0; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg); font-size: 12px;
+}
+.detail-panel-review { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.detail-panel-review-go { font-family: var(--mono); font-size: 11px; color: var(--teal); text-decoration: none; }
+.detail-panel-review-go:hover { text-decoration: underline; }
+.detail-panel-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; }
+
+
+/* =====================================================================
+   REVIEW INBOX — vizuálna parita #v-review (prototyp v1.2
+   riadky 249-315, 560-575, 738-790). Proporcie sa OTOČILI: fronta je úzky
+   skenovateľný stĺpec 340-420 px v .panel ráme (dot | band | text | TTL),
+   focus karta je dominantný priestor (>= 750 px @1440) v .panel ráme so
+   sekciami .focus-top/.focus-stmt/.focus-sec a .decide lištou NOC outlined
+   tlačidiel s <kbd> glyfmi. Výlučne rev. 2 tokeny — žiadny nový hex.
+   ===================================================================== */
+.review-layout {
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 1024px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* kompaktná hlavička: jedna .panel.rev-head lišta namiesto 3-riadkového bloku */
+.review-header.rev-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
+  padding: 9px 14px; margin-bottom: 12px;
+  font-family: var(--mono); font-size: 11.5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.review-header.rev-head .review-header-counts,
+.review-header.rev-head .review-header-kinds,
+.review-header.rev-head .review-header-cal {
+  margin: 0; font-family: var(--mono); font-size: 11.5px; color: var(--tx);
+}
+.review-header.rev-head .review-header-kinds { display: flex; gap: 10px; color: var(--tx2); }
+.review-header.rev-head .review-header-cal { color: var(--tx2); }
+.review-header.rev-head .review-header-keys { margin-left: auto; color: var(--tx3); font-size: 10.5px; }
+.review-header.rev-head .review-header-note {
+  margin: 0; flex-basis: 100%; color: var(--tx3); font-size: 10px;
+}
+
+/* fronta = panel so sticky .panel-h; scrolluje VNÚTRI stĺpca (AC6) */
+.review-queue-column.panel { max-height: calc(100vh - 150px); overflow: auto; }
+.review-queue-column .panel-h {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--surface);
+}
+
+/* qrow: PRESNE 4 deti (dot | band | text | TTL), jednoriadkový s ellipsis */
+.qrow { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+.qrow[data-selected] { background: var(--elev); }
+.qrow-text {
+  display: block; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 11.5px; color: var(--tx2);
+}
+.qrow[data-selected] .qrow-text { color: var(--tx); }
+/* plný kind badge v riadku ostáva (Go view test vyžaduje „VALUABLE FINDING"
+   v tele stránky) — v qrow sa ale kompaktuje na 9.5 px (krok 3) */
+.qrow .badge { font-size: 9.5px; padding: 0 4px; line-height: 1.5; }
+.qrow-statement { display: inline; }
+
+/* focus karta: panel bez paddingu, sekcie oddelené hairline čiarami */
+.review-focus.panel {
+  padding: 0; gap: 0;
+  max-height: calc(100vh - 150px);
+}
+.focus-top {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.review-focus-why { margin: 0; padding: 4px 16px 0; color: var(--tx3); font-size: 11px; }
+.focus-stmt { padding: 14px 16px; margin: 0; font-size: 14px; line-height: 1.55; color: var(--tx); }
+.focus-sec { padding: 10px 16px; border-top: 1px solid var(--border); }
+.review-focus .focus-sec h2,
+.review-focus .focus-sec .t {
+  margin: 0 0 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx2);
+}
+.review-focus-objection { margin: 0; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--p1) 50%, transparent); }
+.focus-ttl .ttl { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--unproven); }
+
+/* .decide lišta: NOC outlined akcie s kbd glyfmi (prototyp .decide .btn) */
+.decide {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+}
+.decide .btn { gap: 0; }
+.decide .btn kbd {
+  font-family: var(--mono); font-size: 9px; color: var(--tx3);
+  border: 1px solid var(--border); border-radius: 3px;
+  padding: 0 4px; margin-right: 6px;
+}
+.decide .btn.review-primary {
+  border-color: color-mix(in srgb, var(--proven) 55%, transparent);
+  color: var(--proven);
+  background: color-mix(in srgb, var(--proven) 12%, var(--elev));
+  box-shadow: none;
+}
+/* 2-krokové potvrdenie: .armed rám z tokenu --p1 (app.js drží atribút na formulári;
+   triedny variant `.btn.armed` ostáva jediný raz vyššie — K-2 unikátnosť selektora) */
+.decide form[data-review-two-step-armed] .btn {
+  border-color: var(--p1); color: var(--p1);
+  background: color-mix(in srgb, var(--p1) 10%, var(--elev));
+}
+.decide form[data-review-two-step-armed] .btn kbd {
+  color: var(--p1);
+  border-color: color-mix(in srgb, var(--p1) 55%, transparent);
+}
+.decide form[data-testid="review-action-claim"] { margin-left: auto; }
+
+
+/* =====================================================================
+   DETAIL INVESTIGÁCIE — vizuálna parita #v-investigacia,
+   prototyp v1.2 riadky 207-248 a 460-558). Cieľ: zbaviť detail duplicít
+   (1934 px → ~1050-1300 px), dať mu 2-stĺpcový NOC layout (2fr | 1fr),
+   112 px split-karty hypotéz, receipt v pravom stĺpci a banner/stepper
+   v NOC estetike (1 px rám, 17 px mono verdikt, ohraničené mono čipy).
+   Všetko scoped pod .inv-page — iné obrazovky sa nemenia; výlučne rev. 2
+   tokeny (žiadny hex mimo token blokov).
+   ===================================================================== */
+
+/* kompaktná hlavička (15 px page-h1 namiesto 28 px h1) + mono breadcrumb */
+.inv-page .page-h1 { margin: 0 0 6px; }
+.inv-page-id { font-family: var(--mono); font-size: 12px; color: var(--teal); margin-left: 4px; }
+.inv-page .page-h1 .sub { margin-left: 8px; }
+.inv-page .inv-breadcrumb { font-size: 10.5px; margin-bottom: 8px; }
+
+/* banner = 1 px panel (žiadny 4 px stavový pruh) + NOC verdikt text */
+.inv-page .inv-banner { border-left-width: 1px; padding: 10px 14px; margin-bottom: 10px; }
+.inv-page .inv-banner--resolved { border-color: color-mix(in srgb, var(--proven) 45%, transparent); }
+.inv-page .inv-banner--unresolved { border-color: color-mix(in srgb, var(--unresolved) 45%, transparent); }
+.inv-page .inv-banner--failed { border-color: color-mix(in srgb, var(--p1) 45%, transparent); }
+.inv-page .inv-banner--unproven,
+.inv-page .inv-banner--potential-candidate { border-color: color-mix(in srgb, var(--unproven) 45%, transparent); }
+.inv-page .inv-banner-head { gap: 10px; }
+.inv-page .verdict-chip {
+  padding: 0; margin: 0; border-radius: 0; background: transparent;
+  font: 600 17px/1.2 var(--mono); letter-spacing: .03em;
+}
+.inv-page .verdict-chip--resolved   { background: transparent; color: var(--proven); }
+.inv-page .verdict-chip--unresolved { background: transparent; color: var(--unresolved); }
+.inv-page .verdict-chip--failed     { background: transparent; color: var(--p1); }
+.inv-page .verdict-chip--unproven,
+.inv-page .verdict-chip--potential-candidate { background: transparent; color: var(--unproven); }
+.inv-banner-metrics {
+  margin-left: auto; font-family: var(--mono); font-size: 11px;
+  color: var(--tx2); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.inv-page .banner-cause { margin-top: 4px; font-size: 12.5px; }
+.inv-page .banner-cause-label { display: inline; margin: 0; font: 600 11px var(--mono); color: var(--tx2); }
+.inv-page .banner-certainty { margin-top: 3px; font-family: var(--mono); font-size: 10.5px; }
+
+/* stepper lišta: ohraničené mono čipy + #inv-actions na pravom okraji */
+.inv-page .inv-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px; margin-bottom: 12px; overflow-x: auto;
+}
+.inv-page .inv-bar .stream {
+  display: flex; align-items: center; gap: 10px;
+  flex: 1 1 auto; min-width: 0; flex-wrap: wrap;
+}
+.inv-page .inv-bar .stepper-live { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inv-page .inv-bar .stepper { gap: 6px; }
+.inv-page .inv-bar .step {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 3px;
+  font-family: var(--mono); font-size: 11px; color: var(--tx2);
+  background: var(--surface); white-space: nowrap;
+}
+.inv-page .inv-bar .step-label { font: 500 11px var(--mono); color: inherit; }
+.inv-page .inv-bar .step-marker {
+  width: auto; height: auto; border-radius: 0; background: transparent;
+  color: inherit; font-size: 11px;
+}
+.inv-page .inv-bar .step--done { color: var(--proven); border-color: color-mix(in srgb, var(--proven) 35%, transparent); }
+.inv-page .inv-bar .step--done .step-marker { background: transparent; color: var(--proven); }
+.inv-page .inv-bar .step--active { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 35%, transparent); }
+.inv-page .inv-bar .step--active .step-marker { background: transparent; color: var(--teal); }
+.inv-page .inv-bar .step--pending .step-marker { background: transparent; color: var(--tx3); }
+.inv-page .inv-bar .stream-status { margin: 0; font-family: var(--mono); font-size: 10.5px; color: var(--tx3); }
+.inv-page .inv-bar .stream-hint { flex-basis: 100%; margin: 0; font-size: 10px; }
+.inv-page .inv-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.inv-page .inv-actions .inv-stop-form { margin: 0; }
+.inv-page .inv-stop-hint { font-size: 10.5px; color: var(--tx3); white-space: nowrap; }
+
+/* 2-stĺpcový layout: hlavný minmax(0, 2fr) | pravý minmax(300px, 1fr).
+   display: grid je tu zámerne ZNOVA (belt-and-braces): to pravidlo vyššie
+   bolo roky neplatné, lebo komentár s tokenmi obsahoval predčasný uzatvárač
+   komentára a prehliadač ním pohltil celé pravidlo (rovnaký fenotyp ako E023
+   .problems-layout); oprava komentára ho vracia, ale explicitný display
+   v scoped bloku drží paritu aj keby sa komentár kedykoľvek rozbil znova. */
+.inv-page .inv-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 12px; }
+.inv-page .inv-main,
+.inv-page .inv-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.inv-page .inv-main > section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.inv-page .inv-main > section > .placeholder,
+.inv-page .inv-side > section > .placeholder { margin: 10px 12px; padding: 10px 12px; }
+
+/* report: bez 85ch centrovania (prázdne okraje v paneli) */
+.inv-page .verdict-body { padding: 10px 14px; }
+.inv-page .verdict-reason { margin: 0 0 8px; font-size: 12px; }
+.inv-page .report { max-width: none; margin-inline: 0; }
+.inv-page .verdict > .warn { margin: 8px 14px 0; }
+
+/* hypotézy: 112 px split-karta (farebný ľavý stĺpec + telo) */
+.inv-page .hyp { display: flex; flex-direction: column; gap: 8px; }
+.inv-page .hyp-row {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0; align-items: stretch; padding: 0; margin: 0;
+  border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+}
+.inv-page .hyp-kind {
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: 10px 12px; border-right: 1px solid var(--border);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.inv-page .hyp-ord { font-family: var(--mono); font-size: 10px; color: var(--tx3); letter-spacing: 0; }
+.inv-page .hyp-row--survivor .hyp-kind { color: var(--unproven); background: color-mix(in srgb, var(--unproven) 7%, transparent); }
+.inv-page .hyp-row--eliminated .hyp-kind { color: var(--dep-ok); background: color-mix(in srgb, var(--dep-ok) 6%, transparent); }
+.inv-page .hyp-row--unresolved .hyp-kind { color: var(--unproven); background: color-mix(in srgb, var(--unproven) 5%, transparent); }
+.inv-page .hyp-row--rejected .hyp-kind { color: var(--tx2); background: color-mix(in srgb, var(--tx2) 5%, transparent); }
+.inv-page .hyp-row--survivor .hyp-glyph { color: var(--unproven); }
+.inv-page .hyp-row--eliminated .hyp-glyph { color: var(--dep-ok); }
+.inv-page .hyp-body {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 14px; min-width: 0;
+}
+.inv-page .hyp-text { flex: 0 0 auto; color: var(--tx); font-size: 12.5px; }
+.inv-page .hyp-row--eliminated .hyp-text { color: var(--tx2); }
+.inv-page .hyp-citline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.inv-page .hyp-cits { font-size: 10px; color: var(--tx3); }
+.inv-page .counter-evidence {
+  flex-basis: auto; border-left: 0; padding-left: 0;
+  font-size: 11.5px; color: var(--tx2);
+}
+.inv-page .counter-evidence::before {
+  content: "counter-evidence: ";
+  color: var(--dep-ok); font-weight: 600;
+}
+
+/* citácie: mono teal chip (prototyp `.cit`) */
+.inv-page .cit {
+  font-family: var(--mono); font-size: 10px; color: var(--teal);
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+  border-radius: 3px; padding: 1px 6px;
+  background: color-mix(in srgb, var(--teal) 5%, transparent);
+}
+.inv-page .cit:hover { background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.inv-page .cit-unavailable { color: var(--tx3); border-style: dashed; background: transparent; }
+
+/* claims: flush riadky v paneli (1 px oddeľovač) */
+.inv-page .claims-list { gap: 0; }
+.inv-page .claim { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.inv-page .claim:last-child { border-bottom: none; }
+
+/* pravý stĺpec: mono KV v Run paneli, receipt 2-riadkové riadky, feedback */
+.inv-page .beh-panel .kv { font-family: var(--mono); font-size: 11px; gap: 4px var(--sp-3); }
+.inv-page .beh-panel .kv dt { font-size: 11px; }
+.inv-page .beh-panel .kv dd { font-size: 11px; color: var(--tx); }
+.inv-page .budget-bar-fill { background: var(--teal); }
+.inv-page .inv-side .receipt-body { padding-top: 4px; padding-bottom: 4px; }
+.inv-page .inv-side .evrow {
+  grid-template-columns: 64px minmax(0, 1fr);
+  row-gap: 2px; min-height: 0; padding: 6px 8px;
+}
+.inv-page .inv-side .evrow-ts { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+.inv-page .inv-side .evrow-tool { grid-column: 2; grid-row: 1; }
+.inv-page .inv-side .evrow-excerpt { grid-column: 2; grid-row: 2; }
+.inv-page .feedback-details { margin: 0; border: 0; }
+.inv-page .feedback-details summary { padding: 8px 12px; }
+.inv-page .feedback-form { padding: 0 12px 12px; }
+.inv-page .feedback-disabled { margin: 0; padding: 8px 12px; }
+
+/* zbalené run metadata (pôvodný 13-riadkový invest-header) */
+.inv-page .raw-meta > summary { cursor: pointer; list-style: none; }
+.inv-page .raw-meta > summary::-webkit-details-marker { display: none; }
+.inv-page .raw-meta[open] > summary { border-bottom: 1px solid var(--border); }
+.inv-page .raw-meta .invest-header { padding: 8px 12px; }
+.inv-page .raw-meta .kv { font-family: var(--mono); font-size: 11px; gap: 4px 10px; }
+
+/* spodný back link v hustote NOC */
+.inv-page > p { margin: 12px 0 0; font-size: 12px; }
+
+
+/* =====================================================================
+   SPRÁVA — vizuálna parita #v-sprava (prototyp v1.2
+   riadky 576-604). Cieľ: kompaktná NOC správa — sticky in-page sub-nav,
+   2-stĺpcový vrch Outbox + Kalibrácia s .kv riadkami namiesto 36 px
+   .big-badge steny, zbalené ťažké bloky (JSON editors, Usage, Audit log).
+   Všetko scoped pod .sprava-page — iné obrazovky sa nemenia; výlučne
+   rev. 2 tokeny (žiadny hex mimo token blokov).
+   ===================================================================== */
+
+/* kompaktný titulok (15 px page-h1 namiesto 28 px h1) + mono podtitul */
+.sprava-page .page-h1 { margin: 0 0 8px; }
+.sprava-page .page-h1 .sub { margin-left: 8px; }
+
+/* sticky sub-nav: mono lišta tesne pod 48 px topbarom, vždy poruke */
+.sprava-subnav {
+  position: sticky; top: 48px; z-index: 4;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px;
+  padding: 6px 12px; margin: 0 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono); font-size: 11px;
+}
+.sprava-subnav a {
+  color: var(--tx2); text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.sprava-subnav a:hover,
+.sprava-subnav a:focus-visible {
+  color: var(--teal); border-bottom-color: var(--teal);
+}
+
+/* 2-stĺpcový vrch: Outbox | Kalibrácia; bez #outboxu (viewer/editor) 1 stĺpec */
+.sprava-top-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 12px; margin: 0 0 12px;
+}
+.sprava-top-grid:has(> #outbox) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1024px) {
+  .sprava-top-grid:has(> #outbox) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* panely vrchu: .panel rám + .panel-h hlavička (h2 ako .t), telo .panel-b */
+.sprava-page .panel-h h2 { margin: 0; }
+.sprava-page .panel-b { padding: 10px 12px; }
+.sprava-page .panel-b > :first-child { margin-top: 0; }
+.sprava-page .panel-b > :last-child { margin-bottom: 0; }
+
+/* kompaktné .kv riadky (prototyp: pending / oldest / dead-letter / confirmed) */
+.sprava-page .kv { font-family: var(--mono); font-size: 11px; gap: 4px var(--sp-3); }
+.sprava-page .kv dt { font-size: 11px; color: var(--tx3); }
+.sprava-page .kv dd { font-size: 11px; color: var(--tx); }
+.sprava-page .kv dd .nav-count { font-size: 12px; }
+.sprava-page .sprava-note { margin: 8px 0 0; font-size: 10.5px; }
+
+/* karty sekcií v hustote NOC (žiadne 24/32 px paddingy a marginy) */
+.sprava-page .card { padding: 10px 14px; margin-bottom: 12px; }
+.sprava-page .card > h2 { margin: 0 0 8px; font-size: var(--fs-md); }
+.sprava-page .card > .muted { margin-top: 0; }
+.sprava-page .card .card,
+.sprava-page .sprava-admin-row > .card,
+.sprava-page .card-grid .card { margin-bottom: 0; padding: 8px 10px; }
+.sprava-page .card-grid { gap: 12px; }
+
+/* tabuľky: 28-32 px riadky (prototyp .table), kompaktné bunky */
+.sprava-page .table th { padding: 4px 8px; }
+.sprava-page .table td { padding: 4px 8px; }
+
+/* dead letters = podsekcia outboxu (hairline), nie karta v karte */
+.sprava-page .sprava-subsection {
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.sprava-page .sprava-subsection > h2 { margin: 0 0 6px; font-size: var(--fs-base); }
+.sprava-page .empty { padding: 10px 12px; }
+
+/* 3-stĺpcový admin riadok (Runtime | Maintenance | Reprocess) */
+.sprava-admin-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; margin: 0 0 12px; align-items: start;
+}
+@media (max-width: 1024px) {
+  .sprava-admin-row { grid-template-columns: minmax(0, 1fr); }
+}
+.sprava-admin-row > .card > h2 { margin: 0 0 6px; font-size: var(--fs-md); }
+.sprava-admin-row .kv { font-size: 11px; gap: 2px var(--sp-2); }
+
+/* zbalené ťažké bloky: <details> panel s mono summary (bez JS) */
+.sprava-fold {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px; margin: 0 0 12px;
+}
+.sprava-fold > summary { cursor: pointer; list-style: none; }
+.sprava-fold > summary::-webkit-details-marker { display: none; }
+.sprava-fold > summary::before {
+  content: "\25B8"; display: inline-block; width: 12px;
+  color: var(--tx3); font-family: var(--mono); font-size: 10px;
+}
+.sprava-fold[open] > summary::before { content: "\25BE"; }
+.sprava-fold > summary h2 {
+  display: inline; margin: 0;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx2);
+}
+.sprava-fold[open] > summary { margin-bottom: 8px; }
+.sprava-fold-body > :first-child { margin-top: 0; }
+.sprava-fold-body > h2:first-child { margin-top: 0; }
+
+/* hairline podsekcie v paneli (#kvalita, krok 3 — žiadne karty v karte) */
+.sprava-sec { padding: 8px 0; border-top: 1px solid var(--border); }
+.sprava-sec:first-child { padding-top: 0; border-top: 0; }
+.sprava-sec-h {
+  margin: 0 0 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx2);
+}
+.sprava-sec .table th[scope="row"] {
+  color: var(--tx3); font-family: var(--mono); font-weight: 400;
+}
+.sprava-sec .table td { font-family: var(--mono); font-size: 11px; }
+
+
+/* =====================================================================
+   WALL DISPLAY — `GET /?wall=1` NOC režim (audit
+   2026-11-22 af16bc8). Všetko je scoped na `.wall-mode` (body wall.html),
+   takže štandardný Prehľad sa nemení. Cieľ: čitateľné z 3–5 m — statusband
+   ≥ 22 px, KPI čísla 44 px mono (tabular-nums), najviac 3 horúce farby
+   (KPI tóny alert/review/ok z bloku dashboardKPI), a REÁLNE sa zmestí do
+   900 px výšky: capnuté riadky (8/5/5 v šablóne) + 100vh shell. `overflow:
+   hidden` na body je len poistka — obsah sedí aj bez nej.
+
+   Pozadie stability: body nesie farbu, swap mení LEN #wall-root ⇒ pozadie
+   sa počas 15 s refreshe nikdy neprefarbí (žiadny flash). Žiadny hex —
+   výlučne rev. 2 tokeny (TestThemeNoHexOutsideTokenBlocks).
+   ===================================================================== */
+body.wall-mode {
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--tx);
+}
+/* Zdieľaný chrome by na stene nemal existovať (wall.html je standalone a nič
+   z toho nerešeruje hlavičku); pravidlá držia kontrakt aj keby wall niekedy
+   zdieľal layout — na stene nesmie byť search/actions/footer/nav ani toasty. */
+.wall-mode .topbar,
+.wall-mode .topbar-search,
+.wall-mode .app-footer,
+.wall-mode .cheatsheet,
+.wall-mode #toast-stack,
+.wall-mode .warn-banner { display: none; }
+
+.wall-mode .wall-shell { height: 100vh; padding: 12px; }
+.wall-mode .wall-root {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+.wall-mode .dash-overview { margin: 0; gap: 8px; }
+.wall-mode .statusband { min-height: 22px; padding: 2px 10px; gap: 4px 12px; }
+.wall-mode .statusband .sb-token { font-size: 14px; }
+.wall-mode .kpi-strip { margin: 0; gap: 10px; }
+.wall-mode .kpi-card { padding: 8px 12px; gap: 2px; }
+.wall-mode .kpi-strip .kpi-value { font: 700 44px/1 var(--font-mono); }
+.wall-mode .kpi-label { font-size: 12px; }
+.wall-mode .kpi-subtitle { font-size: 11px; }
+
+.wall-mode .wall-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+.wall-mode .wall-col {
+  display: grid;
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+}
+.wall-mode .panel-h { padding: 6px 10px; }
+.wall-mode .panel-h .t { font-size: 12px; }
+.wall-mode .panel-h .r { font-size: 11px; }
+
+.wall-mode .wall-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 10px 6px;
+  display: grid;
+  gap: 0;
+}
+.wall-mode .wall-row {
+  display: grid;
+  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.25;
+}
+.wall-mode .wall-row:last-child { border-bottom: 0; }
+.wall-mode .wall-row-chip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-mode .wall-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tx);
+  text-decoration: none;
+}
+.wall-mode a.wall-row-text:hover { color: var(--accent); }
+.wall-mode .wall-row-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tx2);
+  white-space: nowrap;
+}
+
+.wall-mode .wall-waiting {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 12px;
+}
+.wall-mode .wall-big {
+  grid-row: span 2;
+  font: 700 44px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--tx);
+}
+.wall-mode .wall-waiting-meta { display: grid; gap: 2px; min-width: 0; }
+.wall-mode .wall-waiting-meta .k {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--tx2);
+}
+.wall-mode .wall-waiting-meta .v { font-size: 14px; color: var(--tx2); }
+.wall-mode .wall-exit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.wall-mode .wall-exit:hover { background: var(--bg-elevated); }
+
+
+/* Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash */

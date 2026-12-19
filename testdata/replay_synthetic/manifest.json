@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "db_provenance": "synthetic (hand-authored fixture; no database, no production data)",
+  "freeze_ts": "2026-12-07T00:00:00Z",
+  "dump_tool": "hand-authored (testdata/replay_synthetic)",
+  "population_policy": "4 synthetic investigations with report; 100% synthetic (RFC 2606 hosts, RFC 5737 IPs, neutral ids)",
+  "semantics_version": "absence-not-proof/v1",
+  "counts": {
+    "investigations_total": 4,
+    "with_report": 4,
+    "evidence_total": 4,
+    "hypotheses_total": 4
+  },
+  "files": [
+    {
+      "file": "corpus/11111111-1111-7111-8111-111111111101.json",
+      "sha256": "2a16d875a931cd1012c872261e7415fb40d403089df83c02c49d7fdd627259a8",
+      "bytes": 2718
+    },
+    {
+      "file": "corpus/11111111-1111-7111-8111-111111111102.json",
+      "sha256": "4312ea78d8714a22e9034a510a3d7ee930f16a17ac121e99d806f669257cf382",
+      "bytes": 3870
+    },
+    {
+      "file": "corpus/11111111-1111-7111-8111-111111111103.json",
+      "sha256": "ecca4b643989b63311cffb6d759a061c749713fe3555fe48e79baea003cb8607",
+      "bytes": 3196
+    },
+    {
+      "file": "corpus/11111111-1111-7111-8111-111111111104.json",
+      "sha256": "f8f776dbce6d3aeffe40cdd44ccacb2bc542f3db1670431addd127e4a7382b51",
+      "bytes": 1487
+    }
+  ],
+  "metrics": {
+    "m3_denominator": 4
+  }
+}

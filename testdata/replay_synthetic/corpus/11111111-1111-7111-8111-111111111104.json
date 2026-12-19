@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "investigation_id": "11111111-1111-7111-8111-111111111104",
+  "problem": {
+    "id": "33333333-3333-7333-8333-333333333304",
+    "category": "generic",
+    "shared_anchors": [
+      {"Type": "service", "Value": "reports-service"}
+    ],
+    "created_at": "2026-12-01T03:00:00Z",
+    "updated_at": "2026-12-01T03:05:00Z"
+  },
+  "report": {
+    "id": "44444444-4444-7444-8444-444444444404",
+    "investigation_id": "11111111-1111-7111-8111-111111111104",
+    "root_cause_status": "UNRESOLVED",
+    "confidence": 0.0,
+    "verifier_verdict": "approved",
+    "quorum_degraded": false,
+    "data_limited": false,
+    "data_limited_sources": [],
+    "created_at": "2026-12-01T03:10:00Z",
+    "markdown": "# Root cause\n\nUnresolved: no evidence rows were available for reports-service.",
+    "json": {
+      "problem": {
+        "category": "generic",
+        "shared_anchors": [
+          {"Type": "service", "Value": "reports-service"}
+        ]
+      },
+      "root_cause": {
+        "status": "UNRESOLVED",
+        "statement": "No evidence rows were available for reports-service.",
+        "confidence": 0.0,
+        "evidence_ids": []
+      },
+      "hypotheses": [],
+      "history": {},
+      "proposed_solution": {},
+      "open_questions": [],
+      "budget_used": {},
+      "degraded": false,
+      "data_coverage": {"ratio": 1.0, "sources": []},
+      "claims": [],
+      "verifier_verdict": "approved"
+    }
+  },
+  "evidence": [],
+  "hypotheses": []
+}

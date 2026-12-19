@@ -1,0 +1,13 @@
+# Stack (issue #310): playwright (async_api používané PRIAMO z conftest.py —
+# žiadny plugin), pytest + pytest-asyncio (asyncio_mode=auto, function-scoped
+# async fixtures; dôvod vlastného async setupu je v hlavičke conftest.py:1-8 —
+# session-scoped async fixtures by pri zdieľaných playwright objektoch
+# deadlockovali). pytest-playwright sa ZÁMERNE nepoužíva: jeho sync model je
+# nekompatibilný s týmto async conftestom, preto ani nie je v zozname.
+# Floors sú voľné (nie pinované) — overený venv beží pytest 8.4.2 +
+# pytest-asyncio 1.2.0; upgrade počas úlohy sa nevykonáva (parita s venv).
+#
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+playwright>=1.40
+pytest>=8.0
+pytest-asyncio>=0.23

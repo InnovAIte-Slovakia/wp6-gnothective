@@ -1,0 +1,33 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  enable:
+    - gocognit       # kognitívna komplexita (Fowler: Long Method)
+    - gocyclo        # cyklomatická komplexita
+    - dupl           # duplicitné bloky (Fowler: Duplicate Code)
+    - gocritic       # style/perf/opinionated checky
+    - funlen         # dĺžka funkcie (soft 50 riadkov)
+    - nestif         # hĺbka vnorenia if
+    - prealloc       # slice bez pre-alokácie
+    - godot          # komentáre končia vetou (bodka)
+  settings:
+    gocognit:
+      min-complexity: 20
+    gocyclo:
+      min-complexity: 15
+    dupl:
+      threshold: 150
+    funlen:
+      lines: 50
+    nestif:
+      min-complexity: 4
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [funlen, gocognit, gocyclo, nestif, dupl]
+
+formatters:
+  enable: []

@@ -1,0 +1,141 @@
+{{/*
+ problems.html - view "/problems". data
+  wiring (S1). MINIMUM REQUIRED ROLE: viewer+.
+  Payload: guiProblemsData — Rows []ProblemRow (current page, empty is valid),
+  Filters guiProblemFilters (echoed back into the GET form), NextCursor string
+  (signed token, empty = last page), Err string (invalid filter → 400 banner).
+  Filters mirror the /api/v1/problems query params; the GET filter form (#problem-filters)
+   stays plain (submit = full GET reload; the polling wrapper carries its own hx-get with the
+   canonical query).
+   The list section (#problems-list) polls GET /partials/problems every 15s (outerHTML,
+  P3 S4, §6.1/§6.2) — single source of truth v partials.html blocku
+   "problemsList". Row-level Investigate/Acknowledge POST actions use hx-post → #toast-stack
+ (beforeend) for a success/error toast (P3 S3); action/method
+   remain the no-JS 303 fallback.
+
+  P2 (D2, §5.2/A8): state/priority/sort = <select> (domain values,
+  NO free-text syntax filter), since = datetime-local, active filters =
+  removable chips (× clears one param via GET, guiProblemFilterQuery GUI-path
+  helper), pagination = ← Prev (disabled: keyset stránkovanie len dopredu) +
+  Next → preserving active filters.
+
+  Riadok zoznamu je verdict-first: pruh | Verdict | Inv |
+  Zdroj/anchors | Výskytov | Trend | Posledný (stĺpec State odstránený,
+  fingerprint + score len v tooltipe riadku). Markup aj CSS tohto riadku žijú
+  v blocku "problemsList" (partials.html) + app.css — táto view ich
+  neduplikuje, len volá block.
+
+  Segment chipy: band P1..P4 + ⚑ pending review + VŠETKO
+  a časové presety DNES/24H/7D/BEZ LIMITU žijú v tom istom blocku
+  ("problemsList") — čísla sú pravdivé COUNT(*) z jedného grupovaného count
+  dotazu (D3), okno filtruje SQL (D2, DNES = Europe/Bratislava, 24H = posuvné).
+  Formulár nesie skryté time/review (polling parita cez hx-include); band drží
+  select Priority (kanonické meno band rieši parser).
+*/}}
+{{ define "title" }}Problems · gnothective{{ end }}
+{{ define "body" }}
+<h1 class="sr-only">Problems</h1>
+
+{{ if .Payload }}
+
+{{/* Side-panel layout (P-2 fallback §7.3): tabuľka + bočný panel
+     v jednom gride. Panel je MIMO #problems-list, takže 15s polling zoznamu ho
+     nezhodí; otvára ho klik na riadok / j / Enter (hx-get detail fragmentu do
+     #detail-panel), zatvára Esc/× (app.js) — vtedy sa grid vráti na jediný
+     stĺpec a tabuľka má plnú šírku. Panel sa NIKDY nenapája na SSE (§7.3). */}}
+<div class="problems-layout{{ if .Panel.Detail.Problem }} panel-open{{ end }}" data-testid="problems-layout">
+<div class="problems-main">
+
+{{/* Validáčný Err (400) + ActionErr (mutačná akcia) banner + active filter chips +
+     tabuľka + empty state + next-cursor pagination = single source of truth v
+     partials.html blocku "problemsList" (P3 S4, navHealthChip precedent):
+     problems.html aj GET /partials/problems (polling) zdieľajú ten istý block.
+     #problems-list sa obnovuje pollingom (every 15s, outerHTML); jeho vlastný hx-get
+     nesie kanonický query vrátane cursora zobrazenej strany (wrapper
+     NEMÁ hx-include/hx-vals, htmx 2 by ich dedil do chip klikov a posúval stranu). */}}
+{{/* Filter drawer (krok 2): pokročilé filtre sú zbalené v
+     natívnom <details>, aby tabuľka začínala hneď pod jediným chip toolbarom
+     (prototyp v1.2 #v-problemy má tabuľku na y=104 px). Drawer sa OTVORÍ sám,
+     keď je aktívny pokročilý filter (state/flow/entity_host/entity_ip/since/sort
+     alebo limit iný než 25) — operátor nesmie stratiť kontext pri F5 ani pri
+     deep-linku. id="problem-filters" a skryté time/review inputy zostávajú
+     NEZMENANÉ — formulárový submit (Apply filters) ich posiela ďalej; polling
+     ich už nepotrebuje, kanonický query nesie vlastný hx-get wrappera. */}}
+<details class="filters-drawer" data-testid="problem-filters-drawer"{{ if or .Payload.Filters.State .Payload.Filters.Flow .Payload.Filters.EntityHost .Payload.Filters.EntityIP .Payload.Filters.Since .Payload.Filters.Sort (and .Payload.Filters.Limit (ne .Payload.Filters.Limit 25)) }} open{{ end }}>
+  <summary class="btn btn-sm" title="show/hide advanced filters">Filters ▾</summary>
+<form id="problem-filters" method="get" action="/problems" class="filters">
+  <label>State
+    <select name="state">
+      <option value="">Any</option>
+      <option value="active"{{ if eq .Payload.Filters.State "active" }} selected{{ end }}>Active</option>
+      <option value="stale"{{ if eq .Payload.Filters.State "stale" }} selected{{ end }}>Stale</option>
+      <option value="muted"{{ if eq .Payload.Filters.State "muted" }} selected{{ end }}>Muted</option>
+      <option value="resolved"{{ if eq .Payload.Filters.State "resolved" }} selected{{ end }}>Resolved</option>
+    </select>
+  </label>
+<label>Flow <input type="text" name="flow" value="{{ .Payload.Filters.Flow }}" placeholder="svc.*"></label>
+<label>Entity host <input type="text" name="entity_host" value="{{ .Payload.Filters.EntityHost }}" placeholder="host-*.example.com"></label>
+<label>Entity IP <input type="text" name="entity_ip" value="{{ .Payload.Filters.EntityIP }}" placeholder="192.0.2.0/24"></label>
+  <label>Priority
+    <select name="priority">
+      <option value="">Any</option>
+      <option value="P1"{{ if eq .Payload.Filters.Band "P1" }} selected{{ end }}>P1</option>
+      <option value="P2"{{ if eq .Payload.Filters.Band "P2" }} selected{{ end }}>P2</option>
+      <option value="P3"{{ if eq .Payload.Filters.Band "P3" }} selected{{ end }}>P3</option>
+      <option value="P4"{{ if eq .Payload.Filters.Band "P4" }} selected{{ end }}>P4</option>
+    </select>
+  </label>
+  <label>Since <input type="datetime-local" name="since" value="{{ .Payload.Filters.Since }}"></label>
+  <label>Sort
+    <select name="sort">
+      <option value="-first_seen_at"{{ if or (eq .Payload.Filters.Sort "") (eq .Payload.Filters.Sort "-first_seen_at") }} selected{{ end }}>Newest first</option>
+      <option value="first_seen_at"{{ if eq .Payload.Filters.Sort "first_seen_at" }} selected{{ end }}>Oldest first</option>
+    </select>
+  </label>
+  <label>Limit
+    <select name="limit">
+      <option value="25"{{ if eq .Payload.Filters.Limit 25 }} selected{{ end }}>25</option>
+      <option value="50"{{ if eq .Payload.Filters.Limit 50 }} selected{{ end }}>50</option>
+      <option value="100"{{ if eq .Payload.Filters.Limit 100 }} selected{{ end }}>100</option>
+      <option value="200"{{ if eq .Payload.Filters.Limit 200 }} selected{{ end }}>200</option>
+    </select>
+  </label>
+  <button type="submit" class="btn btn-primary">Apply filters</button>
+  <a class="btn" href="/problems">Reset</a>
+  {{/* Skryté segmentové parametre: band drží select Priority (name
+       "priority", kanonické meno band rieši parser — band má prednosť, priority
+       je legacy alias), takže hidden band by s ním kolidoval. time + review
+       musia byť vo formulári, aby ich formulárový submit (Apply filters)
+       posielal ďalej — polling ich už nepotrebuje, nesie ich vlastný hx-get
+       wrappera. */}}
+  <input type="hidden" name="time" value="{{ .Payload.Filters.Time }}">
+  <input type="hidden" name="review" value="{{ if .Payload.Filters.Review }}1{{ end }}">
+</form>
+</details>
+
+{{/* #problems-list wrapper (id + polling hx-get s kanonickým query vrátane
+     cursora strany) re-kreuje block "problemsList" v partials.html
+     (single source of truth, P3 S4), takže hx-swap="outerHTML" funguje
+     opakovane; tento súbor len volá {{ template "problemsList" . }}. */}}
+{{ template "problemsList" . }}
+
+</div>{{/* /problems-main */}}
+{{/* Panel mount: otvorený (deep-link / ?sel= readback) alebo prázdny hidden wrapper,
+     ktorý htmx swapne pri kliku na riadok (outerHTML — fragment nesie rovnaký
+     wrapper, takže ďalší klik má čo nahradiť). */}}
+{{ if .Panel.Detail.Problem }}
+{{ template "detailPanel" .Panel }}
+{{ else }}
+<aside id="detail-panel" class="detail-panel" data-testid="detail-panel" hidden></aside>
+{{ end }}
+</div>{{/* /problems-layout */}}
+
+{{ else }}
+<p class="placeholder">Problems data unavailable.</p>
+{{ end }}
+{{ end }}
+{{ template "layout" . }}
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

@@ -1,0 +1,89 @@
+{{/*
+  sprava.html - konsolidovaná obrazovka Správa (vlna F5).
+  MINIMUM REQUIRED ROLE: viewer+ (sekcie sa renderujú per rola; payload builder
+  nižším rolám sekcie ANI NENAČÍTA — dáta sa nenačítajú, nielen skryjú).
+
+  Payload: guiSpravaData —
+    Calibration {Available, Err, Confirmed, Downgraded, Reinvestigated, Closed,
+                 Pending, PendingKnown}
+    Quality     {Available, Run, Latest, ActionErr}
+    Config      *guiConfigData  (nil = rola bez práva ⇒ sekcia sa nevykreslí)
+    Admin       *guiAdminData   (nil = rola bez práva ⇒ #outbox aj #admin preč)
+
+  Poradie sekcií je záväzné (krok 1): #outbox · #kalibracia ·
+  #kvalita · #config · #admin. Kotvy sú fragmenty legacy redirectov
+  (/admin → /sprava#admin, /config → /sprava#config, /quality → /sprava#quality).
+  Sekcie kreslia ZDIEĽANÉ bloky z partial-only súborov admin.html/config.html/
+  quality.html (single source of truth s dokumentmi, ktoré sa stali partials).
+  Žiadny inline JS (D8), žiadne nové hx-* nad rámec existujúcich blokov.
+*/}}
+{{ define "title" }}Admin · gnothective{{ end }}
+{{ define "body" }}
+<div class="sprava-page">
+<h1 class="page-h1">Admin <span class="sub">outbox · dead-letter · calibration · config</span></h1>
+{{ with .Payload }}
+{{/* Sticky in-page kotvová navigácia (krok 1, prototyp v1.2
+     #v-sprava): odkazy nesú LEN sekcie, ktoré táto rola naozaj vidí — viewer
+     Calibration · Quality, editor + Config, admin všetkých päť. Poradie kotiev
+     = poradie sekcií obrazovky (#outbox · #kalibracia · #kvalita · #config ·
+     #admin), takže legacy redirecty (/admin → /sprava#admin a pod.) aj
+     sub-nav mieria na tie isté existujúce elementy. Bez JS — čisté <a href>. */}}
+<nav class="sprava-subnav" data-testid="sprava-subnav" aria-label="Sections">
+  {{ if .Admin }}<a href="#outbox">Outbox</a>{{ end }}
+  <a href="#kalibracia">Calibration</a>
+  <a href="#kvalita">Quality</a>
+  {{ if .Config }}<a href="#config">Config</a>{{ end }}
+  {{ if .Admin }}<a href="#admin">Admin</a>{{ end }}
+</nav>
+{{/* 2-stĺpcový vrch (krok 2, prototyp .grid-main): Outbox |
+     Kalibrácia vedľa seba; bez #outboxu (viewer/editor) sa grid roztiahne na
+     1 stĺpec cez :has. */}}
+<div class="sprava-top-grid">
+{{ if .Admin }}{{ template "spravaOutbox" (guiSectionData $.Level .Admin) }}{{ end }}
+{{ template "spravaKalibracia" (guiSectionData $.Level .Calibration) }}
+</div>
+{{ template "spravaKvalita" (guiSectionData $.Level .Quality) }}
+{{ if .Config }}{{ template "spravaConfig" (guiSectionData $.Level .Config) }}{{ end }}
+{{ if .Admin }}{{ template "spravaAdmin" (guiSectionData $.Level .Admin) }}{{ end }}
+{{ else }}
+<p class="placeholder">Admin data unavailable.</p>
+{{ end }}
+</div>
+{{ end }}
+
+{{ define "spravaKalibracia" }}
+{{/* sekcia #kalibracia (krok 3, R3 PRIMARY): štyri COUNT-y
+     rozhodnutí reviewera z investigation_feedback podľa akcie
+     (confirm_proven / downgrade_unresolved / reinvestigate / close_as_finding)
+     + pending fronty revízie z TOHO ISTÉHO guiNavCounts ako nav badge
+     (AK: Pending == nav-review-count; 0/false = neznáme ⇒ „—", nie falošná
+     nula, D3). Referenčný pás 30–60 % je DIAGNOSTICKÁ metrika, NIE target
+     (krok 3). */}}
+<section class="panel" id="kalibracia" data-testid="sprava-kalibracia">
+  <div class="panel-h"><h2 class="t">Verifier calibration</h2>{{ if .Payload.Available }}<span class="r">diagnostic band 30–60 %</span>{{ end }}</div>
+  <div class="panel-b">
+  {{ if .Payload.Err }}
+  <div class="error-banner" role="alert">{{ .Payload.Err }}</div>
+  {{ end }}
+  {{ if .Payload.Available }}
+  <dl class="kv">
+    <dt>confirmed</dt><dd><span title="confirmed PROVEN" data-testid="kalibracia-confirmed">{{ .Payload.Confirmed }}</span></dd>
+    <dt>downgraded</dt><dd><span title="downgraded to UNRESOLVED" data-testid="kalibracia-downgraded">{{ .Payload.Downgraded }}</span></dd>
+    <dt>re-investigated</dt><dd><span title="sent back to re-investigation" data-testid="kalibracia-reinvestigated">{{ .Payload.Reinvestigated }}</span></dd>
+    <dt>closed</dt><dd><span title="closed as finding" data-testid="kalibracia-closed">{{ .Payload.Closed }}</span></dd>
+    <dt>pending</dt><dd>{{ if .Payload.PendingKnown }}<span class="nav-count" data-testid="kalibracia-pending">{{ .Payload.Pending }}</span>{{ else }}—{{ end }}</dd>
+    <dt>reference band</dt><dd>30–60 %</dd>
+  </dl>
+  <p class="muted sprava-note" data-testid="kalibracia-note">The 30–60 % reference band is a diagnostic metric, not a target — read it as verifier trend, not a goal.</p>
+  {{ else }}
+  <p class="placeholder" data-testid="kalibracia-unavailable">Calibration data unavailable — the seam is not deployed.</p>
+  <p class="muted">Review queue pending:
+    {{ if .Payload.PendingKnown }}<span class="nav-count" data-testid="kalibracia-pending">{{ .Payload.Pending }}</span>{{ else }}—{{ end }}
+  </p>
+  {{ end }}
+  </div>
+</section>
+{{ end }}
+{{ template "layout" . }}
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

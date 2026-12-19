@@ -1,0 +1,212 @@
+{{/*
+ problem_detail.html - view "/problems/{id}".
+ data wiring (S1). MINIMUM REQUIRED ROLE: viewer+.
+  Payload: guiProblemDetailData — Problem *ProblemRow (core; nil ⇒ 404),
+  Clusters []guiClusterRow (correlation cluster + member count/IDs),
+  Occurrences []occurrenceItemDTO (last N, anomalies seam; nil ⇒ "—"),
+  Anchors []anchorDTO, Err string (404/500 reason shown as a banner).
+
+ P2 (D4): hlavička = titulok (fingerprint, mono,
+  full, copy) + state/sev chips v riadku + sticky action bar (Investigate/Ack/
+  Mute, nad fold, editor+); state/sev už ako chip v titulku nie ako riadok v kv.
+  Anchors ako chipy (flow = filter-link do /problems, §5.3). Zvyšok kv: ID,
+  score, first/last seen, recurrence, last_change. Actions už nie samostatná
+sekcia — sticky action bar priamo v hlavičke (§5.3). Žiadny inline JS
+; Investigate + Acknowledge = hx-post → #toast-stack toast
+(P3 S3), action/method = no-JS 303 fallback; Mute
+naviguje na /config/mute-rules s predvyplneným service/flow z ukotvení
+(guiProblemMuteURL, DEC-3, MIMO /api/v1).
+*/}}
+{{ define "title" }}Problem detail · gnothective{{ end }}
+{{ define "body" }}
+<h1>Problem detail</h1>
+
+{{ if .Payload }}
+{{/* S4 (D4): breadcrumbs — Dashboard / Problems / {fingerprint}.
+      Tail = kanonický monospace identifikátor problému (e2e-safe, §3.2 "monospace
+      tail"); Dashboard+Problems = klikateľné späť odkazy. Back link (§3.2) ostáva. */}}
+{{ if .Payload.Problem }}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Dashboard</a></li>
+    <li><a href="/problems">Problems</a></li>
+    <li class="crumb-current" aria-current="page">{{ .Payload.Problem.Fingerprint }}</li>
+  </ol>
+</nav>
+{{ end }}
+
+{{ if .Payload.Problem }}
+{{/* Panel: deep-link nesie TEN ISTÝ block ako bočný panel na
+     /problems, takže priamy GET /problems/{id} = celá stránka s otvoreným panelom.
+     htmx vetva (HX-Request) renderuje len tento block (renderDetailPanelFragment). */}}
+{{ template "detailPanel" .Panel }}
+{{ end }}
+
+{{ if .Payload.Err }}
+  <div class="error-banner" role="alert">{{ .Payload.Err }}</div>
+{{ end }}
+{{ if .Payload.ActionErr }}
+  <div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+
+{{ if .Payload.Problem }}
+{{ $p := .Payload.Problem }}
+<section class="problem-header">
+  {{/* §5.3: titulok = fingerprint (mono, full, copy) + state/sev chips v riadku */}}
+  <div class="problem-title">
+    <code title="{{ $p.Fingerprint }}" data-copy="{{ $p.Fingerprint }}">{{ $p.Fingerprint }}</code>
+    <span class="chips">
+      <span class="chip state-{{ guiDash $p.State }}">{{ guiDash $p.State }}</span>
+      <span class="chip sev-{{ guiDash $p.Severity }}">{{ guiDash $p.Severity }}</span>
+    </span>
+  </div>
+
+  <dl class="kv">
+    <dt>ID</dt><dd><code>{{ $p.ID }}</code></dd>
+    <dt>Score</dt><dd>{{ guiScore $p.PriorityScore }}</dd>
+    <dt>First seen</dt><dd>{{ guiTimeHTML $p.FirstSeen }}</dd>
+    <dt>Last seen</dt><dd>{{ guiTimeHTML $p.LastSeen }}</dd>
+    <dt>Recurrence</dt><dd>{{ $p.RecurrenceCount }}</dd>
+    <dt>Last change</dt><dd>{{ guiTimeHTML $p.LastChange }}</dd>
+  </dl>
+
+  {{ if ge .Level 2 }}
+  {{/* sticky action bar IN header (§5.3, nad fold): Investigate primary,
+       Acknowledge (compact TTL+note dropdown), Mute… (DEC-3, /config prefilled).
+       Investigate + Acknowledge = hx-post na tú istú route (hx-target=#toast-stack,
+ hx-swap=beforeend → success/error toast, P3 S3);
+       action/method = no-JS 303 fallback. */}}
+  <div class="action-bar" aria-label="Problem actions">
+    <form method="post" action="/problems/{{ $p.ID }}/investigate" hx-post="/problems/{{ $p.ID }}/investigate" hx-target="#toast-stack" hx-swap="beforeend">
+      <button type="submit" class="btn">Investigate</button>
+    </form>
+    <details class="row-menu action-menu">
+      <summary class="btn btn-ghost" title="Acknowledge this problem">Acknowledge ▾</summary>
+      <div class="row-menu-body">
+        <form method="post" action="/problems/{{ $p.ID }}/acknowledge" class="row-menu-ack" hx-post="/problems/{{ $p.ID }}/acknowledge" hx-target="#toast-stack" hx-swap="beforeend">
+          <input type="hidden" name="kind" value="problem">
+          <label class="row-menu-field">TTL (h)
+            <input type="number" name="ttl_hours" value="24" min="1" max="168">
+          </label>
+          <label class="row-menu-field">Note
+            <input type="text" name="note" placeholder="optional note">
+          </label>
+          <button type="submit" class="row-menu-item">Acknowledge</button>
+        </form>
+      </div>
+    </details>
+    <a class="btn btn-ghost" href="{{ guiProblemMuteURL $p.Anchors }}" title="Create a mute rule for the service/flow problem (outside /api/v1)">Mute…</a>
+  </div>
+  {{ end }}
+</section>
+
+<section>
+  <h2>Anchors</h2>
+  {{ if .Payload.Anchors }}
+    {{/* §5.3: anchors ako chipy; flow = filter-link do /problems, ostatné = chip */}}
+    <ul class="anchor-chips">
+    {{ range .Payload.Anchors }}
+      {{ if eq .Type "flow" }}
+      <li><a class="anchor-chip" href="/problems?flow={{ .Value }}" title="filter problems: flow={{ .Value }}"><code>{{ .Type }}</code>=<code>{{ .Value }}</code></a></li>
+      {{ else }}
+      <li><span class="anchor-chip" title="{{ .Type }}={{ .Value }}"><code>{{ .Type }}</code>=<code>{{ .Value }}</code></span></li>
+      {{ end }}
+    {{ else }}
+      <li class="muted">No anchors.</li>
+    {{ end }}
+    </ul>
+  {{ else }}
+    <p class="placeholder">No anchors (—).</p>
+  {{ end }}
+</section>
+
+<section>
+  <h2>Correlation clusters</h2>
+  {{ if .Payload.Clusters }}
+    {{ range .Payload.Clusters }}
+      <div class="cluster">
+        <dl class="kv">
+          <dt>Cluster</dt><dd><code title="{{ .ID }}">{{ guiTrunc .ID 20 }}</code></dd>
+          <dt>Category</dt><dd>{{ guiDash .Category }}</dd>
+          <dt>Members</dt><dd>{{ .MemberCount }}</dd>
+        </dl>
+        {{ if .MemberIDs }}
+        <ul class="cluster-members">
+          {{ range .MemberIDs }}
+            <li><a href="/problems/{{ . }}">{{ . }}</a></li>
+          {{ end }}
+        </ul>
+        {{ end }}
+      </div>
+    {{ end }}
+  {{ else }}
+    <p class="placeholder">No correlation clusters (—).</p>
+  {{ end }}
+</section>
+
+<section>
+  <h2>Last occurrences</h2>
+  {{ if .Payload.Occurrences }}
+    <table class="table">
+      <thead><tr><th>Anomaly</th><th>Timestamp (UTC)</th><th>Fingerprint</th></tr></thead>
+      <tbody>
+      {{ range .Payload.Occurrences }}
+        <tr>
+          <td><code title="{{ .ID }}">{{ guiTrunc .ID 12 }}</code></td>
+          <td>{{ guiTimeStrHTML .Ts }}</td>
+          <td><code title="{{ .Fingerprint }}" data-copy="{{ .Fingerprint }}">{{ guiTrunc .Fingerprint 20 }}</code></td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  {{ else }}
+    <p class="placeholder">No occurrences (—).</p>
+  {{ end }}
+</section>
+
+{{/* S4 (D5): Investigations history — zoznam investigácií
+       viazaných na kôp problému (join cez cluster_id, server-side query v
+       gui_data.go: guiProblemInvestigations, ListInvestigations{ProblemID},
+ MIMO /api/v1). Každý riadok: iid (mono, truncated) +
+       state chip (state-{state}, CSS alias farba) + verdict (guiInvestigationVerdict:
+       running ⇒ "Pending", done ⇒ root_cause_status·verifier) + started/finished
+       čas + odkaz → detail (/investigations/{iid}, rieši navigačnú medzeru
+       problém→investigácia). Prázdne ⇒ úprimné „—" (0 investígií pre tento
+ problém). Žiadny inline JS, žiadny hx-*. */}}
+<section class="investigations-history">
+  <h2>Investigations history</h2>
+  {{ if .Payload.Investigations }}
+    <table class="table">
+      <thead><tr><th>ID</th><th>State</th><th>Verdict</th><th>Started (UTC)</th><th>Finished (UTC)</th><th></th></tr></thead>
+      <tbody>
+      {{ range .Payload.Investigations }}
+        <tr>
+          <td><code title="{{ .ID }}" data-copy="{{ .ID }}">{{ guiTrunc .ID 12 }}</code></td>
+          <td><span class="chip state-{{ guiDash .State }}">{{ guiDash .State }}</span></td>
+          <td>{{ guiDash .VerdictText }}</td>
+          <td>{{ guiTimeHTML .StartedAt }}</td>
+          <td>{{ guiTimeHTML .FinishedAt }}</td>
+          <td><a href="/investigations/{{ .ID }}" title="Open investigation detail">→ detail</a></td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  {{ else }}
+    <p class="placeholder">No investigations for this problem (—).</p>
+  {{ end }}
+</section>
+
+{{ else }}
+<p class="placeholder">Problem not available.</p>
+{{ end }}
+
+<p><a href="/problems">← Back to problems</a></p>
+
+{{ else }}
+<p class="placeholder">Problem detail data unavailable.</p>
+{{ end }}
+{{ end }}
+{{ template "layout" . }}
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

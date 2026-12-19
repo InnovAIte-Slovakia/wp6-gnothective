@@ -1,0 +1,98 @@
+{
+  "_attribution": "Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash (issue #269/ER-84 STAGE-3b fixture korpus — real-tool replay)",
+  "evidence": [
+    {
+      "id": "ev-er84-v3-e5e11c31",
+      "query": "litellm_deployment_failure_responses_total{api_provider=\"hosted_vllm\"}",
+      "raw_result": "baseline: 2026-11-08T09:30:00Z..2026-11-08T09:59:00Z series=\"__name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\" delta=+0.247 z=+15.67 n=29 verdict_hint=COUNTER\n2026-11-08T10:00:00Z | 0 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:01:00Z | 10 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:02:00Z | 30 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:03:00Z | 40 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:04:00Z | 60 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:05:00Z | 70 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:06:00Z | 90 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:07:00Z | 100 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:08:00Z | 120 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:09:00Z | 130 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:10:00Z | 150 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:11:00Z | 160 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:12:00Z | 180 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:13:00Z | 190 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:14:00Z | 210 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:15:00Z | 220 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:16:00Z | 240 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:17:00Z | 250 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:18:00Z | 270 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:19:00Z | 280 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:20:00Z | 300 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:21:00Z | 310 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:22:00Z | 330 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:23:00Z | 340 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:24:00Z | 360 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:25:00Z | 370 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:26:00Z | 390 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:27:00Z | 400 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:28:00Z | 420 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\n2026-11-08T10:29:00Z | 430 | __name__=litellm_deployment_failure_responses_total,api_provider=hosted_vllm\nmetric help: litellm_deployment_failure_responses_total: (unavailable)",
+      "result_hash": "sha256:er84-er84-v3-e5e11c31",
+      "tool": "prom_query",
+      "ts": "2026-11-08T10:30:00Z"
+    }
+  ],
+  "hypotheses": [
+    {
+      "evidence_ids": [
+        "ev-er84-v3-e5e11c31"
+      ],
+      "id": "h-er84-v3-e5e11c31-root",
+      "ord": 1,
+      "quoted_evidence": [],
+      "reason": null,
+      "status": "PROVEN",
+      "text": "Network connectivity failure between client 192.0.2.205 and litellm deployments causes generic connection exceptions"
+    },
+    {
+      "eliminated_by": [
+        "ev-er84-v3-e5e11c31"
+      ],
+      "evidence_ids": [
+        "ev-er84-v3-e5e11c31"
+      ],
+      "id": "h-er84-v3-e5e11c31-rival",
+      "ord": 2,
+      "quoted_evidence": [],
+      "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+      "status": "ELIMINATED",
+      "text": "litellm backend deployments are broadly unhealthy causing all clients to fail"
+    }
+  ],
+  "investigation_id": "er84-v3-e5e11c31",
+  "problem": {
+    "category": "er84-baseline-fixture",
+    "created_at": "2026-11-08T09:00:00Z",
+    "id": "p-er84-v3-e5e11c31",
+    "shared_anchors": [],
+    "updated_at": "2026-11-08T10:30:00Z"
+  },
+  "report": {
+    "confidence": 0.8,
+    "created_at": "2026-11-08T10:30:00Z",
+    "data_limited": false,
+    "data_limited_sources": [],
+    "id": "rep-er84-v3-e5e11c31",
+    "investigation_id": "er84-v3-e5e11c31",
+    "json": {
+      "hypotheses": [
+        {
+          "evidence_ids": [
+            "ev-er84-v3-e5e11c31"
+          ],
+          "id": "h-er84-v3-e5e11c31-root",
+          "ord": 1,
+          "quoted_evidence": [],
+          "reason": null,
+          "status": "PROVEN",
+          "text": "Network connectivity failure between client 192.0.2.205 and litellm deployments causes generic connection exceptions"
+        },
+        {
+          "eliminated_by": [
+            "ev-er84-v3-e5e11c31"
+          ],
+          "evidence_ids": [
+            "ev-er84-v3-e5e11c31"
+          ],
+          "id": "h-er84-v3-e5e11c31-rival",
+          "ord": 2,
+          "quoted_evidence": [],
+          "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+          "status": "ELIMINATED",
+          "text": "litellm backend deployments are broadly unhealthy causing all clients to fail"
+        }
+      ],
+      "root_cause": {
+        "confidence": 0.8,
+        "evidence_ids": [
+          "ev-er84-v3-e5e11c31"
+        ],
+        "statement": "Network connectivity failure between client 192.0.2.205 and litellm deployments causes generic connection exceptions",
+        "status": "PROVEN"
+      }
+    },
+    "markdown": "# er84-v3-e5e11c31",
+    "quorum_degraded": false,
+    "root_cause_status": "PROVEN",
+    "verifier_verdict": "approved"
+  },
+  "schema_version": 1
+}

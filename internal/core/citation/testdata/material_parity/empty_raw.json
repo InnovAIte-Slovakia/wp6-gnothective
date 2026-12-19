@@ -1,0 +1,13 @@
+{
+  "name": "empty_raw",
+  "raw": "",
+  "tool": "",
+  "query": "",
+  "line_trunc": 0,
+  "expected": {
+    "raw": "",
+    "source_tool": "",
+    "source_query": "",
+    "truncated": false
+  }
+}

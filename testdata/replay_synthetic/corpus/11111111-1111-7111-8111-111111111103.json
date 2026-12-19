@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "investigation_id": "11111111-1111-7111-8111-111111111103",
+  "problem": {
+    "id": "33333333-3333-7333-8333-333333333303",
+    "category": "generic",
+    "shared_anchors": [
+      {"Type": "host", "Value": "db-node-1"}
+    ],
+    "created_at": "2026-12-01T02:00:00Z",
+    "updated_at": "2026-12-01T02:05:00Z"
+  },
+  "report": {
+    "id": "44444444-4444-7444-8444-444444444403",
+    "investigation_id": "11111111-1111-7111-8111-111111111103",
+    "root_cause_status": "UNPROVEN",
+    "confidence": 0.4,
+    "verifier_verdict": "approved",
+    "quorum_degraded": false,
+    "data_limited": false,
+    "data_limited_sources": [],
+    "created_at": "2026-12-01T02:10:00Z",
+    "markdown": "# Root cause\n\nUnproven: db-node-1 is up, but the cache saturation claim is not backed by evidence.",
+    "json": {
+      "problem": {
+        "category": "generic",
+        "shared_anchors": [
+          {"Type": "host", "Value": "db-node-1"}
+        ]
+      },
+      "root_cause": {
+        "status": "UNPROVEN",
+        "statement": "db-node-1 reports state=UP with disk_used_percent=42; the claimed cache saturation is not backed by evidence.",
+        "confidence": 0.4,
+        "evidence_ids": ["22222222-2222-7222-8222-222222222204"]
+      },
+      "hypotheses": [
+        {"id": "H1", "text": "db-node-1 is up.", "status": "ACTIVE", "evidence_ids": ["22222222-2222-7222-8222-222222222204"]}
+      ],
+      "rejected_claims": [
+        {
+          "id": "H2",
+          "text": "The cache tier on 192.0.2.30 is saturated.",
+          "status": "REJECTED_CLAIM",
+          "evidence_ids": ["22222222-2222-7222-8222-222222222204"],
+          "quoted_evidence": ["connection pool saturated"],
+          "elimination_reason": "citation gate: quoted evidence not found in the cited evidence"
+        }
+      ],
+      "history": {},
+      "proposed_solution": {},
+      "open_questions": [],
+      "budget_used": {},
+      "degraded": false,
+      "data_coverage": {"ratio": 1.0, "sources": []},
+      "claims": [
+        {
+          "text": "Host db-node-1 reports state=UP with disk_used_percent=42.",
+          "evidence_ids": ["22222222-2222-7222-8222-222222222204"],
+          "quoted_evidence": ["state=UP disk_used_percent=42"]
+        }
+      ],
+      "verifier_verdict": "approved"
+    }
+  },
+  "evidence": [
+    {
+      "id": "22222222-2222-7222-8222-222222222204",
+      "tool": "orbit_query",
+      "query": "host=db-node-1 flow=availability",
+      "ts": "2026-12-01T02:04:00Z",
+      "result_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111104",
+      "raw_result": {
+        "text": "state=UP disk_used_percent=42 host=db-node-1"
+      }
+    }
+  ],
+  "hypotheses": [
+    {"id": "H1", "ord": 1, "text": "db-node-1 is up.", "status": "ACTIVE", "evidence_ids": ["22222222-2222-7222-8222-222222222204"], "reason": "", "quoted_evidence": []},
+    {"id": "H2", "ord": 2, "text": "The cache tier on 192.0.2.30 is saturated.", "status": "REJECTED_CLAIM", "evidence_ids": ["22222222-2222-7222-8222-222222222204"], "reason": "citation gate: quoted evidence not found in the cited evidence", "quoted_evidence": ["connection pool saturated"]}
+  ]
+}

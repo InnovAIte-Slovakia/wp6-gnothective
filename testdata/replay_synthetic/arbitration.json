@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "note": "synthetic blind-arbitration labels for the escrow-safe replay corpus; three separate questions per AK-3",
+  "questions": [
+    "citation_integrity",
+    "single_survivor",
+    "elimination_counter_evidence"
+  ],
+  "entries": [
+    {
+      "investigation_id": "11111111-1111-7111-8111-111111111101",
+      "true_proven": true,
+      "arbiter_model": "synthetic-arbiter",
+      "truth_source": "synthetic",
+      "answers": {
+        "citation_integrity": {"pass": true, "note": "synthetic case: quoted evidence is a verbatim substring of the cited evidence"},
+        "single_survivor": {"pass": true, "note": "synthetic case: exactly one PROVEN hypothesis"},
+        "elimination_counter_evidence": {"pass": true, "note": "synthetic case: no eliminated hypotheses"}
+      }
+    },
+    {
+      "investigation_id": "11111111-1111-7111-8111-111111111102",
+      "true_proven": true,
+      "arbiter_model": "synthetic-arbiter",
+      "truth_source": "synthetic",
+      "answers": {
+        "citation_integrity": {"pass": true, "note": "synthetic case: both quotes are verbatim substrings"},
+        "single_survivor": {"pass": true, "note": "synthetic case: one PROVEN survivor, one eliminated rival"},
+        "elimination_counter_evidence": {"pass": true, "note": "synthetic case: elimination is backed by the shared evidence row"}
+      }
+    },
+    {
+      "investigation_id": "11111111-1111-7111-8111-111111111103",
+      "true_proven": false,
+      "arbiter_model": "synthetic-arbiter",
+      "truth_source": "synthetic",
+      "answers": {
+        "citation_integrity": {"pass": true, "note": "synthetic case: only the unrejected claim is quoted; the rejected claim is intentionally unsupported"},
+        "single_survivor": {"pass": false, "note": "synthetic case: report is UNPROVEN"},
+        "elimination_counter_evidence": {"pass": true, "note": "synthetic case: no eliminated hypotheses"}
+      }
+    }
+  ]
+}

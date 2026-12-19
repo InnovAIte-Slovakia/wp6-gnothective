@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 900" role="img" aria-labelledby="title desc" width="1180" height="900">
+  <title id="title">Triage and investigation pipeline</title>
+  <desc id="desc">One finding travels left to right through L1 routing, L2 fingerprinting and L3 correlation, wraps into L4 prioritization and L5 capacity, becomes a problem instance and an investigation with protocol, citation and closure repair loops, passes the citation gate and quorum verifier, and ends in one of the verdicts or in the review queue. Degraded and data-limited outcomes are shown as an honest terminal branch.</desc>
+  <!-- Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash -->
+  <rect x="0" y="0" width="1180" height="900" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+    .part { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.5; }
+    .det  { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.5; }
+    .ai   { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.5; }
+    .journal { fill: #f8cecc; stroke: #b85450; stroke-width: 1.5; }
+    .poly { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.5; }
+    .repo { fill: #f5f5f5; stroke: #666666; stroke-width: 1.5; }
+    text { font-family: Calibri, Arial, Helvetica, sans-serif; fill: #1f2430; }
+    .title { font-size: 22px; font-weight: bold; }
+    .sub   { font-size: 12.5px; fill: #4a5462; }
+    .lane  { font-size: 13px; font-weight: bold; fill: #3a4351; }
+    .t     { font-size: 13.5px; font-weight: bold; }
+    .s     { font-size: 12px; }
+    .edge  { stroke: #5b6472; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <text class="title" x="40" y="40">Triage and investigation pipeline</text>
+  <text class="sub" x="40" y="62">The journey of one finding: raw signals through five deterministic stages, then a budgeted investigation with repair loops and honest terminal states.</text>
+  <text class="lane" x="40" y="96">Deterministic funnel</text>
+  <g class="node">
+    <rect class="part" x="40" y="104" width="245" height="100" rx="8"/>
+    <text class="t" x="162.5" y="141" text-anchor="middle">Raw signals</text>
+    <text class="s" x="162.5" y="159" text-anchor="middle">logs, traces, metrics,</text>
+    <text class="s" x="162.5" y="177" text-anchor="middle">dependency probes</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="310" y="104" width="245" height="100" rx="8"/>
+    <text class="t" x="432.5" y="141" text-anchor="middle">L1 route</text>
+    <text class="s" x="432.5" y="159" text-anchor="middle">blacklist, state-track,</text>
+    <text class="s" x="432.5" y="177" text-anchor="middle">full triage + noise tag</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="580" y="104" width="245" height="100" rx="8"/>
+    <text class="t" x="702.5" y="141" text-anchor="middle">L2 fingerprint</text>
+    <text class="s" x="702.5" y="159" text-anchor="middle">SHA-256 prefix of 16</text>
+    <text class="s" x="702.5" y="177" text-anchor="middle">hex chars, anchor dedup</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="850" y="104" width="245" height="100" rx="8"/>
+    <text class="t" x="972.5" y="141" text-anchor="middle">L3 correlate</text>
+    <text class="s" x="972.5" y="159" text-anchor="middle">typed adjacency pairs,</text>
+    <text class="s" x="972.5" y="177" text-anchor="middle">30-min window, merge-only</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="40" y="260" width="245" height="100" rx="8"/>
+    <text class="t" x="162.5" y="297" text-anchor="middle">Investigation dispatch</text>
+    <text class="s" x="162.5" y="315" text-anchor="middle">anti-redundancy gate,</text>
+    <text class="s" x="162.5" y="333" text-anchor="middle">concurrency slots</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="310" y="260" width="245" height="100" rx="8"/>
+    <text class="t" x="432.5" y="297" text-anchor="middle">Problem instance</text>
+    <text class="s" x="432.5" y="315" text-anchor="middle">lifecycle: active to</text>
+    <text class="s" x="432.5" y="333" text-anchor="middle">stale to resolved</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="580" y="260" width="245" height="100" rx="8"/>
+    <text class="t" x="702.5" y="297" text-anchor="middle">L5 capacity</text>
+    <text class="s" x="702.5" y="315" text-anchor="middle">EWMA vs throughput,</text>
+    <text class="s" x="702.5" y="333" text-anchor="middle">alert, never drop</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="850" y="260" width="245" height="100" rx="8"/>
+    <text class="t" x="972.5" y="297" text-anchor="middle">L4 prioritize</text>
+    <text class="s" x="972.5" y="315" text-anchor="middle">weighted score 0-1,</text>
+    <text class="s" x="972.5" y="333" text-anchor="middle">bands P1 to P4</text>
+  </g>
+  <text class="lane" x="40" y="408">Autonomous investigation and repair loops</text>
+  <g class="node">
+    <rect class="ai" x="40" y="416" width="520" height="104" rx="8"/>
+    <text class="t" x="300" y="446" text-anchor="middle">Agent loop: lead + sub-agents</text>
+    <text class="s" x="300" y="464" text-anchor="middle">plan, tool_call, finding, final_report</text>
+    <text class="s" x="300" y="482" text-anchor="middle">shared budget: 1M tokens, 100 calls, 20 min</text>
+    <text class="s" x="300" y="500" text-anchor="middle">deterministic seed per investigation</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="620" y="416" width="160" height="104" rx="8"/>
+    <text class="t" x="700" y="455" text-anchor="middle">Protocol repair</text>
+    <text class="s" x="700" y="473" text-anchor="middle">envelope fix,</text>
+    <text class="s" x="700" y="491" text-anchor="middle">didactic hint</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="800" y="416" width="160" height="104" rx="8"/>
+    <text class="t" x="880" y="455" text-anchor="middle">Citation repair</text>
+    <text class="s" x="880" y="473" text-anchor="middle">re-ground claims</text>
+    <text class="s" x="880" y="491" text-anchor="middle">or withdraw</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="980" y="416" width="160" height="104" rx="8"/>
+    <text class="t" x="1060" y="455" text-anchor="middle">Closure repair</text>
+    <text class="s" x="1060" y="473" text-anchor="middle">decide open</text>
+    <text class="s" x="1060" y="491" text-anchor="middle">hypotheses</text>
+  </g>
+  <text class="lane" x="40" y="568">Verification and terminal states</text>
+  <g class="node">
+    <rect class="det" x="40" y="576" width="340" height="96" rx="8"/>
+    <text class="t" x="210" y="602" text-anchor="middle">Citation gate</text>
+    <text class="s" x="210" y="620" text-anchor="middle">evidence IDs resolve</text>
+    <text class="s" x="210" y="638" text-anchor="middle">numeric + quote grounding</text>
+    <text class="s" x="210" y="656" text-anchor="middle">statement basis</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="400" y="576" width="340" height="96" rx="8"/>
+    <text class="t" x="570" y="611" text-anchor="middle">Quorum verifier</text>
+    <text class="s" x="570" y="629" text-anchor="middle">second model, citation-only</text>
+    <text class="s" x="570" y="647" text-anchor="middle">phantom evidence =&gt; reject</text>
+  </g>
+  <g class="node">
+    <rect class="repo" x="760" y="576" width="380" height="96" rx="8"/>
+    <text class="t" x="950" y="611" text-anchor="middle">Verdict and report</text>
+    <text class="s" x="950" y="629" text-anchor="middle">PROVEN, UNPROVEN, ELIMINATED_ALL</text>
+    <text class="s" x="950" y="647" text-anchor="middle">UNRESOLVED, POTENTIAL_CANDIDATE</text>
+  </g>
+  <text class="lane" x="40" y="720">Outcomes</text>
+  <g class="node">
+    <rect class="poly" x="40" y="728" width="300" height="94" rx="8"/>
+    <text class="t" x="190" y="762" text-anchor="middle">Degraded / data-limited</text>
+    <text class="s" x="190" y="780" text-anchor="middle">honest absence recorded,</text>
+    <text class="s" x="190" y="798" text-anchor="middle">verdict never upgraded</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="360" y="728" width="230" height="94" rx="8"/>
+    <text class="t" x="475" y="762" text-anchor="middle">ELIMINATED_ALL</text>
+    <text class="s" x="475" y="780" text-anchor="middle">all causes refuted</text>
+    <text class="s" x="475" y="798" text-anchor="middle">with evidence</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="610" y="728" width="230" height="94" rx="8"/>
+    <text class="t" x="725" y="762" text-anchor="middle">UNRESOLVED</text>
+    <text class="s" x="725" y="780" text-anchor="middle">evidence does not</text>
+    <text class="s" x="725" y="798" text-anchor="middle">settle the question</text>
+  </g>
+  <g class="node">
+    <rect class="journal" x="860" y="728" width="280" height="94" rx="8"/>
+    <text class="t" x="1000" y="762" text-anchor="middle">Review Queue</text>
+    <text class="s" x="1000" y="780" text-anchor="middle">valuable but unprovable,</text>
+    <text class="s" x="1000" y="798" text-anchor="middle">human decision</text>
+  </g>
+  <polyline class="edge" points="285,154 305,154"/>
+  <polyline class="edge" points="555,154 575,154"/>
+  <polyline class="edge" points="825,154 845,154"/>
+  <polyline class="edge" points="1095,154 1150,154 1150,310 1100,310"/>
+  <polyline class="edge" points="842,310 828,310"/>
+  <polyline class="edge" points="572,310 558,310"/>
+  <polyline class="edge" points="302,310 288,310"/>
+  <polyline class="edge" points="500,360 500,412"/>
+  <polyline class="edge" points="562,468 616,468"/>
+  <polyline class="edge" points="782,468 796,468"/>
+  <polyline class="edge" points="962,468 976,468"/>
+  <polyline class="edge" points="880,520 880,552 360,552 360,572"/>
+  <polyline class="edge" points="380,624 396,624"/>
+  <polyline class="edge" points="740,624 756,624"/>
+  <polyline class="edge" points="200,672 200,724"/>
+  <polyline class="edge" points="570,672 570,724"/>
+  <polyline class="edge" points="700,672 700,724"/>
+</svg>

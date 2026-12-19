@@ -1,0 +1,329 @@
+{{/*
+  review_queue.html - view "/review-queue" (vlna F3; nahrádza
+  form-viewer). MINIMUM REQUIRED ROLE: viewer+ (read); POST akcie sú
+  editor+ a vynucuje ich guiActionGuard server-side (layout nikdy nerozhoduje,
+  kto smie konať).
+
+  Payload: guiReviewQueueData —
+    Items       []guiReviewQueueItem (zobrazené riadky fronty; prázdne = valid)
+    Focus       *guiReviewQueueItem (karta vybraného bodu; nil = prázdna fronta)
+    Counts      guiReviewQueueCounts {PendingDisputed, PendingUnproven, Pending,
+                Decided, Known} — PRAVÉ COUNT(*) počty (D3), Known=false ⇒
+                hlavička počty nevypíše (úprimná absencia, nie falošná nula)
+    Calibration guiReviewQueueCalibration {Confirmed, Downgraded, Reinvestigated,
+                RatioPct, Note} — S-R4 legenda v hlavičke
+    Offset/NextOffset (koľko riadkov je zobrazených / od kiaľ načítať ďalšie),
+    Remaining (pending − zobrazené), Shown, FocusID, CanAct (editor+), ActionErr,
+    Ready.
+
+  Dual-mode (Blok K: HX-Request ⇒ fragment, inak plná stránka):
+    * plná stránka = sticky hlavička + grid fronta | focus karta,
+    * hx-get s offsetom > 0 ⇒ fragment "reviewQueueRowsFragment" (nové riadky sa
+      APPENDUJÚ do #review-queue-rows + OOB pätička s novým „+ X ďalších"),
+    * hx-get s item=… ⇒ fragment "reviewQueueFocus" (vymení #review-focus-card),
+    * hx-post /review-queue/{id}/decide ⇒ fragment "reviewQueueNext" (OOB
+      hlavička + karta ďalšej pending položky, krok 7).
+
+  Bez inline JS (celé JS v app.js, UI-13) — klávesy review (j/k, ⇧+a/d/r/u,
+  2-krokové potvrdenie, z undo, p claim) sú celé v app.js; šablóna nesie len
+  data-* hooky: data-review-two-step + hidden confirm_step (2. stisk posiela
+  confirm_step=2), data-review-two-step-target (survivors/dôkazy),
+  data-review-two-step-hint (odznak 1/2) a claim hx-swap="none" (prevzatie
+  bodu neposúva kurzor fronty).
+
+  D4/poradie: riadok fronty je grid 4 stĺpcov (dot | band | text | TTL) — presne
+  4 deti, nikdy 3 (regresná trieda prototypu K-10). TTL jde cez ttlFmt, takže
+  nil + unproven_finding = „bez expirácie" (nikdy „0d 0h", K-1).
+*/}}
+{{ define "title" }}Review queue · gnothective{{ end }}
+{{ define "body" }}
+<h1 class="sr-only">Review queue</h1>
+{{ if .Payload }}
+{{ if .Payload.ActionErr }}
+<div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+{{ if .Payload.Ready }}
+{{ template "reviewQueueHeader" .Payload }}
+<div class="review-layout" data-testid="review-layout">
+  <section class="review-queue-column panel" data-testid="review-queue-column" aria-label="Waiting for you">
+    <div class="panel-h"><span class="t">Waiting for you</span><span class="r">impact × TTL · j/k · click = card</span></div>
+    <ul id="review-queue-rows" class="review-qlist" data-testid="review-queue-rows">
+      {{ template "reviewQueueRows" .Payload }}
+    </ul>
+    {{ template "reviewQueueMore" .Payload }}
+  </section>
+  {{ template "reviewQueueFocus" .Payload }}
+</div>
+{{ else }}
+{{ if not .Payload.ActionErr }}
+<p class="placeholder" data-testid="review-queue-unavailable">Review queue data unavailable (-).</p>
+{{ end }}
+{{ end }}
+{{ else }}
+<p class="placeholder" data-testid="review-queue-unavailable">Review queue data unavailable (-).</p>
+{{ end }}
+{{ end }}
+{{ template "layout" . }}
+
+{{/*
+  reviewQueueHeaderBody — obsah sticky hlavičky: „rozhodnutých N / N pending",
+  počty per druh (D3 pravé COUNT(*), nie dĺžka stránky) a kalibrácia S-R4 ako
+  legenda. Zdieľa ho plná stránka aj OOB fragment po rozhodnutí (žiadne druhé
+  miesto, kde by sa počty mohli rozísť).
+*/}}
+{{ define "reviewQueueHeaderBody" }}
+  <p class="review-header-counts">
+    <span data-testid="review-decided-total">decided {{ .Counts.Decided }}</span>
+    <span aria-hidden="true"> / </span>
+    <span><span data-testid="review-pending-total">{{ .Counts.Pending }}</span> pending</span>
+  </p>
+  <p class="review-header-kinds">
+    <span data-testid="review-pending-disputed">⚠ disputed: {{ .Counts.PendingDisputed }}</span>
+    <span data-testid="review-pending-unproven">▲ findings: {{ .Counts.PendingUnproven }}</span>
+  </p>
+  <p class="review-header-cal" data-testid="review-calibration">Calibration (S-R4): confirmed {{ .Calibration.Confirmed }} · downgrade {{ .Calibration.Downgraded }} · re-investigated {{ .Calibration.Reinvestigated }} · confirmation share {{ printf "%.1f" .Calibration.RatioPct }} %</p>
+  <span class="review-header-keys" aria-hidden="true">j/k · ⇧+a/d/r/u · z · p</span>
+  <p class="review-header-note" data-testid="review-calibration-note">{{ .Calibration.Note }}</p>
+{{ end }}
+
+{{/* headérova verzia pre plnú stránku (sticky) */}}
+{{ define "reviewQueueHeader" }}
+<header id="review-queue-header" class="review-header panel rev-head" data-testid="review-queue-header">
+{{ template "reviewQueueHeaderBody" . }}
+</header>
+{{ end }}
+
+{{/* headérova verzia pre OOB swap po rozhodnutí (htmx vymení celý element) */}}
+{{ define "reviewQueueHeaderOOB" }}
+<header id="review-queue-header" class="review-header panel rev-head" data-testid="review-queue-header" hx-swap-oob="true">
+{{ template "reviewQueueHeaderBody" . }}
+</header>
+{{ end }}
+
+{{/*
+  reviewQueueRows — riadky fronty (qrow = grid 4 stĺpcov: dot | band | text |
+  TTL, K-10). Klik na riadok vyberie bod (?item=) do focus karty; hx-push-url
+  drží výber v URL, takže Back/F5 otvorí tú istú kartu. Klik na odkaz/tlačidlo
+  vnútri riadku sa nepočíta ako výber — strážcu aplikuje delegácia
+  v app.js (guard a,button) a riadok počúva vlastnú udalosť "openReviewCard".
+  Podmienkový hx-trigger="click" s event filtrom sa v htmx 2.0.11 kompiluje cez
+  Function()/eval; platformová CSP bez 'unsafe-eval' ho zhodí EvalError-om a
+  trigger ostane BEZ strážcu (eval-free udalosť = rovnaké správanie pod CSP).
+*/}}
+{{ define "reviewQueueRows" }}
+{{ range .Items }}
+<li class="qrow" data-testid="review-queue-row" data-id="{{ .ID }}"{{ if eq .ID $.FocusID }} data-selected{{ end }}
+    hx-get="/review-queue?item={{ .ID }}"
+    hx-target="#review-focus-card" hx-swap="outerHTML"
+    hx-push-url="/review-queue?item={{ .ID }}"
+    hx-trigger="openReviewCard">
+  <span class="qrow-dot {{ .KindClass }}" aria-hidden="true"></span>
+  <span class="qrow-band" data-testid="review-queue-row-band">{{ bandTag .Band }}</span>
+  <span class="qrow-text" data-testid="review-queue-row-text">{{ reviewKindBadge .Kind }} <span class="qrow-statement">{{ .Statement }}</span></span>
+  <span class="qrow-ttl" data-testid="review-queue-row-ttl">{{ ttlFmt .ExpiresAt .Kind }}</span>
+</li>
+{{ else }}
+<li class="placeholder" data-testid="review-queue-empty">Queue is empty — no items to review.</li>
+{{ end }}
+{{ end }}
+
+{{/*
+  reviewQueueMoreButton — „+ X ďalších" (X = pending − zobrazené, nikdy
+  vymyslené číslo). Klik je hx-get s offsetom (append riadkov) + hx-push-url, aby
+  F5 vrátil ten istý stav fronty; href je no-JS fallback na plnú stránku.
+*/}}
+{{ define "reviewQueueMoreButton" }}
+{{ if .NextOffset }}
+<a class="seg-chip seg-chip--more" data-testid="review-queue-load-more"
+   href="/review-queue?offset={{ .NextOffset }}{{ if .FocusID }}&item={{ .FocusID }}{{ end }}"
+   hx-get="/review-queue?offset={{ .NextOffset }}{{ if .FocusID }}&item={{ .FocusID }}{{ end }}"
+   hx-target="#review-queue-rows" hx-swap="beforeend"
+   hx-push-url="/review-queue?offset={{ .NextOffset }}{{ if .FocusID }}&item={{ .FocusID }}{{ end }}"
+   title="load more queue items — {{ .Remaining }}">+ {{ .Remaining }} more — load</a>
+{{ end }}
+<p class="review-more-count" data-testid="review-queue-more-count">showing {{ .Shown }} of {{ .Counts.Pending }}</p>
+{{ end }}
+
+{{ define "reviewQueueMore" }}
+<footer id="review-queue-more" class="review-more" data-testid="review-queue-more">
+{{ template "reviewQueueMoreButton" . }}
+</footer>
+{{ end }}
+
+{{ define "reviewQueueMoreOOB" }}
+<footer id="review-queue-more" class="review-more" data-testid="review-queue-more" hx-swap-oob="true">
+{{ template "reviewQueueMoreButton" . }}
+</footer>
+{{ end }}
+
+{{/* load-more odpoveď: nové riadky (append) + OOB pätička s novým zvyškom */}}
+{{ define "reviewQueueRowsFragment" }}
+{{ template "reviewQueueRows" . }}
+{{ template "reviewQueueMoreOOB" . }}
+{{ end }}
+
+{{/*
+  reviewQueueFocus — focus karta (nález D: 5 väzieb). Sekcie: druh + band + id +
+  created, „prečo" veta + statement, námietka verifiera (disputed), prežívajúce
+  hypotézy s citáciami (unproven), zviazaná investigácia (stav · verdikt · model
+  → odkaz), dôkazy (klik → UI-11 excerpt do #m7-evidence-slot; popover nesie
+  data-investigation, takže test overí, že karta A nikdy neukáže excerpt B),
+  TTL (nil + unproven = „bez expirácie") a akcie s primárom druhu (D4).
+*/}}
+{{ define "reviewQueueFocus" }}
+{{ $f := .Focus }}
+{{ $canAct := .CanAct }}
+<article id="review-focus-card" class="review-focus panel" data-testid="review-focus-card"{{ with $f }} data-id="{{ .ID }}"{{ end }}>
+{{ if $f }}
+  <div class="review-focus-head focus-top">
+    <span data-testid="review-focus-kind">{{ reviewKindBadge $f.Kind }}</span>
+    <span class="review-focus-band" data-testid="review-focus-band">{{ bandTag $f.Band }}</span>
+    <code class="review-focus-id" data-testid="review-focus-id">#{{ $f.ID }}</code>
+    <time class="review-focus-created" data-testid="review-focus-created">{{ $f.CreatedAt }}</time>
+  </div>
+  {{ if $f.Why }}<p class="review-focus-why" data-testid="review-focus-why">{{ $f.Why }}</p>{{ end }}
+  <p class="review-focus-statement focus-stmt" data-testid="review-focus-statement">{{ $f.Statement }}</p>
+  {{ if $f.Objection }}
+  <section class="focus-sec">
+    <h2 class="t">Verifier objection</h2>
+    <p class="review-focus-objection" data-testid="review-focus-objection">{{ $f.Objection }}</p>
+  </section>
+  {{ end }}
+  {{ if $f.Survivors }}
+  <section class="review-focus-survivors focus-sec" data-testid="review-focus-survivors" data-review-two-step-target="survivors">
+    <h2>Surviving hypotheses</h2>
+    <ul data-testid="review-survivors">
+    {{ range $s := $f.Survivors }}
+      <li data-testid="review-focus-survivor">
+        <code>{{ $s.ID }}</code>
+        {{ range $ev := $s.EvidenceIDs }}
+        <button type="button" class="review-evidence-link" data-testid="review-evidence-link" data-evidence-id="{{ $ev }}"
+                hx-get="/review-queue/{{ $f.ID }}/evidence/{{ $ev }}"
+                hx-target="#m7-evidence-slot" hx-swap="innerHTML"
+                title="Show evidence excerpt">{{ $ev }}</button>
+        {{ end }}
+      </li>
+    {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+  {{ if and $f.EvidenceIDs (not $f.Survivors) }}
+  <section class="review-focus-evidence focus-sec" data-testid="review-focus-evidence" data-review-two-step-target="evidence">
+    <h2>Evidence</h2>
+    <ul>
+    {{ range $ev := $f.EvidenceIDs }}
+      <li>
+        <button type="button" class="review-evidence-link" data-testid="review-evidence-link" data-evidence-id="{{ $ev }}"
+                hx-get="/review-queue/{{ $f.ID }}/evidence/{{ $ev }}"
+                hx-target="#m7-evidence-slot" hx-swap="innerHTML"
+                title="Show evidence excerpt">{{ $ev }}</button>
+      </li>
+    {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+  <div id="m7-evidence-slot" class="m7-evidence-slot" data-testid="review-evidence-slot" data-investigation="{{ $f.InvestigationID }}"></div>
+  <section class="focus-sec">
+    <h2 class="t">Linked investigation</h2>
+    <dl class="kv review-focus-inv" data-testid="review-focus-inv">
+      <dt>Investigation</dt>
+      <dd>
+        <a href="/investigations/{{ $f.InvestigationID }}" data-testid="review-focus-investigation-link">{{ invBadge $f.InvestigationState }}</a>
+        <span data-testid="review-focus-verdict">{{ if $f.InvestigationVerdict }}{{ verdictBadge $f.InvestigationVerdict }}{{ else }}<span class="verdict-none">—</span>{{ end }}</span>
+        <span class="review-focus-models" data-testid="review-focus-models">{{ guiDash $f.AgentModel }} · {{ guiDash $f.VerifierModel }}</span>
+      </dd>
+    </dl>
+  </section>
+  <section class="focus-sec focus-ttl">
+    <h2 class="t">TTL</h2>
+    <p class="ttl" data-testid="review-focus-ttl">{{ ttlFmt $f.ExpiresAt $f.Kind }}</p>
+  </section>
+  {{ if $f.Pending }}
+    {{ if $canAct }}
+    <div class="review-focus-actions decide" data-testid="review-focus-actions">
+      {{ if $f.CanDowngrade }}
+      <form method="post" action="/review-queue/{{ $f.ID }}/decide" class="review-action" data-testid="review-action-downgrade"
+            hx-post="/review-queue/{{ $f.ID }}/decide" hx-target="#review-focus-card" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="downgrade">
+        <button type="submit" class="btn{{ if eq $f.PrimaryAction "downgrade" }} review-primary{{ end }}" data-testid="review-action-downgrade-button"><kbd>⇧d</kbd>Downgrade to UNRESOLVED</button>
+      </form>
+      {{ end }}
+      {{ if $f.CanConfirm }}
+      <form method="post" action="/review-queue/{{ $f.ID }}/decide" class="review-action" data-testid="review-action-confirm"
+            {{ if $f.TwoStep }}data-review-two-step="1"{{ end }}
+            hx-post="/review-queue/{{ $f.ID }}/decide" hx-target="#review-focus-card" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="confirm">
+        {{ if $f.TwoStep }}<input type="hidden" name="confirm_step" value="1" data-review-confirm-step>{{ end }}
+        {{ if $f.TwoStep }}
+        {{/* 2-krokové potvrdenie cenného nálezu: hook pre
+             app.js — 1. stisk ⇧+a odomkne hint a rozklikne survivors/dôkazy,
+             2. stisk pošle confirm_step=2. Žiadny inline JS, len data-*. */}}
+        <p class="review-two-step-hint muted" data-testid="review-two-step-hint" data-review-two-step-hint role="status" hidden>Step 1/2 — a finding is confirmed twice: surviving hypotheses and evidence are in the card. Press ⇧+a again to confirm (2/2).</p>
+        {{ end }}
+        <button type="submit" class="btn{{ if eq $f.PrimaryAction "confirm" }} review-primary{{ end }}" data-testid="review-action-confirm-button"{{ if $f.TwoStep }} data-review-two-step-button="confirm"{{ end }}><kbd>⇧a</kbd>{{ $f.ConfirmLabel }}</button>
+      </form>
+      {{ end }}
+      {{ if $f.CanReinvestigate }}
+      <form method="post" action="/review-queue/{{ $f.ID }}/decide" class="review-action" data-testid="review-action-reinvestigate"
+            hx-post="/review-queue/{{ $f.ID }}/decide" hx-target="#review-focus-card" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="reinvestigate">
+        <button type="submit" class="btn" data-testid="review-action-reinvestigate-button"><kbd>⇧r</kbd>Send back to re-investigation</button>
+      </form>
+      {{ end }}
+      {{ if $f.CanClose }}
+      <form method="post" action="/review-queue/{{ $f.ID }}/decide" class="review-action" data-testid="review-action-close"
+            hx-post="/review-queue/{{ $f.ID }}/decide" hx-target="#review-focus-card" hx-swap="outerHTML">
+        <input type="hidden" name="action" value="close">
+        <button type="submit" class="btn{{ if eq $f.PrimaryAction "close" }} review-primary{{ end }}" data-testid="review-action-close-button"><kbd>⇧u</kbd>Close as finding</button>
+      </form>
+      {{ end }}
+      {{/* prevzatie bodu (klávesa p): swap "none" — odpoveď claimu
+           nesie kartu ĎALŠIEHO bodu (kontrakt UI-10), ale prevzatie NESMIE
+           posunúť kurzor; telo sa zahodí a spracuje sa len OOB hlavička. */}}
+      <form method="post" action="/review-queue/{{ $f.ID }}/claim" class="review-action" data-testid="review-action-claim"
+            hx-post="/review-queue/{{ $f.ID }}/claim" hx-swap="none">
+        <button type="submit" class="btn btn-ghost" data-testid="review-action-claim-button" title="Claim item (key p)"><kbd>p</kbd>Claim</button>
+      </form>
+    </div>
+    {{ end }}
+  {{ else }}
+  <p class="review-focus-decided" data-testid="review-focus-decided">
+    <span class="chip {{ $f.StatusClass }}">{{ $f.StatusLabel }}</span>
+    {{ $f.ActionLabel }}{{ if $f.Actor }} · {{ $f.Actor }}{{ end }}{{ if $f.ResolvedAt }} · {{ $f.ResolvedAt }}{{ end }}
+    {{ if $f.Note }}<span class="review-focus-note">{{ $f.Note }}</span>{{ end }}
+  </p>
+  {{ end }}
+{{ else }}
+  <p class="placeholder" data-testid="review-focus-empty">Queue is empty — no items to review.</p>
+{{ end }}
+</article>
+{{ end }}
+
+{{/*
+  reviewQueueNext — HX fragment po úspešnom rozhodnutí (krok 7, tvar
+  inboxu UI-12): (1) OOB swap hlavičky s PRAVÝMI počtami (D3 — neznámy počet sa
+  nevykreslí, nie ako falošná nula), (2) karta ďalšej pending položky v D4 poradí
+  (rozhodnuté id vylúčené server-side), (3) explicitný prázdny stav keď fronta
+ došla (PIT-2026-1006-002: žiadne visiace „: .").
+*/}}
+{{ define "reviewQueueNext" }}
+{{ template "reviewQueueHeaderOOB" . }}
+{{ template "reviewQueueFocus" . }}
+{{ end }}
+
+{{/*
+  reviewQueueActionError — chybový fragment rozhodnutia (krok 7)
+  s REÁLNYM HTTP statusom (409 už rozhodnuté / undo okno / cudzí claim, 422
+  2-krokové PROVEN, 404 neznámy bod, 400 validácia). htmx default 4xx neswapuje;
+  fragment je pre htmx:responseError listener: operátor dostane dôvod z adaptéra
+  (UI-12 risk: „409 ⇒ toast „už rozhodnuté (actor)" a ďalšia položka").
+*/}}
+{{ define "reviewQueueActionError" }}
+<div class="error-banner" role="alert" data-testid="review-action-error">{{ .ActionErr }}</div>
+{{ end }}
+
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gnothective.name" . }}-config
+  labels:
+    {{- include "gnothective.labels" . | nindent 4 }}
+# Iba non-secret GNOT_* config-layer premenné (config.go:40+). Secrets idú cez
+# SealedSecret + secretKeyRef (deployment.yaml), NIE sem.
+data:
+  {{- range $key, $val := .Values.configMap.data }}
+  {{ $key }}: {{ $val | quote }}
+  {{- end }}
+#
+# Generated/modified by AI Kilo, used model litellm/glm-5.3

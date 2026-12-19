@@ -1,0 +1,255 @@
+{{/*
+  admin.html - sekcie #outbox a #admin obrazovky /sprava (
+  pôvodná obrazovka sa stala partialom; GET /admin → 302 /sprava#admin).
+  MINIMUM REQUIRED ROLE: admin (obe sekcie sa nižším rolám nevrenderujú —
+  guiSpravaData.Admin je nil, payload sa ani nepostaví; výslovne
+  žiada, aby #admin nebol vo viewer DOM vôbec).
+
+  Bloky dostávajú guiViewData s Payload = guiAdminData (guiSectionData obal):
+    Runtime   *runtimeProfileDTO {MaxConcurrent, IngestIntervalSeconds,
+                                  RateLimitPerMinute, Maintenance}
+    UsageDays int, Usage usageReportDTO {Days[]{Date,Tokens}, ByModel[]{Model,Tokens},
+                                  Recent[]{InvestigationID,AgentModel,VerifierModel,Tokens,FinishedAt}}
+    AuditRows []AuditEntry {ID, Ts, Subject, Email, Role, Endpoint, Mutation, PayloadHash}
+    Health    *healthResponse {Deps map[string]string, OldestPendingSeconds *float64, PendingCount *int}
+    DeadLetters []guiDeadLetterRow {ID, Reason, EntityID, Attempts, FailedAt,
+ PayloadTitle}, DeadLettersReady bool (DLQ karta)
+    UsageErr  string, ActionErr string
+
+  Poradie sekcií je záväzné (krok 1): #outbox je PRED #kalibraciou
+  a #admin je POSLEDNÁ — preto dva bloky z jedného payloadu (outbox+DLQ vs.
+  runtime/maintenance/reprocess/usage/audit). Runtime slider / maintenance
+  toggle / reprocess window POST forms mirror the /api/v1 admin seams; usage =
+  3 tables (token cost + MSA metriky sa presúvajú sem, krok 4);
+  audit = last 20 plain rows; outbox badge = PendingCount + OldestPendingSeconds
+  + deps states (F-803). Runtime/maintenance/reprocess use hx-post →
+  #toast-stack (beforeend) for a success/error toast (P3 S3,
+); action/method remain the no-JS 303 fallback. NO inline JS (D8).
+*/}}
+{{ define "spravaOutbox" }}
+{{/* sekcia #outbox (krok 1): outbox badge (F-803 health agregát) +
+ dead-letter karta — predtým súčasť admin-only obrazovky /admin,
+     preto ostáva admin-only (presun obrazovky nerozširuje práva). */}}
+<section class="panel" id="outbox" data-testid="sprava-outbox">
+  <div class="panel-h"><h2 class="t">Outbox</h2><span class="r">notifications · dead-letter</span></div>
+  <div class="panel-b">
+  {{ if .Payload }}
+  {{ if .Payload.Health }}
+  {{/* kompaktný 2-stĺpcový .kv (krok 2, prototyp v1.2 „Notifikačný
+       outbox"): pending · oldest · dead-letter namiesto 36 px .big-badge steny;
+       hodnoty nesú pôvodné kontrakty (title/data-outbox-dead-letter). */}}
+  <dl class="kv">
+    <dt>pending</dt><dd><span title="pending messages">{{ if .Payload.Health.PendingCount }}{{ .Payload.Health.PendingCount }}{{ else }}0{{ end }}</span> · {{ if .Payload.Health.OldestPendingSeconds }}{{ guiHumanDur .Payload.Health.OldestPendingSeconds }}{{ else }}0s{{ end }} oldest</dd>
+    {{/* D6 (AK-1/AK-2): dead-letter počet — notifikácie, ktoré
+         po N pokusoch skončili terminal (state=dead_letter). Rovnaký zdroj ako
+         banner (HealthStatus.DeadLetterCount z /healthz agregátu); 0 = žiadne
+         terminal zlyhania, číslo >0 = operátor musí zasiahnuť. */}}
+    <dt>dead-letter</dt><dd><span title="dead-lettered notifications" data-outbox-dead-letter="{{ with .Payload.Health.DeadLetterCount }}{{ . }}{{ else }}0{{ end }}">{{ with .Payload.Health.DeadLetterCount }}{{ . }}{{ else }}0{{ end }}</span> dead-lettered · notifications that exhausted their attempts</dd>
+  </dl>
+  <table class="table">
+    <thead><tr><th>Dependency</th><th>State</th></tr></thead>
+    <tbody>
+    {{ range $name, $state := .Payload.Health.Deps }}
+      <tr><td>{{ $name }}</td><td><span class="chip health-{{ $state }}"{{ if eq $state "down" }}{{ if $.Payload.Health.PendingCount }} title="{{ $name }}: down — pending outbox events may be stuck"{{ end }}{{ end }}>{{ $state }}</span></td></tr>
+    {{ else }}
+      <tr><td colspan="2" class="placeholder">No dependencies reported.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+  {{ else }}
+  <p class="placeholder">Health/outbox badge unavailable — health seam not wired.</p>
+  {{ end }}
+
+{{/* ---- dead letters: DLQ badge + tabuľka + requeue ----
+     Payload = guiAdminData.DeadLetters/DeadLettersReady (gui_deadletters.go):
+     ready=false ⇒ úprimný placeholder (seam nenasadnutý / čítanie zlyhalo),
+     nikdy 500 za chýbajúci zdroj. Requeue = manuálne rozhodnutie operátora
+     (admin+, mimo /api/v1): hx-post → #toast-stack (P3 S3),
+     method/action = no-JS 303 fallback. Payload riadku = title tooltip na
+     entity bunke (forenzný JSON snapshot, degradovaný na {} v S2 builderi),
+     entity_id aj data-copy (copy delegácia app.js). Podsekcia
+     outboxu (nie karta v karte), prázdny stav = 1-riadkový .empty. */}}
+<div class="sprava-subsection" id="dead-letters">
+  <h2>Dead letters</h2>
+  {{ if .Payload.DeadLettersReady }}
+  <dl class="kv">
+    <dt>dead-lettered</dt><dd><span title="dead-lettered investigations">{{ len .Payload.DeadLetters }}</span> investigations · newest first</dd>
+  </dl>
+  {{ if .Payload.DeadLetters }}
+  <table class="table">
+    <thead><tr><th>Reason</th><th>Entity</th><th>Failed at</th><th>Attempts</th><th></th></tr></thead>
+    <tbody>
+    {{ range .Payload.DeadLetters }}
+      <tr>
+        <td>{{ guiDash .Reason }}</td>
+        <td><code title="{{ .PayloadTitle }}" data-copy="{{ .EntityID }}">{{ .EntityID }}</code></td>
+        <td>{{ guiTimeHTML .FailedAt }}</td>
+        <td>{{ .Attempts }}</td>
+        <td>
+          <form method="post" action="/admin/dead-letters/{{ .ID }}/requeue" class="inline"
+                hx-post="/admin/dead-letters/{{ .ID }}/requeue" hx-target="#toast-stack" hx-swap="beforeend">
+            <button type="submit" class="btn">Requeue</button>
+          </form>
+        </td>
+      </tr>
+    {{ end }}
+    </tbody>
+  </table>
+  {{ else }}
+  <div class="empty"><p>No dead-lettered investigations.</p></div>
+  {{ end }}
+  {{ else }}
+  <p class="placeholder">Dead letters unavailable.</p>
+  {{ end }}
+</div>
+  {{ else }}
+  <p class="placeholder">Admin data unavailable.</p>
+  {{ end }}
+  </div>
+</section>
+{{ end }}
+
+{{ define "spravaAdmin" }}
+{{/* sekcia #admin (krok 4): runtime/maintenance/reprocess/usage/
+     audit. ADMIN ONLY — viewer ani editor ju nemajú v DOM (AK); payload sa
+     pre nich ani nepostaví (guiSpravaPayload). */}}
+<section class="card" id="admin" data-testid="sprava-admin">
+  <h2>Admin</h2>
+  {{ if .Payload }}
+
+  {{ if .Payload.ActionErr }}
+    <div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+  {{ end }}
+
+{{/* 3-stĺpcový riadok (krok 3): Runtime | Maintenance | Reprocess
+     kompaktne vedľa seba — akčné ovládanie je vždy poruke, žiadna stena. */}}
+<div class="sprava-admin-row">
+{{/* ---- runtime slider (current profile + max_concurrent set, 1..1000) ----
+     Single source of truth v blocku "adminRuntime" (partials.html), ktorý nesie aj
+     G1 inline-refresh listener (hx-get="/partials/admin-runtime", hx-trigger=
+     "refreshAdminRuntime from:body", hx-swap=outerHTML): po POST /admin/runtime
+     handler nastaví HX-Trigger refreshAdminRuntime (G1, D1) a card sa
+     obnoví čerstvým runtime profilom bez reloadu. */}}
+{{ template "adminRuntime" (guiSectionData $.Level $.Payload) }}
+
+{{/* ---- maintenance toggle (current state shown) ----
+     Single source of truth v blocku "adminMaintenance" (partials.html), ktorý nesie
+     aj G1 inline-refresh listener (hx-get="/partials/admin-maintenance", hx-trigger=
+     "refreshAdminMaintenance from:body", hx-swap=outerHTML): po POST /admin/maintenance
+     handler nastaví HX-Trigger refreshAdminMaintenance (G1, D1) a card sa
+     obnoví čerstvým stavom + checkboxom bez reloadu. */}}
+{{ template "adminMaintenance" (guiSectionData $.Level $.Payload) }}
+
+{{/* ---- reprocess window (two datetime-local inputs, UTC, 24h cap) ---- */}}
+<section class="card">
+  <h2>Reprocess</h2>
+  <p class="muted">Re-ingest Loki window {from, to}. Submitted as UTC; span must be ≤ 24 h.</p>
+  <form method="post" action="/admin/reprocess" class="stack inline" hx-post="/admin/reprocess" hx-target="#toast-stack" hx-swap="beforeend">
+    <label>From <input type="datetime-local" name="from"></label>
+    <label>To <input type="datetime-local" name="to"></label>
+    <button type="submit" class="btn">Re-ingest</button>
+  </form>
+</section>
+</div>
+
+{{/* ---- usage: days selector + 3 tables (per day / per model / recent) ----
+     Krok 3: ťažké read-only tabuľky sú v ZBALENOM <details> pod
+     3-stĺpcovým riadkom (Usage bolo 3 tabuľky naraz rozbalené); h2 je label
+     disclosure, obsah sa načíta až po otvorení — bez JS (natívny <details>).
+     Token cost a MSA metriky (krok 4: „Token cost a msa metriky sa
+     presúvajú sem" = do admin sekcie, kam patrili aj predtým). */}}
+<details class="sprava-fold" data-testid="admin-usage-fold">
+  <summary><h2>Usage</h2></summary>
+  <div class="sprava-fold-body">
+  <form method="get" action="/sprava" class="stack inline">
+    <label>Days <input type="number" name="days" min="1" max="90"
+           value="{{ .Payload.UsageDays }}" placeholder="30"></label>
+    <button type="submit" class="btn">Apply</button>
+  </form>
+  {{ if .Payload.UsageErr }}
+    <div class="error-banner" role="alert">Invalid days — {{ .Payload.UsageErr }}</div>
+  {{ end }}
+
+  <h3>Tokens per day</h3>
+  <table class="table">
+    <thead><tr><th>Date</th><th>Tokens</th></tr></thead>
+    <tbody>
+    {{ range .Payload.Usage.Days }}
+      <tr><td>{{ .Date }}</td><td>{{ .Tokens }}</td></tr>
+    {{ else }}
+      <tr><td colspan="2" class="placeholder">No usage data in this window.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+
+  <h3>Tokens per model</h3>
+  <table class="table">
+    <thead><tr><th>Model</th><th>Tokens</th></tr></thead>
+    <tbody>
+    {{ range .Payload.Usage.ByModel }}
+      <tr><td>{{ .Model }}</td><td>{{ .Tokens }}</td></tr>
+    {{ else }}
+      <tr><td colspan="2" class="placeholder">No model usage in this window.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+
+  <h3>Recent investigations</h3>
+  <table class="table">
+    <thead><tr><th>Investigation</th><th>Agent</th><th>Verifier</th><th>Tokens</th><th>Finished</th></tr></thead>
+    <tbody>
+    {{ range .Payload.Usage.Recent }}
+      <tr>
+        <td><code>{{ guiTrunc .InvestigationID 24 }}</code></td>
+        <td>{{ guiDash .AgentModel }}</td>
+        <td>{{ guiDash .VerifierModel }}</td>
+        <td>{{ .Tokens }}</td>
+        <td>{{ guiTimeStrHTML .FinishedAt }}</td>
+      </tr>
+    {{ else }}
+      <tr><td colspan="5" class="placeholder">No finished investigations in this window.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+  </div>
+</details>
+
+{{/* ---- audit: last 20 entries (plain, no pagination — honest v1) ----
+     Krok 3: 20-riadkový audit je zbalený <details> (read-only
+     história, nie operatívny panel). */}}
+<details class="sprava-fold" data-testid="admin-audit-fold">
+  <summary><h2>Audit log (last 20)</h2></summary>
+  <div class="sprava-fold-body">
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Subject</th><th>Role</th><th>Endpoint</th><th>Mutation</th><th>Payload hash</th></tr>
+    </thead>
+    <tbody>
+    {{ range .Payload.AuditRows }}
+      <tr>
+        <td>{{ guiTimeHTML .Ts }}</td>
+        <td>{{ if .Email }}{{ .Email }}{{ else }}{{ guiDash .Subject }}{{ end }}</td>
+        <td>{{ guiDash .Role }}</td>
+        <td><code title="{{ .Endpoint }}" data-copy="{{ .Endpoint }}">{{ guiTruncTail .Endpoint 24 }}</code></td>
+        {{ $mutationLabel := guiAuditActionLabel .Endpoint .Mutation }}
+        <td title="{{ $mutationLabel }}">{{ $mutationLabel }}</td>
+        <td><code title="{{ .PayloadHash }}" data-copy="{{ .PayloadHash }}">{{ guiTrunc .PayloadHash 16 }}</code></td>
+      </tr>
+    {{ else }}
+      <tr><td colspan="6" class="placeholder">No audit entries yet.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+  </div>
+</details>
+
+  {{ else }}
+  <p class="placeholder">Admin data unavailable.</p>
+  {{ end }}
+</section>
+{{ end }}
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

@@ -1,0 +1,13 @@
+{
+  "name": "normal_short",
+  "raw": "2026-10-21T12:00:00Z line 1 ip=10.0.0.1 status=200\n2026-10-21T12:00:00Z line 2 ip=10.0.0.2 status=200\n2026-10-21T12:00:00Z line 3 ip=10.0.0.3 status=200\n2026-10-21T12:00:00Z line 4 ip=10.0.0.4 status=200\n2026-10-21T12:00:00Z line 5 ip=10.0.0.5 status=200\n2026-10-21T12:00:00Z line 6 ip=10.0.0.6 status=200\n2026-10-21T12:00:00Z line 7 ip=10.0.0.7 status=200\n2026-10-21T12:00:00Z line 8 ip=10.0.0.8 status=200\n2026-10-21T12:00:00Z line 9 ip=10.0.0.9 status=200\n2026-10-21T12:00:00Z line 10 ip=10.0.0.10 status=200\n2026-10-21T12:00:00Z line 11 ip=10.0.0.11 status=200\n2026-10-21T12:00:00Z line 12 ip=10.0.0.12 status=200\n2026-10-21T12:00:00Z line 13 ip=10.0.0.13 status=200\n2026-10-21T12:00:00Z line 14 ip=10.0.0.14 status=200\n2026-10-21T12:00:00Z line 15 ip=10.0.0.15 status=200\n2026-10-21T12:00:00Z line 16 ip=10.0.0.16 status=200\n2026-10-21T12:00:00Z line 17 ip=10.0.0.17 status=200\n2026-10-21T12:00:00Z line 18 ip=10.0.0.18 status=200\n2026-10-21T12:00:00Z line 19 ip=10.0.0.19 status=200\n2026-10-21T12:00:00Z line 20 ip=10.0.0.20 status=200\n",
+  "tool": "loki_query",
+  "query": "{service_name=\"svc-a\"}",
+  "line_trunc": 0,
+  "expected": {
+    "raw": "2026-10-21T12:00:00Z line 1 ip=10.0.0.1 status=200\n2026-10-21T12:00:00Z line 2 ip=10.0.0.2 status=200\n2026-10-21T12:00:00Z line 3 ip=10.0.0.3 status=200\n2026-10-21T12:00:00Z line 4 ip=10.0.0.4 status=200\n2026-10-21T12:00:00Z line 5 ip=10.0.0.5 status=200\n2026-10-21T12:00:00Z line 6 ip=10.0.0.6 status=200\n2026-10-21T12:00:00Z line 7 ip=10.0.0.7 status=200\n2026-10-21T12:00:00Z line 8 ip=10.0.0.8 status=200\n2026-10-21T12:00:00Z line 9 ip=10.0.0.9 status=200\n2026-10-21T12:00:00Z line 10 ip=10.0.0.10 status=200\n2026-10-21T12:00:00Z line 11 ip=10.0.0.11 status=200\n2026-10-21T12:00:00Z line 12 ip=10.0.0.12 status=200\n2026-10-21T12:00:00Z line 13 ip=10.0.0.13 status=200\n2026-10-21T12:00:00Z line 14 ip=10.0.0.14 status=200\n2026-10-21T12:00:00Z line 15 ip=10.0.0.15 status=200\n2026-10-21T12:00:00Z line 16 ip=10.0.0.16 status=200\n2026-10-21T12:00:00Z line 17 ip=10.0.0.17 status=200\n2026-10-21T12:00:00Z line 18 ip=10.0.0.18 status=200\n2026-10-21T12:00:00Z line 19 ip=10.0.0.19 status=200\n2026-10-21T12:00:00Z line 20 ip=10.0.0.20 status=200\n",
+    "source_tool": "loki_query",
+    "source_query": "{service_name=\"svc-a\"}",
+    "truncated": false
+  }
+}

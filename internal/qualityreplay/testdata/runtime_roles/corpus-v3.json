@@ -1,0 +1,1163 @@
+{
+  "schema_version": 1,
+  "corpus": "corpus-v3",
+  "corpus_digest": "77988facff759d8e9593d4b064d7ddaf5a30f8fffd200228d3d81f127cc051a2",
+  "investigations": [
+    {
+      "investigation_id": "00f729e7-3e3c-9a7a-6b76-2a0da583ca32",
+      "rows": [
+        {
+          "evidence_id": "01a17ce5-973f-70e8-a99e-37258f85320d",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce5-973f-7db5-a73f-a199410976af",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce5-973f-7f59-8d94-fd7db0a8fc01",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce6-8ff1-719d-be0e-c099f1bf7137",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce6-965f-7106-8fcf-b20191ed7435",
+          "role": "absence_strong",
+          "kind": "falsifies_existence",
+          "reason": "existence_claim_observed"
+        },
+        {
+          "evidence_id": "01a17ce6-c58d-7e2c-accc-99ff187e232c",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "0dc19d03-0eec-a02e-b19a-babd630faeb4",
+      "rows": [
+        {
+          "evidence_id": "01a17d32-2f85-7ede-9162-c854dbc870bd",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d32-2f86-77fb-8fdf-328cb08c84b7",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d32-2f86-7f61-ad99-8eef03a3ca3c",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d32-4524-7d84-9ade-59ffb0ff5bb8",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d32-e3b2-7d2f-95f9-b63aa15983aa",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d33-759d-747b-a7b1-9f325db4afb0",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        }
+      ]
+    },
+    {
+      "investigation_id": "0e7921e5-5b18-b38a-3685-29bd05365674",
+      "rows": [
+        {
+          "evidence_id": "01a17d12-200e-7a3a-8bf0-710c85c6bc06",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d12-200f-74e6-a256-1256409baeef",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d12-6115-7aad-829b-3898eae5b459",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d12-65e8-7e93-80f2-8cf897f23601",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d12-8b15-7604-b887-1f5ca65de2de",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d12-967b-7782-a829-30fca260d9c6",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "hypothesis_kind_undetermined"
+        },
+        {
+          "evidence_id": "01a17d12-e918-788b-87bd-4ebfd2bae71a",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "1f175919-4c3f-0a5c-fb61-ed4f2eb97730",
+      "rows": [
+        {
+          "evidence_id": "01a17cfe-1bf4-7362-9c62-19acc9205c63",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfe-1bf4-7be8-a913-9bc3e64ca6a3",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfe-1bf4-7ca0-872c-373d3b041d07",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfe-319d-7ff5-ab89-fd7da992793e",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfe-37d1-7ae2-aba4-bcca065e5f0c",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "hypothesis_kind_undetermined"
+        },
+        {
+          "evidence_id": "01a17cfe-4f73-7994-b5e8-4286e93776ee",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "2143fb16-f082-f327-b49d-26ec5190eb34",
+      "rows": [
+        {
+          "evidence_id": "01a17d05-f3bf-7a18-b55d-8c89c604c37f",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d05-f3bf-7fdd-a442-b87bfa0a5c29",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d05-fd5e-7f6c-a0df-4f8de24416de",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d06-0a1b-7b32-8fc4-3c3b406c461a",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "hypothesis_kind_undetermined"
+        },
+        {
+          "evidence_id": "01a17d06-1a2a-74d7-be9a-9f68beeab42a",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d06-30ca-7e82-a45d-2dbf94b67ec0",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d06-be26-789f-9867-295c2090a709",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "32157c65-3a11-4b13-cbe5-c1d926e34fb4",
+      "rows": [
+        {
+          "evidence_id": "01a17d14-7e03-75b2-bd7f-7c655488508a",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d14-7e03-7b6a-9ea1-f8ee07ac58f6",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d15-dd1f-7fa8-a5d3-96413787c811",
+          "role": "absence_weak",
+          "kind": "vacuous",
+          "reason": "target_entity_not_observed"
+        },
+        {
+          "evidence_id": "01a17d17-1419-7656-a734-69ade6e7aa8f",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d17-58ef-7c67-afa2-10e43f570eca",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d17-72f7-7348-ad72-bd29c2cf2eb8",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d17-993a-7439-bfdd-2d7e0bee82f2",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        }
+      ]
+    },
+    {
+      "investigation_id": "47be37a0-cb2a-7ab5-1c3f-3793b67dfa60",
+      "rows": [
+        {
+          "evidence_id": "01a17d1f-ba76-72e5-9a26-2bf60ab9aff3",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1f-ba76-74b4-8790-1d73323a3aa8",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d20-9683-71fd-ae8b-78d7a94bc1ee",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d20-b39f-77ec-b11f-2bbd0edff2f9",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d20-bf36-7196-9ffd-e5c2172a8610",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d21-1cf7-7042-ae48-9547fe75f8e7",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "4a7baf90-53a3-3cbe-fdc3-999cd8d24242",
+      "rows": [
+        {
+          "evidence_id": "01a17d36-89b7-7c8a-be54-399e01d52300",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d36-89b8-7864-a128-4c4c74e2293f",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d36-9c29-72ab-aab6-3ac5271671f6",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d36-e9c5-7d14-8b4d-1b68df4d6140",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17d37-1ef1-7fcd-8eab-6d75be042795",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d37-8cca-74c0-b55b-e4e379ed141b",
+          "role": "absence_strong",
+          "kind": "falsifies_observable_behavior",
+          "reason": "live_stream_no_matching_records"
+        }
+      ]
+    },
+    {
+      "investigation_id": "4aded5eb-16ad-1621-b7cd-b0fb5970c969",
+      "rows": [
+        {
+          "evidence_id": "01a17d0e-e316-78e6-9eed-d010a05c029c",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0e-e317-7267-89c3-2eba441a4071",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0e-e317-781b-833b-49bb4e535ab8",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0e-fc8f-7cef-8623-47c60d97b974",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d0f-0257-7e79-bfbc-2a7a8fbed59d",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0f-35a3-74aa-8026-3d575da5e1a8",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0f-d47c-78f1-bb6c-aabcb589ee29",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d0f-f4e5-72e9-bd40-9ab7ebaa0a84",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "5cbfae90-2f7e-18d1-9815-8fb79c847cc5",
+      "rows": [
+        {
+          "evidence_id": "01a17d38-71b2-7aa3-a164-103fa8f6e612",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d38-71b3-7e0f-a2f3-48731201b416",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d38-9de1-7b2f-b0c2-199c5401529b",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d38-a2b1-7800-a7dd-6411db08d8bf",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d38-c32f-75f3-9ec4-0c2d1d37e7e4",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d38-ca8e-7b56-a759-b002351ec935",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d38-d8f6-7719-8c69-0401f098a985",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "domain_not_observed"
+        }
+      ]
+    },
+    {
+      "investigation_id": "76ca722a-79bb-8dae-bcde-96195a6c3864",
+      "rows": [
+        {
+          "evidence_id": "01a17cdb-a7a1-7abf-b8f9-8ded7b653b00",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cdb-a7a2-73f5-a7da-051bd807d244",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cdc-18f2-791b-a6c0-7d9585b79dee",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cdc-3c51-755e-8dec-edf1a6634ff8",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "85a60544-47a4-0fb7-9acc-3c41911fa158",
+      "rows": [
+        {
+          "evidence_id": "01a17cdf-22ca-7a95-8801-a3c276b198c9",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cdf-22ca-7b64-9f7e-a7c505de9e8f",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cdf-a798-71ec-afb3-ef74fff34c31",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17cdf-d640-71be-9304-8403cf183d9b",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17ce0-026f-7d44-8bfe-a02c47c27f69",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "8ca2c75f-5bdd-036f-d5e4-770ce3239bea",
+      "rows": [
+        {
+          "evidence_id": "01a17d00-f63d-74ba-8625-b50bc10dd489",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d00-f63d-7ee0-bbd7-0339a4b8a880",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d01-073f-7d9a-b188-28660efc2291",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d02-0846-76ca-b77e-69680f1006c2",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d02-68fc-7e05-88c3-ab337a4c97d1",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d04-f54d-7379-9ae9-0a66a27bc47a",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "9568515c-48b4-116e-6d6b-c793cfcc772e",
+      "rows": [
+        {
+          "evidence_id": "01a17d2b-6f44-737e-ba94-32ecc5c673aa",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2b-6f44-746a-a431-6f30ddd94820",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2b-6f44-77ea-8f46-413c5513197e",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2b-6f45-77f5-9205-436a33f9b219",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2b-80ce-7d4c-ada8-c513f32a746e",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17d2c-2257-7bd1-af98-141b4a0d1acd",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d2c-54b4-7623-b788-1f59d59f375b",
+          "role": "absence_weak",
+          "kind": "vacuous",
+          "reason": "target_entity_not_observed"
+        },
+        {
+          "evidence_id": "01a17d2c-f26e-71f2-9f25-ee098483bce4",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2d-71d7-7000-93d6-c416c81deb74",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "9a1d6ff7-50b2-9aeb-23e1-a9b13f876526",
+      "rows": [
+        {
+          "evidence_id": "01a17d2e-55fe-740e-8f2c-08bcf4c6ddfe",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2e-55ff-7faf-b9bb-dafa27547b51",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2e-6043-7523-acbd-5f647fcc366c",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2e-a1d4-7217-b21a-5cc002be4f4e",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2f-9b12-7bd0-9b1b-8311f523d8ab",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "a663c393-1379-d14d-42fc-ab2a4c8b4e1e",
+      "rows": [
+        {
+          "evidence_id": "01a17d19-40e6-701f-a95b-5319259b5b66",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d19-40e6-75c1-b214-0afab3b2d21b",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d19-650d-7b67-b09c-c88f64e07799",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "hypothesis_kind_undetermined"
+        },
+        {
+          "evidence_id": "01a17d19-a86c-7395-b76d-adf458f158f1",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1a-08b1-7336-a99e-5eaebfd789e7",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d1b-6e87-7fb7-ba12-7365b2d5334b",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "hypothesis_kind_undetermined"
+        }
+      ]
+    },
+    {
+      "investigation_id": "b5511d52-2b50-a94e-8e49-f5793eb68ede",
+      "rows": [
+        {
+          "evidence_id": "01a17cfc-fb54-7da5-adad-60ceb30267b0",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-fb55-799c-8547-cabcbce02f7e",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-fb55-7c6d-aaf7-5c4a30fa6bbb",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-fb55-7e15-ae33-80c399b758a5",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-fb55-7f76-a5eb-59d904912c26",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfd-2766-796d-bed7-479dd240e5c9",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfd-5622-7b9f-9934-ef1d0b70db61",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "bdb96c6a-b9f2-f71f-989d-323f7ed35d60",
+      "rows": [
+        {
+          "evidence_id": "01a17d28-fde5-79f0-baf3-6ceee968d1f8",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d28-fde5-7f8f-833b-eb58eb48c129",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d29-4157-70d1-9a44-1e22b76f349c",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d29-7372-7b3e-a287-634415022b33",
+          "role": "absence_weak",
+          "kind": "vacuous",
+          "reason": "target_entity_not_observed"
+        },
+        {
+          "evidence_id": "01a17d29-8594-7fd3-82be-ffe12693067f",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d29-c822-73df-b943-54e7e1712166",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17d2a-4089-73e9-990a-5060fb9d226e",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d2a-8481-7c45-ba2c-d1a4b05b89e8",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "be81a452-6d4c-1ef4-ab73-9a1593d68038",
+      "rows": [
+        {
+          "evidence_id": "01a17cd5-dccb-72aa-87de-f7185732aa29",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cd5-dccc-7dd8-bad2-3cb394e86f44",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cd6-18f7-749e-a508-9b0be3ae0640",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17cd6-4e22-71f5-908f-6c6bf988cc39",
+          "role": "absence_strong",
+          "kind": "falsifies_existence",
+          "reason": "existence_claim_observed"
+        },
+        {
+          "evidence_id": "01a17cd7-1172-788e-a6d8-90687d85f15f",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cd7-24df-72ba-9d1e-066c8ccf6fe5",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17cd7-56ec-7dad-b2f0-bb767223fd7b",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        }
+      ]
+    },
+    {
+      "investigation_id": "c00b9ebb-5e7a-67b5-c4f9-63bd2492b8b9",
+      "rows": [
+        {
+          "evidence_id": "01a17d3f-eb2b-758d-aba8-630fdd5b93c5",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d3f-eb2b-785e-b644-7bdded2bff3b",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d3f-eb2b-7e57-8e5a-201fead69087",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d40-6c4b-7e76-90e9-2bd614187b69",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d40-8650-76df-8106-201ad0ed4b94",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17d41-292e-77dc-850d-6f93b149369b",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d42-d9d4-7d25-b928-b0350b2ea01e",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "cb166718-0502-42b9-1fc8-cedbd7a6175a",
+      "rows": [
+        {
+          "evidence_id": "01a17d1c-32f5-70e3-a7bb-5fc0ec195df5",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-32f5-7bdd-9379-a9975c747d1d",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-32f5-7db6-a73b-0c4d863e7082",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-32f6-70c0-8027-4ac6416acf65",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-32f6-76a4-aae8-bbfadfccb530",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-909f-7e07-9fd9-de7a7b26731e",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d1c-a741-7d8e-b468-7da5f398ecb1",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        },
+        {
+          "evidence_id": "01a17d1d-b7c1-72dc-8ed3-191a01ed45e9",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d1e-9ee0-7847-ae12-21782f6da30a",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "cf136f65-9e68-7140-90ae-340205a9e174",
+      "rows": [
+        {
+          "evidence_id": "01a17ce7-e99d-7007-a8a5-443dc5c3a849",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce7-e99d-70cb-b5a1-20d3c35e7723",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d24-8899-7a68-8bd3-66053562799c",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d25-44fb-7225-b292-505e09f05e67",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d25-75bc-79ca-91cf-03dc905ebb19",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        },
+        {
+          "evidence_id": "01a17d25-9498-7389-9702-fa4c9f855b6c",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17d25-b014-770d-90d5-6ec2976a98d0",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "d9b861c6-74ad-d842-bd39-bd3e528a94a6",
+      "rows": [
+        {
+          "evidence_id": "01a17ce2-f76b-7014-8822-f3c6d21ec2c3",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-f76b-73b9-a18e-993bca73b388",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-f76b-74e2-99cd-3c09766c8148",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-f76b-74fb-87e7-ec931463f006",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-f76b-7729-8131-4a491c64ec51",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfb-2178-7f08-ab49-25a823f7b48b",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfb-7832-7895-b0cf-bb878044dd3d",
+          "role": "absence_strong",
+          "kind": "falsifies_existence",
+          "reason": "existence_claim_observed"
+        },
+        {
+          "evidence_id": "01a17cfb-9bce-7779-a03b-059e50133942",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "no_conclusive_signal"
+        }
+      ]
+    },
+    {
+      "investigation_id": "dba5f260-6299-415c-7309-c803e073b31d",
+      "rows": [
+        {
+          "evidence_id": "01a17ce1-1e6a-70a1-9545-8cb5f36adf4a",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-1e6b-7b0e-abe7-e318b11bcbe6",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-2bf9-7d02-b6a3-43618a9f4f55",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-39ad-76bf-93eb-a9e69537f855",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-4f3f-7707-81ff-a95a9cfccbe5",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "e5e11c31-ef73-bdeb-dec9-9ee437f71510",
+      "rows": [
+        {
+          "evidence_id": "01a17ce1-b7ad-791f-8327-d7ae41d3a078",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-b7ad-7e06-9a59-699307425ff0",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce1-bd86-7404-823c-ad4434c13290",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-5f7d-765a-8cab-9491611a80b4",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17ce2-6c3a-76f4-ad91-65064eeb87ca",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "investigation_id": "ea60ea3c-9aa2-aeef-2f9e-6a31887fe9eb",
+      "rows": [
+        {
+          "evidence_id": "01a17cfc-81d6-7396-bea4-d14325b0b04b",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-81d6-7621-9bb7-287cd36aedfe",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-81d6-7f8c-b8c4-e193598ae33d",
+          "role": "meta",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-8af1-7bf0-9eb6-7d7d9ed8180d",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-917c-705e-b94b-0008e24adaa6",
+          "role": "support",
+          "kind": "",
+          "reason": ""
+        },
+        {
+          "evidence_id": "01a17cfc-a49a-7dc4-85c9-7d60a7592499",
+          "role": "absence_strong",
+          "kind": "falsifies_observable_behavior",
+          "reason": "live_stream_no_matching_records"
+        },
+        {
+          "evidence_id": "01a17cfc-c969-7957-852d-a31eecd1e597",
+          "role": "absence_weak",
+          "kind": "partial",
+          "reason": "selector_never_returned_data"
+        }
+      ]
+    }
+  ]
+}

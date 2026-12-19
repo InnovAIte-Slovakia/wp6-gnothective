@@ -1,0 +1,99 @@
+{{/*
+  config.html - sekcia #config obrazovky /sprava (pôvodná
+  obrazovka sa stala partialom; GET /config → 302 /sprava#config).
+  MINIMUM REQUIRED ROLE: editor+ (sekcia sa nižším rolám nevrenderuje —
+  guiSpravaData.Config je nil, payload sa ani nepostaví).
+
+  Block "spravaConfig" dostáva guiViewData s Payload = guiConfigData
+  (guiSectionData obal): Sections, MuteRules, QuorumWarningParts, ActionErr,
+  MuteServicePrefill, MuteFlowPrefill. Config section = raw JSON overlay
+  textarea (ConfigControl stores raw jsonb, api declares NO field schema —
+  D6, frozen-spec). Mute create/delete POST forms mirror the /api/v1 mute-rules
+  DTO semantics. Section save + mute create/delete use hx-post → #toast-stack
+  (beforeend) for a success/error toast (P3 S3);
+  action/method remain the no-JS 303 fallback. NO inline JS (D8).
+*/}}
+{{ define "spravaConfig" }}
+<section class="card" id="config" data-testid="sprava-config">
+<h2>Config</h2>
+{{ if .Payload }}
+
+{{ if .Payload.QuorumWarningParts }}
+  <div class="warn-banner" role="alert">
+    <span class="warn-icon" aria-hidden="true">⚠</span>
+    <ul>
+      {{ range .Payload.QuorumWarningParts }}<li>{{ . }}</li>{{ end }}
+    </ul>
+  </div>
+{{ end }}
+{{ if .Payload.ActionErr }}
+  <div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+
+{{/* ---- config section editors: triage / models / notifications (D6 JSON overlay) ----
+     Single source of truth v blocku "configSections" (partials.html), ktorý nesie aj
+     G1 inline-refresh listener (hx-get="/partials/config-sections", hx-trigger=
+     "refreshConfigSection from:body", hx-swap=outerHTML): po config save handler
+     nastaví HX-Trigger refreshConfigSection (G1, D1) a card-grid sa obnoví
+     čerstvými section kartami bez reloadu. Krok 3: tri 14-riadkové JSON
+     editery sú zbalené v <details> (rows="8" v partiali), otvorené pri chybe
+     (ActionErr), inak na klik — hx-get listener žije VNÚTRI, takže refresh po
+     savei funguje aj v otvorenom stave. */}}
+<details class="sprava-fold" data-testid="config-editors-fold"{{ if .Payload.ActionErr }} open{{ end }}>
+  <summary><h2>JSON overlay editors</h2></summary>
+  <div class="sprava-fold-body">
+  {{ template "configSections" (guiSectionData $.Level $.Payload) }}
+  </div>
+</details>
+
+{{/* ---- mute rules: current list + create form + per-row delete (editor+) ----
+     Single source of truth v blocku "muteRulesTable" (partials.html), ktorý nesie aj
+     G1 inline-refresh listener (hx-get="/partials/mute-rules-table", hx-trigger=
+     "refreshMuteRules from:body", hx-swap=outerHTML): po mute create/delete handler
+     nastaví HX-Trigger refreshMuteRules (G1, D1) a tabuľka sa obnoví bez
+     reloadu. Create form (New mute rule) a delete formy ostávajú (create = samostatná
+     karta nižšie, delete = per-row form tu). */}}
+{{ template "muteRulesTable" (guiSectionData $.Level $.Payload) }}
+
+{{ if ge $.Level 2 }}
+{{/* Hint zostáva VIDITEĽNÝ (wildcard pravidlo je kontext, nie skrytá nápoveda),
+     formulár je zbalený (krok 3) — a OTVORENÝ pri prefill z row-menu
+     „Mute…" (?service=…&flow=…, DEC-3) alebo pri chybe ActionErr,
+     takže starý workflow nestráca predvyplnenie z dohľadu. */}}
+<p class="muted">Empty dimension = wildcard (applies to any value).
+  starts_at/ends_at and ttl_hours are optional. Permanent muting requires the admin role.</p>
+<details class="sprava-fold" data-testid="new-mute-fold"{{ if or .Payload.MuteServicePrefill .Payload.MuteFlowPrefill .Payload.ActionErr }} open{{ end }}>
+  <summary><h2>New mute rule</h2></summary>
+  <div class="sprava-fold-body">
+  <form method="post" action="/config/mute-rules" class="stack" hx-post="/config/mute-rules" hx-target="#toast-stack" hx-swap="beforeend">
+    <div class="form-row">
+      {{/* service/flow value predvyplnená z row-menu „Mute…" query (DEC-3
+           S3, DEC-3): navigácia z problému ?service=…&flow=…; inak wildcard.
+           Od konsolidácie ju číta guiSpravaPayload (query sa prenáša z /config). */}}
+      <label>Service <input type="text" name="service" value="{{ .Payload.MuteServicePrefill }}" placeholder="empty = wildcard"></label>
+      <label>Flow <input type="text" name="flow" value="{{ .Payload.MuteFlowPrefill }}" placeholder="empty = wildcard"></label>
+      <label>Severity <input type="text" name="severity" placeholder="empty = wildcard"></label>
+    </div>
+    <div class="form-row">
+      <label>Starts at <input type="datetime-local" name="starts_at"></label>
+      <label>Ends at <input type="datetime-local" name="ends_at"></label>
+      <label>TTL hours <input type="number" name="ttl_hours" min="1" max="168" placeholder="default 24"></label>
+    </div>
+    <label class="checkbox"><input type="checkbox" name="permanent" value="on"> Permanent (admin only)</label>
+    <div class="card-actions">
+      <button type="submit" class="btn">Create mute rule</button>
+    </div>
+  </form>
+  </div>
+</details>
+{{ end }}
+
+{{ else }}
+<p class="placeholder">Config data unavailable.</p>
+{{ end }}
+</section>
+{{ end }}
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 900" width="1180" height="900" role="img" aria-labelledby="gnotSecTitle gnotSecDesc">
+  <title id="gnotSecTitle">gnothective security model and degradation lifecycle</title>
+  <desc id="gnotSecDesc">A white diagram in three parts. Top left: the web interface login path, browser to GET /login with PKCE state, verifier and nonce, to the identity provider and back to a server-side session, ending in an httpOnly cookie that carries only an opaque session id. Top right: the REST API path, a service account using client_credentials, a Bearer JWT validated with RS256 only, a JWKS cache keyed by kid, role resolution and the denial contract. Middle: the four roles admin, editor, viewer and guest, plus the fail-closed realm rule that ignores realm roles without the gnothective prefix. Bottom: four degradation cards for database loss, model gateway loss, mail relay loss and collector loss, each with behaviour and recovery.</desc>
+  <!-- Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash -->
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: #ffffff; stroke: #666666; stroke-dasharray: 7 5; }
+    .part { fill: #dae8fc; stroke: #6c8ebf; }
+    .det { fill: #d5e8d4; stroke: #82b366; }
+    .ai { fill: #fff2cc; stroke: #d6b656; }
+    .journal { fill: #f8cecc; stroke: #b85450; }
+    .poly { fill: #e1d5e7; stroke: #9673a6; }
+    text { font-family: Calibri, Arial, Helvetica, sans-serif; }
+    .h { font-size: 21px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12.5px; fill: #475569; }
+    .t { font-size: 13.5px; font-weight: 600; fill: #1f2933; }
+    .tt { font-size: 12.5px; font-weight: 600; fill: #1f2933; }
+    .s { font-size: 11.5px; fill: #334155; }
+    .lbl { font-size: 11px; fill: #475569; }
+    .ar { stroke: #475569; stroke-width: 1.5; fill: none; }
+  </style>
+  <defs>
+    <marker id="arrowSec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="900"/>
+  <text class="h" x="40" y="44">Authentication, authorization and degradation lifecycle</text>
+  <text class="sub" x="40" y="68">Two client paths into one role model, and the degraded modes an operator can observe.</text>
+
+  <rect class="frame" x="40" y="96" width="520" height="390" rx="8"/>
+  <text class="tt" x="56" y="120">Web interface: OIDC authorization code with PKCE</text>
+
+  <rect class="part" x="60" y="130" width="480" height="46" rx="6"/>
+  <text class="tt" x="76" y="150">Browser</text>
+  <text class="s" x="76" y="168">no access or refresh token in browser storage</text>
+
+  <rect class="det" x="60" y="192" width="480" height="46" rx="6"/>
+  <text class="tt" x="76" y="212">GET /login</text>
+  <text class="s" x="76" y="230">state, verifier and nonce; single-use pending record</text>
+
+  <rect class="poly" x="60" y="254" width="480" height="46" rx="6"/>
+  <text class="tt" x="76" y="274">Identity provider</text>
+  <text class="s" x="76" y="292">PKCE S256; id_token validated with nonce</text>
+
+  <rect class="det" x="60" y="316" width="480" height="46" rx="6"/>
+  <text class="tt" x="76" y="336">Server-side session</text>
+  <text class="s" x="76" y="354">tokens stay on the server; the browser holds no token</text>
+
+  <rect class="part" x="60" y="378" width="480" height="46" rx="6"/>
+  <text class="tt" x="76" y="398">httpOnly session cookie</text>
+  <text class="s" x="76" y="416">HttpOnly, SameSite=Lax, Path=/, Secure</text>
+
+  <path class="ar" d="M300,176 V186" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M300,238 V248" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M300,300 V312" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M300,362 V374" marker-end="url(#arrowSec)"/>
+
+  <rect class="frame" x="620" y="96" width="520" height="390" rx="8"/>
+  <text class="tt" x="636" y="120">REST API: Bearer JWT from client_credentials</text>
+
+  <rect class="part" x="640" y="130" width="480" height="46" rx="6"/>
+  <text class="tt" x="656" y="150">Service account</text>
+  <text class="s" x="656" y="168">client_credentials grant at the provider</text>
+
+  <rect class="det" x="640" y="192" width="480" height="46" rx="6"/>
+  <text class="tt" x="656" y="212">Bearer JWT</text>
+  <text class="s" x="656" y="230">RS256 only; alg, iss, aud, exp and nbf enforced</text>
+
+  <rect class="det" x="640" y="254" width="480" height="46" rx="6"/>
+  <text class="tt" x="656" y="274">JWKS cache</text>
+  <text class="s" x="656" y="292">keys by kid; refresh every GNOT_JWKS_CACHE_TTL</text>
+
+  <rect class="part" x="640" y="316" width="480" height="46" rx="6"/>
+  <text class="tt" x="656" y="336">Role resolution</text>
+  <text class="s" x="656" y="354">realm_access and resource_access, highest wins</text>
+
+  <rect class="journal" x="640" y="378" width="480" height="46" rx="6"/>
+  <text class="tt" x="656" y="398">Denial contract</text>
+  <text class="s" x="656" y="416">401 with WWW-Authenticate, or 403 with required_role</text>
+
+  <path class="ar" d="M880,176 V186" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M880,238 V248" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M880,300 V312" marker-end="url(#arrowSec)"/>
+  <path class="ar" d="M880,362 V374" marker-end="url(#arrowSec)"/>
+
+  <rect class="frame" x="40" y="506" width="1100" height="146" rx="8"/>
+  <text class="tt" x="56" y="532">Role resolution: highest recognized role wins; zero recognized roles means guest</text>
+
+  <rect class="part" x="56" y="546" width="150" height="44" rx="6"/>
+  <text class="tt" x="72" y="566">admin</text>
+  <text class="s" x="72" y="583">admin endpoints</text>
+
+  <rect class="part" x="220" y="546" width="150" height="44" rx="6"/>
+  <text class="tt" x="236" y="566">editor</text>
+  <text class="s" x="236" y="583">mutations</text>
+
+  <rect class="part" x="384" y="546" width="150" height="44" rx="6"/>
+  <text class="tt" x="400" y="566">viewer</text>
+  <text class="s" x="400" y="583">read endpoints</text>
+
+  <rect class="part" x="548" y="546" width="150" height="44" rx="6"/>
+  <text class="tt" x="564" y="566">guest</text>
+  <text class="s" x="564" y="583">public pages only</text>
+
+  <rect class="journal" x="730" y="546" width="394" height="96" rx="6"/>
+  <text class="tt" x="746" y="570">Fail-closed realm rule</text>
+  <text class="s" x="746" y="592">realm_access: only gnothective:-prefixed roles count</text>
+  <text class="s" x="746" y="612">an unprefixed realm role is ignored</text>
+  <text class="s" x="746" y="632">resource_access[gnothective-api]: service accounts</text>
+
+  <rect class="frame" x="40" y="670" width="1100" height="170" rx="8"/>
+  <text class="tt" x="56" y="698">Degradation lifecycle: quality degrades, the service keeps running; only the database is fatal</text>
+
+  <rect class="journal" x="56" y="712" width="520" height="54" rx="6"/>
+  <text class="tt" x="72" y="734">PostgreSQL down (fatal)</text>
+  <text class="s" x="72" y="752">/readyz 503, pod leaves endpoints, automatic recovery</text>
+
+  <rect class="ai" x="596" y="712" width="520" height="54" rx="6"/>
+  <text class="tt" x="612" y="734">Model gateway down (degraded)</text>
+  <text class="s" x="612" y="752">fallback chain per role; verdict marked degraded</text>
+
+  <rect class="det" x="56" y="776" width="520" height="54" rx="6"/>
+  <text class="tt" x="72" y="798">SMTP down (queued)</text>
+  <text class="s" x="72" y="816">outbox retries with backoff; dead letter after the ceiling</text>
+
+  <rect class="poly" x="596" y="776" width="520" height="54" rx="6"/>
+  <text class="tt" x="612" y="798">Collector down (traces only)</text>
+  <text class="s" x="612" y="816">one warning; in-memory spans; logs and metrics unaffected</text>
+
+  <rect class="part" x="40" y="864" width="16" height="11"/>
+  <text class="lbl" x="62" y="874">participating component</text>
+  <rect class="det" x="190" y="864" width="16" height="11"/>
+  <text class="lbl" x="212" y="874">deterministic step or stored data</text>
+  <rect class="journal" x="410" y="864" width="16" height="11"/>
+  <text class="lbl" x="432" y="874">failure or durable record</text>
+  <rect class="poly" x="590" y="864" width="16" height="11"/>
+  <text class="lbl" x="612" y="874">external provider or boundary</text>
+  <rect class="ai" x="800" y="864" width="16" height="11"/>
+  <text class="lbl" x="822" y="874">model-backed step</text>
+  <text class="lbl" x="960" y="874">Arrows follow the request path.</text>
+</svg>

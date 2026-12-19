@@ -1,0 +1,335 @@
+{{/*
+ dashboard.html - view "/". data wiring (S1).
+  MINIMUM REQUIRED ROLE: viewer+.
+  Payload: guiDashboardData — Stats *statsResponse, ActiveP1/P2 []ProblemRow,
+  RunningInvests []InvestigationRow. Every section tolerates a nil field with
+  an honest "—" (D3: absent data is shown as absent, never a fake zero/500).
+
+  3-sekundová vrstva prehľadu (poradie podľa issue textu):
+  1. stavový pás (data-testid="statusband") + KPI rad 5 — renderuje ich block
+     "dashboardKPI" (partials.html) v jednom 15 s polling wrappri #dash-overview,
+     takže pás aj karty sa obnovujú spolu;
+  2. Najnovšie verdikty (10) — verdict-first riadky `data-row`: klik aj Enter
+     vedú na /investigations/{ID} TOHO riadku (Enter obsluhuje EXISTUJÚCI
+     app.js dispatcher cez openFocusedRow — žiadny nový JS, žiadny globálny
+     Enter preventDefault: chyba prototypu #5 sa nesmie preniesť);
+  3. rail: Bežiace (konkrétny krok = stav, nie spinner-only) · „Čaká na teba"
+     (JEDINÝ CTA do Review — na prehľade nie je žiadna decide akcia) ·
+     Notifikácie (outbox pending, najstaršia, dead_letter COUNT, dôvod).
+  Sekcie, ktoré zadanie nepredpisuje (Queue & throughput so sparkline, Active P1/P2,
+  Recently finished), ostávajú POD novým layoutom nezmenené — žiadne mazanie bez
+  mandátu issue textu.
+*/}}
+{{ define "title" }}Dashboard · gnothective{{ end }}
+{{ define "body" }}
+{{/* h1 je pre čítačku (.sr-only) — 58 px nadpis posúval
+     obsah pod ohyb; a11y text zostáva, vizuálna hierarchia začína statusbarom. */}}
+<h1 class="sr-only">Dashboard</h1>
+
+{{ if .Payload }}
+
+{{/* KPI strip (D5) + statusband — single source of truth
+     v partials.html blocku "dashboardKPI": táto view volá template "dashboardKPI"
+     (layout-embed) a GET /partials/dashboard-kpi (polling) zdieľa ten istý block
+     (navHealthChip precedent). Block si stráži if .Payload.KPI sám. */}}
+{{ template "dashboardKPI" . }}
+
+<div class="dash-grid">
+{{/* (IMPL-3a): vnorený main bol HTML defekt — layout.html už
+     vykresľuje <main>, druhá main landmarka (a to aj vnorená) porušuje HTML
+     špecifikáciu a rozbíja jednoznačnosť ARIA landmarku (get_by_role("main")
+     resolved to 2 elements). Styling nesie TRIEDA .dash-main, takže div drží
+     layout bez zmeny CSS. */}}
+<div class="dash-main">
+
+{{/* Najnovšie verdikty (bod 4): verdict chip · veta · band · čas.
+     Riadok = data-row s odkazom na SVOJU investigáciu; band klastra dnes nie je
+     v dashboardovom čítaní ⇒ „—" (úprimná absencia, D3 — žiadna vymyslená band).
+     riadky sú FLUSH zoznam v .panel (1 px oddeľovače, žiadne
+     medzery) — 10 samostatných boxov s gap-om robilo z verdictov 463 px stenu. */}}
+<section id="verdikty" class="panel" data-testid="verdikty" aria-label="Latest verdicts">
+  <div class="panel-h"><span class="t">Latest verdicts</span><span class="r">click / Enter = investigation detail</span></div>
+  {{ if .Payload.VerdictRows }}
+  <ul class="vrow-list">
+  {{ range .Payload.VerdictRows }}
+    <li class="vrow" data-row data-testid="verdict-row" data-id="{{ .ID }}" tabindex="0">
+      <span class="vrow-chip" data-testid="verdict-row-chip">{{ if .Verdict }}{{ verdictBadge .Verdict }}{{ else }}<span class="verdict-none">—</span>{{ end }}</span>
+      <a class="vrow-link" data-testid="verdict-row-link" href="/investigations/{{ .ID }}" title="Open investigation detail (click or Enter on a row)">{{ .Sentence }}</a>
+      <span class="vrow-band" data-testid="verdict-row-band">{{ if .Band }}{{ bandTag .Band }}{{ else }}<span class="verdict-none" title="Cluster P-band cannot be determined — the cluster has no problem_cluster_member rows or band reading is unavailable">—</span>{{ end }}</span>
+      <span class="vrow-time" data-testid="verdict-row-time">{{ guiTimeHTML .FinishedAt }}</span>
+    </li>
+  {{ end }}
+  </ul>
+  {{ else }}
+  <p class="placeholder">No finished investigations (—).</p>
+  {{ end }}
+</section>
+
+</div>
+<aside class="dash-rail" data-testid="rail" aria-label="Overview rail">
+  {{/* Bežiace (bod 5): konkrétny krok namiesto spinnera — chip nesie
+       stav investigácie (queued/investigating/verifying/stalled). Transport sa
+       NEMENÍ: dashboard dnes nemá SSE (SSE je len na detaile investigácie,
+       /investigations/{id}/stream), takže rail kreslí ten istý server-render
+       ako doterajšia Running sekcia — žiadne nové spojenie, žiadny poll.
+       Kotva id="running-investigations" ostáva pre KPI kartu Bežiace.
+       rail karty sú kompaktné .panel s .panel-h (NOC rám). */}}
+  <section class="panel" id="running-investigations" data-testid="rail-running">
+    <div class="panel-h"><span class="t">Running</span><span class="r">live · step</span></div>
+    <div class="panel-b">
+    {{ if .Payload.RunningInvests }}
+    <ul class="rail-list">
+    {{ range .Payload.RunningInvests }}
+      <li class="rail-item">
+        <span class="chip state-{{ guiDash .State }}" data-testid="rail-running-state" title="the concrete run step (investigation state), not a spinner">{{ guiDash .State }}</span>
+        <a href="/investigations/{{ .ID }}"><code title="{{ .ProblemClusterID }}" data-copy="{{ .ProblemClusterID }}">{{ guiTrunc .ProblemClusterID 20 }}</code></a>
+        <span class="muted">{{ guiTimeHTML .StartedAt }}</span>
+      </li>
+    {{ end }}
+    </ul>
+    {{ else }}
+    <p class="placeholder">Nothing is running (—).</p>
+    {{ end }}
+    </div>
+  </section>
+
+  {{/* „Čaká na teba": JEDINÝ CTA do fronty revízie. Rozhodnutie sa z
+       prehľadu NEROBÍ — na stránke preto nie je žiadny [hx-post*="decide"]. */}}
+  <section class="panel" data-testid="rail-review">
+    <div class="panel-h"><span class="t">Waiting for you</span><span class="r">impact × TTL</span></div>
+    <div class="panel-b">
+      <a class="rail-cta" data-testid="rail-review-cta" href="/review-queue" title="Decisions happen exclusively in the review queue">→ Review — {{ if .Payload.Statusband.ReviewPendingKnown }}{{ .Payload.Statusband.ReviewPending }} pending{{ else }}open queue{{ end }}</a>
+    </div>
+  </section>
+
+  {{/* Notifikácie: outbox pending + najstaršia (humanized) + dead_letter
+       COUNT + dôvod (HealthStatus.Reason, inak explicitné „žiadny eskalovaný
+       výpadok"). Hodnoty nesie layout health chip (ten istý seam, 0 nových query).
+       kompaktné 2-stĺpcové .kv namiesto 36 px .big-badge
+       (216 px výška) — všetky data-testid ostávajú. */}}
+  <section class="panel" data-testid="rail-notifications">
+    <div class="panel-h"><span class="t">Notifications</span><span class="r">outbox</span></div>
+    <div class="panel-b">
+      <div class="kv">
+        <span class="k">pending</span><span class="v" data-testid="rail-outbox-pending" title="notification messages waiting for delivery">{{ .HealthChip.PendingCount }}</span>
+        <span class="k">oldest</span><span class="v" data-testid="rail-outbox-oldest">{{ guiHumanDur .HealthChip.OldestPendingSeconds }}</span>
+        <span class="k">dead-letter</span><span class="v" data-testid="rail-dead-letter" title="notifications after N attempts — they will not be delivered without operator action">{{ .HealthChip.DeadLetterCount }}</span>
+        <span class="k">reason</span><span class="v">{{ if .HealthChip.Reason }}<span data-testid="rail-reason">{{ .HealthChip.Reason }}</span>{{ else }}<span data-testid="rail-reason">no escalated outage</span>{{ end }}</span>
+      </div>
+    </div>
+  </section>
+</aside>
+</div>
+
+{{/* (poradie podľa mockupu v1.2 #v-prehlad): full-width
+     Daily flow → Funnel POD .dash-grid (nie v ľavom stĺpci .dash-main).
+     kontrakty zostávajú: jedno okno DNES, 10 dní, hodnota v title,
+     „—" pre neznámy deň (D3), testidy funnel-stage/funnel-count/flow-day. */}}
+<section id="daily-flow" class="panel" data-testid="daily-flow" aria-label="Daily flow — 10 days">
+  <div class="panel-h"><span class="t">Daily flow — new problems / finished investigations</span><span class="r">last 10 days</span></div>
+  {{ if .Payload.DailyFlow }}
+    <div class="bars" role="img" aria-label="Daily flow: new and finished problems over the last 10 days">
+    {{ range .Payload.DailyFlow }}
+      {{/* dátum je PRIAMY potomok toho istého .barday ako
+           stĺpce — os sa nemôže rozísť od stĺpcov (defekt: samostatná os
+           v .stack.inline prekrývala popisky). */}}
+      <span class="barday" data-testid="flow-day-{{ .Day }}" title="{{ .Title }}">
+        {{ if .Known }}
+        <span class="cols"><span class="bar bar--new" style="--n:{{ .NewN }}"></span><span class="bar bar--fin" style="--n:{{ .DoneN }}"></span></span>
+        {{ else }}
+        <span class="cols"><span class="muted">—</span></span>
+        {{ end }}
+        <span class="d">{{ .Day }}</span>
+      </span>
+    {{ end }}
+    </div>
+    <div class="bars-legend" aria-label="Daily flow legend"><span class="lbl">new</span><span class="sq sq--new"></span><span class="lbl">finished</span><span class="sq sq--fin"></span></div>
+  {{ else }}
+    <p class="placeholder">Daily flow unavailable — the daily stats source is not available (—).</p>
+  {{ end }}
+</section>
+
+{{/* Funnel dneška: orbit → klastry → problémy → dokončené →
+     verdikty. Každá stage nesie COUNT v JEDNOM okne DNES (kalendárny deň
+     Europe/Bratislava od 00:00 — nie 24 h posuvné okno) z JEDNÉHO snapshotu
+     (ten istý DashboardSignals ako statusband, R6); label okna „dnes" je na
+     každej stage (AK: každý .stage má data-window="dnes") a klik vedie na
+     /problems?time=dnes (UI-8, DNES chip sa tam aktivuje sám). Hodnota „—"
+     znamená nedostupný zdroj (D3 úprimná absencia, nikdy fiktívna nula).
+     Slovo „total" sa vo funne nepoužíva (K-7: label „total mix" je zakázaný) —
+     verdikt mix sa vypisuje pod stage verdikty a jeho súčet sa rovná jej počtu.
+     JEDEN full-width horizontálny pás (nie .card-grid, ktorý
+     5 fáz lámal do multi-row boxov); šípka „→" je CSS ::before na .stage + .stage. */}}
+<section id="funnel" class="panel funnel" data-testid="funnel" data-window="dnes" aria-label="Funnel today">
+  <span class="microlabel">today's passage</span>
+  <ul class="funnel-stages">
+  {{ range .Payload.Funnel.Stages }}
+    <li class="stage" data-window="{{ .Window }}" data-testid="funnel-stage-{{ .Key }}">
+      <a class="stage-link" href="{{ .Href }}" title="{{ .Tooltip }}"><span class="k stage-label">{{ .Label }}</span> <span class="v stage-count" data-testid="funnel-count-{{ .Key }}">{{ .Value }}</span> <span class="muted stage-window">{{ .WindowLabel }}</span></a>
+    </li>
+  {{ end }}
+  </ul>
+  {{ if .Payload.Funnel.MixText }}<span class="muted funnel-mix" data-testid="funnel-verdict-mix" title="verdicts today by root_cause_status — the mix sum equals the verdicts stage">{{ .Payload.Funnel.MixText }}</span>{{ end }}
+</section>
+
+{{/* legacy stena (1646 px) sa NEmaže — zbalí sa do
+     jedného predvolene zatvoreného <details class="panel legacy-ops">, takže sa
+     nestratí žiadna metrika (Queue depth, Concurrency limit, Workers, Backlog
+     ETA), ale predvolená výška Prehľadu klesne na ~1 obrazovku. */}}
+<details class="panel legacy-ops" data-testid="dash-legacy-details">
+  <summary class="panel-h"><span class="t">Operations details</span><span class="r">Queue &amp; throughput · Active P1/P2 · Recently finished</span></summary>
+<section class="cards">
+  <h2>Queue &amp; throughput</h2>
+  {{ if .Payload.Stats }}
+    <p class="muted">Window {{ guiTimeStr .Payload.Stats.WindowFrom }} → {{ guiTimeStr .Payload.Stats.WindowTo }}</p>
+    <ul class="card-grid">
+      <li><span class="k">Queue depth</span><span class="v">{{ .Payload.Stats.Queue.Depth }}</span></li>
+      <li title="concurrent LLM calls within one run and the cap on concurrent investigations (GNOT_MAX_CONCURRENT)"><span class="k">Concurrency limit</span><span class="v">{{ .Payload.Stats.Queue.ConcurrencyLimit }}</span></li>
+ <!-- fáza 2: GNOT_INVESTIGATE_WORKERS (viac workerov) -->
+      <li><span class="k">Workers</span><span class="v">1</span></li>
+      <li><span class="k">Throughput</span><span class="v">{{ .Payload.Stats.Queue.ThroughputPerHour }}/h</span></li>
+      <li><span class="k">Arrival rate</span><span class="v">{{ .Payload.Stats.Queue.ArrivalRatePerHour }}/h</span></li>
+      <li title="queue depth: clusterable = at least one typed host/ip/k8s anchor, ghost = no typed anchor"><span class="k">Queue split</span><span class="v">{{ .Payload.Stats.Queue.Clusterable }} clusterable / {{ .Payload.Stats.Queue.Ghost }} ghost</span></li>
+      <li><span class="k">Backlog ETA</span><span class="v"{{ if eq (guiDash .Payload.Stats.Queue.BacklogETA) "—" }} title="arrival > throughput — the queue cannot catch up; reduce arrival (source throttling) or increase throughput (phase 2 CR-13/A)"{{ end }}>{{ guiDash .Payload.Stats.Queue.BacklogETA }}</span></li>
+    </ul>
+ <!-- Sparkline (D6): 14-day arrived/solved per day, CSS-only
+         bars (arrived=new=blue / finished=green token classes), height ∝ count
+         via CSS calc (zero JS), hover title = date + counts, nil-safe (len(.Days)
+         < 14 → render only available days; zero count → zero-height bar, title "0"). -->
+    <div class="sparkline" role="img" aria-label="Daily new and finished problems, last 14 days">
+    {{ range .Payload.Stats.Days }}
+      <span class="sparkline-col" title="{{ .Day }}: {{ .NewProblems }} new, {{ .InvestigationsFinished }} finished">
+        <span class="sparkline-bar sparkline-bar--arrived" style="--n:{{ .NewProblems }}" title="new {{ .NewProblems }}"></span>
+        <span class="sparkline-bar sparkline-bar--solved" style="--n:{{ .InvestigationsFinished }}" title="finished {{ .InvestigationsFinished }}"></span>
+      </span>
+    {{ end }}
+    </div>
+    <h2>Daily summary</h2>
+    {{/* D8: denná summary reformulovaná do KPI reči — krátke
+       deklaratívne tokeny (nové/dokončené/token-cost za deň) namiesto výrečnej
+       per-day tabuľky (A12 = šum bez signálu na prvý pohľad); text-only, žiadne
+       nové dáta (hodnoty z .Payload.Stats.Days), žiadna nová CSS (existujúce
+       .stack.inline / .kpi-label / .muted), nil-guard zachovaný (prázdne Days ⇒
+       placeholder). Per-day token zachováva dátum (e2e: "2026-09-09" ostáva). */}}
+    <div class="stack inline" aria-label="Daily summary: new and finished per day">
+    {{ range .Payload.Stats.Days }}
+      <span class="daily-summary-day">
+        <span class="kpi-value">{{ .NewProblems }}</span> <span class="kpi-label">new</span>
+        <span class="muted">·</span>
+        <span class="kpi-value">{{ .InvestigationsFinished }}</span> <span class="kpi-label">finished</span>
+        <span class="muted">·</span>
+        <span class="kpi-value">{{ .TokenCost }}</span> <span class="kpi-label">token cost</span>
+        <span class="muted">{{ .Day }}</span>
+      </span>
+    {{ else }}
+      <p class="placeholder">No daily stats in this window (—).</p>
+    {{ end }}
+    </div>
+  {{ else }}
+    <p class="placeholder">Stats unavailable — daily statistics section (—).</p>
+  {{ end }}
+</section>
+
+<section>
+  <h2>Active P1</h2>
+  {{ if .Payload.ActiveP1 }}
+    <table class="table">
+      <thead><tr><th>State</th><th>Severity</th><th>Score</th><th>First seen</th><th>Last seen</th><th>Recurrence</th><th>Fingerprint</th><th></th></tr></thead>
+      <tbody>
+      {{ range .Payload.ActiveP1 }}
+        <tr>
+          <td><span class="chip state-{{ guiDash .State }}">{{ guiDash .State }}</span></td>
+          <td><span class="chip sev-{{ guiDash .Severity }}">{{ guiDash .Severity }}</span></td>
+          <td>{{ guiScore .PriorityScore }}</td>
+          <td>{{ guiTimeHTML .FirstSeen }}</td>
+          <td>{{ guiTimeHTML .LastSeen }}</td>
+          <td>{{ .RecurrenceCount }}</td>
+          <td><code title="{{ .Fingerprint }}" data-copy="{{ .Fingerprint }}">{{ guiTrunc .Fingerprint 20 }}</code></td>
+          <td><a href="/problems/{{ .ID }}">detail</a></td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  {{ else }}
+    <p class="placeholder">No active P1 problems (—).</p>
+  {{ end }}
+</section>
+
+<section>
+  <h2>Active P2</h2>
+  {{ if .Payload.ActiveP2 }}
+    <table class="table">
+      <thead><tr><th>State</th><th>Severity</th><th>Score</th><th>First seen</th><th>Last seen</th><th>Recurrence</th><th>Fingerprint</th><th></th></tr></thead>
+      <tbody>
+      {{ range .Payload.ActiveP2 }}
+        <tr>
+          <td><span class="chip state-{{ guiDash .State }}">{{ guiDash .State }}</span></td>
+          <td><span class="chip sev-{{ guiDash .Severity }}">{{ guiDash .Severity }}</span></td>
+          <td>{{ guiScore .PriorityScore }}</td>
+          <td>{{ guiTimeHTML .FirstSeen }}</td>
+          <td>{{ guiTimeHTML .LastSeen }}</td>
+          <td>{{ .RecurrenceCount }}</td>
+          <td><code title="{{ .Fingerprint }}" data-copy="{{ .Fingerprint }}">{{ guiTrunc .Fingerprint 20 }}</code></td>
+          <td><a href="/problems/{{ .ID }}">detail</a></td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  {{ else }}
+    <p class="placeholder">No active P2 problems (—).</p>
+  {{ end }}
+</section>
+
+{{/* Recently finished (D7): dokončené investigácie (terminálne
+     stavy reported/failed/canceled/closed — closed = reálne konečnéstavisko
+     dokončených investigations, guiRecentlyFinished) — verdikt chip
+     (stav-farba + RootCauseStatus text), čas dokončenia, cluster; celý riadok
+     = 1 klik do detailu (/investigations/{ID}). Nil-safe (PIT-2026-0927-004):
+     prázdny RootCauseStatus ⇒ „—", nulový FinishedAt ⇒ „—"; prázdny zoznam ⇒
+     sekcia sa nevykreslí (guarded {{ if }}). Relatívny čas = relatívny formát (P3,
+     JS) — zatiaľ absolútny guiTime (progressive-enhancement fallback). */}}
+<section>
+  <h2>Recently finished</h2>
+  {{ if .Payload.RecentlyFinished }}
+    <table class="table">
+      <thead><tr><th>Verdict</th><th>Finished</th><th>Problem cluster</th><th></th></tr></thead>
+      <tbody>
+      {{ range .Payload.RecentlyFinished }}
+        <tr>
+          {{/* data-limited marker — InvestigationRow.DataLimited (E-07 report join, migrácia 000031) rozlišuje UNRESOLVED vs UNRESOLVED (data-limited); mená zdrojov nesie len detail badge (tooltip), žiadny JS/CSS. */}}
+          <td><span class="chip state-{{ guiDash .State }}">{{ guiDash .RootCauseStatus }}{{ if .DataLimited }} (data-limited){{ end }}</span></td>
+          <td>{{ guiTimeHTML .FinishedAt }}</td>
+          <td><code title="{{ .ProblemClusterID }}" data-copy="{{ .ProblemClusterID }}">{{ guiTrunc .ProblemClusterID 20 }}</code></td>
+          <td><a href="/investigations/{{ .ID }}">detail</a></td>
+        </tr>
+      {{ end }}
+      </tbody>
+    </table>
+  {{ else }}
+    <p class="placeholder">No recently finished investigations (—).</p>
+  {{ end }}
+</section>
+</details>
+
+{{ else }}
+<p class="placeholder">Dashboard data unavailable.</p>
+{{ end }}
+{{ end }}
+{{ template "layout" . }}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

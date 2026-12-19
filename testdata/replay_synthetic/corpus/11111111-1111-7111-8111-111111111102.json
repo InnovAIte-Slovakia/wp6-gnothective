@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "investigation_id": "11111111-1111-7111-8111-111111111102",
+  "problem": {
+    "id": "33333333-3333-7333-8333-333333333302",
+    "category": "generic",
+    "shared_anchors": [
+      {"Type": "node", "Value": "worker-node-1"}
+    ],
+    "created_at": "2026-12-01T01:00:00Z",
+    "updated_at": "2026-12-01T01:05:00Z"
+  },
+  "report": {
+    "id": "44444444-4444-7444-8444-444444444402",
+    "investigation_id": "11111111-1111-7111-8111-111111111102",
+    "root_cause_status": "PROVEN",
+    "confidence": 0.8,
+    "verifier_verdict": "approved",
+    "quorum_degraded": false,
+    "data_limited": false,
+    "data_limited_sources": [],
+    "created_at": "2026-12-01T01:10:00Z",
+    "markdown": "# Root cause\n\nworker-node-1 is healthy; external DNS resolution works, so the failure is internal-only.",
+    "json": {
+      "problem": {
+        "category": "generic",
+        "shared_anchors": [
+          {"Type": "node", "Value": "worker-node-1"}
+        ]
+      },
+      "root_cause": {
+        "status": "PROVEN",
+        "statement": "worker-node-1 is healthy, so the incident is not caused by the node; external DNS resolution works.",
+        "confidence": 0.8,
+        "evidence_ids": ["22222222-2222-7222-8222-222222222202", "22222222-2222-7222-8222-222222222203"]
+      },
+      "hypotheses": [
+        {"id": "H1", "text": "worker-node-1 is healthy.", "status": "PROVEN", "evidence_ids": ["22222222-2222-7222-8222-222222222202"]},
+        {"id": "H2", "text": "External DNS resolution is broken.", "status": "ELIMINATED", "evidence_ids": ["22222222-2222-7222-8222-222222222203"], "eliminated_by": ["22222222-2222-7222-8222-222222222203"], "elimination_reason": "api.example.com resolves to 192.0.2.20 and 192.0.2.21, so external DNS is healthy."}
+      ],
+      "history": {},
+      "proposed_solution": {},
+      "open_questions": [],
+      "budget_used": {},
+      "degraded": false,
+      "data_coverage": {"ratio": 1.0, "sources": []},
+      "claims": [
+        {
+          "text": "worker-node-1 answers GET /healthz with 200 and latency_ms=18.",
+          "evidence_ids": ["22222222-2222-7222-8222-222222222202"],
+          "quoted_evidence": ["GET /healthz 200 node=worker-node-1 latency_ms=18"]
+        },
+        {
+          "text": "External DNS resolves api.example.com to 192.0.2.20 and 192.0.2.21.",
+          "evidence_ids": ["22222222-2222-7222-8222-222222222203"],
+          "quoted_evidence": ["dns_resolve api.example.com -> 192.0.2.20, 192.0.2.21"]
+        }
+      ],
+      "verifier_verdict": "approved"
+    }
+  },
+  "evidence": [
+    {
+      "id": "22222222-2222-7222-8222-222222222202",
+      "tool": "orbit_query",
+      "query": "service=worker-node-1 flow=availability",
+      "ts": "2026-12-01T01:04:00Z",
+      "result_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111102",
+      "raw_result": {
+        "text": "GET /healthz 200 node=worker-node-1 latency_ms=18"
+      }
+    },
+    {
+      "id": "22222222-2222-7222-8222-222222222203",
+      "tool": "dns_query",
+      "query": "resolve api.example.com",
+      "ts": "2026-12-01T01:04:30Z",
+      "result_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111103",
+      "raw_result": {
+        "text": "dns_resolve api.example.com -> 192.0.2.20, 192.0.2.21"
+      }
+    }
+  ],
+  "hypotheses": [
+    {"id": "H1", "ord": 1, "text": "worker-node-1 is healthy.", "status": "PROVEN", "evidence_ids": ["22222222-2222-7222-8222-222222222202"], "reason": "", "quoted_evidence": []},
+    {"id": "H2", "ord": 2, "text": "External DNS resolution is broken.", "status": "ELIMINATED", "evidence_ids": ["22222222-2222-7222-8222-222222222203"], "reason": "api.example.com resolves to 192.0.2.20 and 192.0.2.21, so external DNS is healthy.", "quoted_evidence": ["dns_resolve api.example.com -> 192.0.2.20, 192.0.2.21"]}
+  ]
+}

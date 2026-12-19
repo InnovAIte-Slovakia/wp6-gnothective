@@ -1,0 +1,42 @@
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+{{/*
+CiliumNetworkPolicy — egress allowlist (optional; Cilium clusters only).
+
+Default-deny egress clusters need every HTTPS dependency of the backend listed
+here, and that set is deployment-specific. The chart therefore ships ZERO
+hardcoded FQDNs and reads .Values.ciliumNetworkPolicy.egressFQDNs (default []).
+Each entry is an FQDN match name reached on TCP 443; DNS resolution is handled
+by the Cilium FQDN proxy (toFQDNs).
+
+Rendered ONLY when .Values.ciliumNetworkPolicy.enabled: a cluster WITHOUT the
+Cilium CRDs would break the whole ArgoCD sync (orbit precedent) → default false
+= chart contract. With an empty egressFQDNs list the policy carries no egress
+rules (no egress restriction); supply the full allowlist when enabling it.
+
+RBAC note: the ArgoCD ServiceAccount needs a RoleBinding to ClusterRole
+argocd-cilium-network-policy in the release namespace (manual platform step).
+
+Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+*/}}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "gnothective.name" . }}-egress-allowlist
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "gnothective.labels" . | nindent 4 }}
+spec:
+  # endpointSelector: {} = namespace-wide (dedicated namespace per app).
+  endpointSelector: {}
+  {{- with .Values.ciliumNetworkPolicy.egressFQDNs }}
+  egress:
+    {{- range . }}
+    - toFQDNs:
+        - matchName: {{ . | quote }}
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "443"
+    {{- end }}
+  {{- end }}
+{{- end }}

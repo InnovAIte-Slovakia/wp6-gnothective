@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "investigation_id": "11111111-1111-7111-8111-111111111101",
+  "problem": {
+    "id": "33333333-3333-7333-8333-333333333301",
+    "category": "generic",
+    "shared_anchors": [
+      {"Type": "service", "Value": "payments-service"}
+    ],
+    "created_at": "2026-12-01T00:00:00Z",
+    "updated_at": "2026-12-01T00:05:00Z"
+  },
+  "report": {
+    "id": "44444444-4444-7444-8444-444444444401",
+    "investigation_id": "11111111-1111-7111-8111-111111111101",
+    "root_cause_status": "PROVEN",
+    "confidence": 0.9,
+    "verifier_verdict": "approved",
+    "quorum_degraded": false,
+    "data_limited": false,
+    "data_limited_sources": [],
+    "created_at": "2026-12-01T00:10:00Z",
+    "markdown": "# Root cause\n\npayments-service cannot reach its upstream at 192.0.2.10:443 (connection refused).",
+    "json": {
+      "problem": {
+        "category": "generic",
+        "shared_anchors": [
+          {"Type": "service", "Value": "payments-service"}
+        ]
+      },
+      "root_cause": {
+        "status": "PROVEN",
+        "statement": "payments-service cannot reach its upstream at 192.0.2.10:443 because the connection is refused.",
+        "confidence": 0.9,
+        "evidence_ids": ["22222222-2222-7222-8222-222222222201"]
+      },
+      "hypotheses": [
+        {"id": "H1", "text": "payments-service upstream refuses connections on 192.0.2.10:443.", "status": "PROVEN", "evidence_ids": ["22222222-2222-7222-8222-222222222201"]}
+      ],
+      "history": {},
+      "proposed_solution": {},
+      "open_questions": [],
+      "budget_used": {},
+      "degraded": false,
+      "data_coverage": {"ratio": 1.0, "sources": []},
+      "claims": [
+        {
+          "text": "The payments-service logs show dial tcp 192.0.2.10:443: connect: connection refused.",
+          "evidence_ids": ["22222222-2222-7222-8222-222222222201"],
+          "quoted_evidence": ["dial tcp 192.0.2.10:443: connect: connection refused"]
+        }
+      ],
+      "verifier_verdict": "approved"
+    }
+  },
+  "evidence": [
+    {
+      "id": "22222222-2222-7222-8222-222222222201",
+      "tool": "loki_query",
+      "query": "{service=\"payments-service\"} |= \"connection refused\"",
+      "ts": "2026-12-01T00:04:00Z",
+      "result_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111101",
+      "raw_result": {
+        "text": "level=error msg=\"dial tcp 192.0.2.10:443: connect: connection refused\" service=payments-service"
+      }
+    }
+  ],
+  "hypotheses": [
+    {"id": "H1", "ord": 1, "text": "payments-service upstream refuses connections on 192.0.2.10:443.", "status": "PROVEN", "evidence_ids": ["22222222-2222-7222-8222-222222222201"], "reason": "", "quoted_evidence": []}
+  ]
+}

@@ -1,0 +1,10 @@
+ErrDatasourceUnavailable	agentloop: datasource unavailable	datasource_unavailable
+ErrInvalidEnvelope	agentloop: invalid envelope field "action"	protocol_error
+ErrInvalidEnvelope+Detail	agentloop: invalid envelope field "action": y	protocol_error
+ErrLLMUnavailable	agentloop: LLM unavailable	llm_unavailable
+ErrLoopTurnCap	agentloop: loop turn cap reached without final_report	protocol_error
+ErrProtocolError	agentloop: protocol error: model returned invalid JSON after one repair	protocol_error
+ErrRefetchUnavailable	agentloop: refetch unavailable: no EvidenceFetcher	datasource_unavailable
+ErrSubAgentToolForbidden	agentloop: sub-agent call_agent attempted forbidden tool search	protocol_error
+ErrToolFailed	agentloop: tool failed	datasource_unavailable
+ErrToolUnknown	agentloop: unknown tool	datasource_unavailable

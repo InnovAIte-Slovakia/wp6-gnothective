@@ -1,0 +1,1097 @@
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+# Regenerate: go run ./ci/enuibaseline -print > tests/ui/fixtures/en_ui_baseline.txt
+# DO NOT EDIT BY HAND — zmeny baseline len vedome v MR (baseline gate)
+internal/api/docsui/index.html	gnothective — Swagger UI
+internal/api/gui_apiaccess.go	" -H "Content-Type: application/x-www-form-urlencoded" -d "grant_type=client_credentials&client_id=
+internal/api/gui_apiaccess.go	&client_secret=$GNOT_CLIENT_SECRET" | jq -r .access_token)
+internal/api/gui_apiaccess.go	/api/v1/problems?limit=1"
+internal/api/gui_apiaccess.go	TOKEN=$(curl -s -X POST "
+internal/api/gui_apiaccess.go	curl -s -H "Authorization: Bearer $TOKEN" "
+internal/api/gui_config_admin.go	2006-01-02T15:04
+internal/api/gui_config_admin.go	2006-01-02T15:04:05
+internal/api/gui_config_admin.go	Config section updated
+internal/api/gui_config_admin.go	Configuration could not be saved; try again later.
+internal/api/gui_config_admin.go	Configuration is in conflict; read the current value and retry.
+internal/api/gui_config_admin.go	Forbidden - %s role required
+internal/api/gui_config_admin.go	Invalid configuration body: 
+internal/api/gui_config_admin.go	Maintenance mode disabled
+internal/api/gui_config_admin.go	Maintenance mode enabled
+internal/api/gui_config_admin.go	Mute rule created
+internal/api/gui_config_admin.go	Mute rule deleted
+internal/api/gui_config_admin.go	Reprocess scheduled
+internal/api/gui_config_admin.go	Runtime profile updated
+internal/api/gui_config_admin.go	Session expired - reload the page
+internal/api/gui_config_admin.go	caller lacks the required role
+internal/api/gui_config_admin.go	config unavailable
+internal/api/gui_config_admin.go	configuration body must be valid JSON
+internal/api/gui_config_admin.go	form could not be parsed
+internal/api/gui_config_admin.go	from and to are required UTC timestamps
+internal/api/gui_config_admin.go	from must be a valid datetime (RFC 3339 UTC), got %q
+internal/api/gui_config_admin.go	from must be strictly before to
+internal/api/gui_config_admin.go	github.com/InnovAIte-Slovakia/wp6-gnothective/internal/core/domain
+internal/api/gui_config_admin.go	invalid ends_at: 
+internal/api/gui_config_admin.go	invalid mute rule: 
+internal/api/gui_config_admin.go	invalid starts_at: 
+internal/api/gui_config_admin.go	maintenance control unavailable
+internal/api/gui_config_admin.go	maintenance mode active — re-ingest rejected
+internal/api/gui_config_admin.go	maintenance state could not be set
+internal/api/gui_config_admin.go	max_concurrent %q is not an integer
+internal/api/gui_config_admin.go	max_concurrent is required
+internal/api/gui_config_admin.go	max_concurrent must be an integer %d..%d, got %d
+internal/api/gui_config_admin.go	mute rule could not be created
+internal/api/gui_config_admin.go	mute rule could not be deleted
+internal/api/gui_config_admin.go	mute rule create unavailable
+internal/api/gui_config_admin.go	mute rule delete unavailable
+internal/api/gui_config_admin.go	mute rule id is required
+internal/api/gui_config_admin.go	no mute rule with id %q
+internal/api/gui_config_admin.go	permanent mute requires admin role (audited)
+internal/api/gui_config_admin.go	permanent muting requires the admin role (audited)
+internal/api/gui_config_admin.go	re-ingest window must be ≤ 24 h (re-ingest window cap)
+internal/api/gui_config_admin.go	reprocess control unavailable
+internal/api/gui_config_admin.go	reprocess could not be started
+internal/api/gui_config_admin.go	runtime control unavailable
+internal/api/gui_config_admin.go	runtime could not be updated
+internal/api/gui_config_admin.go	to must be a valid datetime (RFC 3339 UTC), got %q
+internal/api/gui_config_admin.go	ttl_hours %q is not an integer
+internal/api/gui_config_admin.go	ttl_hours exceeds the normative cap of %d h (max 7 days)
+internal/api/gui_config_admin.go	unknown configuration section %q
+internal/api/gui_data.go	 UTC
+internal/api/gui_data.go	 min
+internal/api/gui_data.go	#verdikty
+internal/api/gui_data.go	%dh
+internal/api/gui_data.go	%dh %dm
+internal/api/gui_data.go	%dm
+internal/api/gui_data.go	%dm %ds
+internal/api/gui_data.go	%ds
+internal/api/gui_data.go	%s %d
+internal/api/gui_data.go	%s: new %d · finished %d
+internal/api/gui_data.go	/#running-investigations
+internal/api/gui_data.go	/problems?state=active&priority=P1
+internal/api/gui_data.go	/problems?state=active&priority=P2
+internal/api/gui_data.go	0 min
+internal/api/gui_data.go	10+
+internal/api/gui_data.go	2006-01-02 15:04
+internal/api/gui_data.go	24h: %d · prev. 24h: %d
+internal/api/gui_data.go	: data for the day is not available (—)
+internal/api/gui_data.go	< 1s
+internal/api/gui_data.go	<span class="badge %s" title="verdict %s">%s %s</span>
+internal/api/gui_data.go	<span class="badge b-cand" title="investigation running">◐ running</span>
+internal/api/gui_data.go	<span class="badge b-cand" title="valuable finding — UNPROVEN with surviving hypotheses">▲ VALUABLE FINDING</span>
+internal/api/gui_data.go	<span class="badge b-disputed" title="disputed PROVEN — review decides on confirmation">⚠ DISPUTED PROVEN</span>
+internal/api/gui_data.go	<span class="badge b-disputed" title="investigation failed (failed/canceled)">✕ failed</span>
+internal/api/gui_data.go	<span class="badge b-elim" title="no investigation">— none</span>
+internal/api/gui_data.go	<span class="badge b-unresolved" title="closed ≠ resolved — closing the investigation is not proof the problem is resolved">▪ closed</span>
+internal/api/gui_data.go	<span class="band-tag band-%s" title="priority band %s">%s</span>
+internal/api/gui_data.go	<span class="tr tr-bad" title="%s">↑</span>
+internal/api/gui_data.go	<span class="tr tr-flat" title="%s">·0</span>
+internal/api/gui_data.go	<span class="tr tr-flat" title="%s">→</span>
+internal/api/gui_data.go	<span class="tr tr-good" title="%s">↓</span>
+internal/api/gui_data.go	<span class="ttl %s" title="expiry %s">in %s</span>
+internal/api/gui_data.go	<span class="ttl ttl-p1" title="TTL expired — 2-tier escalation">OVERDUE — 2-tier escalation</span>
+internal/api/gui_data.go	<span class="ttl ttl-tx2" title="finding without expiry (unproven_finding has no TTL)">no expiry</span>
+internal/api/gui_data.go	<time datetime=%q title=%q>%s</time>
+internal/api/gui_data.go	AI: running %d · latest %s
+internal/api/gui_data.go	Acknowledge could not be completed; try again later.
+internal/api/gui_data.go	CRITICAL = nearest expiry < 24 h or P1 without an investigation; 
+internal/api/gui_data.go	Equivalent investigation already running for problem %q; retry in ~%s.
+internal/api/gui_data.go	Feedback could not be recorded; try again later.
+internal/api/gui_data.go	Invalid acknowledge request: 
+internal/api/gui_data.go	Invalid feedback body; rating is required and must be one of confirmed, incorrect, partial.
+internal/api/gui_data.go	Investigation could not be started; try again later.
+internal/api/gui_data.go	Investigation is still running; feedback can be given after it closes.
+internal/api/gui_data.go	Investigation started
+internal/api/gui_data.go	No investigation with id %q to give feedback on.
+internal/api/gui_data.go	No problem with id %q to acknowledge.
+internal/api/gui_data.go	No problem with id %q to investigate.
+internal/api/gui_data.go	P1 active
+internal/api/gui_data.go	P2 active
+internal/api/gui_data.go	P3 %d · P4 %d · of %d
+internal/api/gui_data.go	POST /admin/dead-letters/{id}/requeue
+internal/api/gui_data.go	POST /admin/maintenance
+internal/api/gui_data.go	POST /admin/reprocess
+internal/api/gui_data.go	POST /admin/runtime
+internal/api/gui_data.go	POST /config/mute-rules
+internal/api/gui_data.go	POST /config/mute-rules/{id}/delete
+internal/api/gui_data.go	POST /config/{section}
+internal/api/gui_data.go	POST /investigations/{id}/cancel
+internal/api/gui_data.go	POST /investigations/{id}/feedback
+internal/api/gui_data.go	POST /problems/{id}/acknowledge
+internal/api/gui_data.go	POST /problems/{id}/investigate
+internal/api/gui_data.go	POST /quality/arbitration/run
+internal/api/gui_data.go	POST /review-queue/{id}/claim
+internal/api/gui_data.go	POST /review-queue/{id}/decide
+internal/api/gui_data.go	POST /review-queue/{id}/undo
+internal/api/gui_data.go	Pending review queue items (COUNT(*)); decisions happen exclusively in Review
+internal/api/gui_data.go	Problem %q is muted; unmute it or wait for the mute window to expire before investigating.
+internal/api/gui_data.go	Problem acknowledged
+internal/api/gui_data.go	Problem is permanently muted by a mute-rule; unmute it or wait for the mute window to expire before acknowledging.
+internal/api/gui_data.go	Rating is required and must be one of confirmed, incorrect, partial.
+internal/api/gui_data.go	Review 
+internal/api/gui_data.go	Review pending
+internal/api/gui_data.go	Review queue unavailable — the pending item count is unknown (honest absence, not 0)
+internal/api/gui_data.go	Running investigations
+internal/api/gui_data.go	System state (rule order): UNKNOWN = data older than %d min or no data (lack of data ≠ OK); 
+internal/api/gui_data.go	Today
+internal/api/gui_data.go	Verdicts today
+internal/api/gui_data.go	WAITING FOR DECISION
+internal/api/gui_data.go	WAITING FOR DECISION = review queue pending > 0; OK = otherwise.
+internal/api/gui_data.go	acknowledge unavailable
+internal/api/gui_data.go	bandTag
+internal/api/gui_data.go	cluster 
+internal/api/gui_data.go	clusters could not be read
+internal/api/gui_data.go	cursor: 
+internal/api/gui_data.go	data before 
+internal/api/gui_data.go	data —
+internal/api/gui_data.go	data-limited — input data missing
+internal/api/gui_data.go	degraded deps %d
+internal/api/gui_data.go	form could not be parsed
+internal/api/gui_data.go	guiAnchorsCell
+internal/api/gui_data.go	guiAuditActionLabel
+internal/api/gui_data.go	guiDash
+internal/api/gui_data.go	guiHumanDur
+internal/api/gui_data.go	guiInitials
+internal/api/gui_data.go	guiProblemFilterQuery
+internal/api/gui_data.go	guiProblemMuteURL
+internal/api/gui_data.go	guiProblemPanelURL
+internal/api/gui_data.go	guiProblemsPollURL
+internal/api/gui_data.go	guiScore
+internal/api/gui_data.go	guiSectionData
+internal/api/gui_data.go	guiSegmentURL
+internal/api/gui_data.go	guiTime
+internal/api/gui_data.go	guiTimeHTML
+internal/api/gui_data.go	guiTimeStr
+internal/api/gui_data.go	guiTimeStrHTML
+internal/api/gui_data.go	guiTrend
+internal/api/gui_data.go	guiTrunc
+internal/api/gui_data.go	guiTruncTail
+internal/api/gui_data.go	guiVerdictCauseText
+internal/api/gui_data.go	healthGlyph
+internal/api/gui_data.go	invBadge
+internal/api/gui_data.go	investigation unavailable
+internal/api/gui_data.go	investigation.finished_at in today's window
+internal/api/gui_data.go	limit: 
+internal/api/gui_data.go	nearest expiry 
+internal/api/gui_data.go	new %d / 24 h (prev. %d)
+internal/api/gui_data.go	new P1 24h: %d (prev. 24h: %d)
+internal/api/gui_data.go	no TTL
+internal/api/gui_data.go	occurrences could not be read
+internal/api/gui_data.go	orbit_event.ts in today's window (calendar day in the configured time zone, from 00:00)
+internal/api/gui_data.go	paused: 
+internal/api/gui_data.go	problem could not be read
+internal/api/gui_data.go	problem data unavailable
+internal/api/gui_data.go	problem not found
+internal/api/gui_data.go	problem_cluster.created_at in today's window
+internal/api/gui_data.go	problem_instance.first_seen in today's window
+internal/api/gui_data.go	report.created_at in today's window — the verdict mix sum equals this count
+internal/api/gui_data.go	reviewKindBadge
+internal/api/gui_data.go	service %s %d (+%d / 24 h)
+internal/api/gui_data.go	service —
+internal/api/gui_data.go	since: 
+internal/api/gui_data.go	sort: 
+internal/api/gui_data.go	state: 
+internal/api/gui_data.go	time: unknown time window %q (want dnes|24h|7d|all)
+internal/api/gui_data.go	today's window source is not available — honest absence, no fabricated zero (D3)
+internal/api/gui_data.go	ttlClass
+internal/api/gui_data.go	ttlFmt
+internal/api/gui_data.go	ttl_hours %d exceeds the server-enforced maximum %d h.
+internal/api/gui_data.go	ttl_hours %d must be at least 1 hour.
+internal/api/gui_data.go	ttl_hours %q is not an integer
+internal/api/gui_data.go	unknown priority band %q
+internal/api/gui_data.go	verdictBadge
+internal/api/gui_data.go	verifier: 
+internal/api/gui_deadletters.go	Dead letter requeued
+internal/api/gui_deadletters.go	dead letter cannot be requeued — unknown id or investigation not failed
+internal/api/gui_deadletters.go	dead letter could not be requeued
+internal/api/gui_deadletters.go	dead letter requeue unavailable
+internal/api/gui_inv_banner.go	%.0f %%
+internal/api/gui_inv_banner.go	01-02 15:04
+internal/api/gui_inv_banner.go	Report has no claim text — root cause status %s.
+internal/api/gui_inv_banner.go	counter-evidence not stored (—)
+internal/api/gui_inv_banner.go	eliminated by evidence 
+internal/api/gui_inv_banner.go	evidence unavailable
+internal/api/gui_inv_banner.go	json:"claims"
+internal/api/gui_inv_banner.go	json:"data_coverage"
+internal/api/gui_inv_banner.go	json:"evidence_ids"
+internal/api/gui_inv_banner.go	json:"ratio"
+internal/api/gui_inv_banner.go	json:"text"
+internal/api/gui_inv_banner.go	rejected claim
+internal/api/gui_inv_banner.go	survivors %d · eliminations with counter-evidence %d/%d · citations verified %d/%d ·
+internal/api/gui_investigation.go	 (provisional — degraded verification)
+internal/api/gui_investigation.go	 · verifier 
+internal/api/gui_investigation.go	%q is not a canonical lowercase UUID
+internal/api/gui_investigation.go	Agent
+internal/api/gui_investigation.go	Feedback recorded — thank you.
+internal/api/gui_investigation.go	HX-Request
+internal/api/gui_investigation.go	Ingest
+internal/api/gui_investigation.go	Investigation already finished
+internal/api/gui_investigation.go	Investigation canceled
+internal/api/gui_investigation.go	Investigation could not be canceled
+internal/api/gui_investigation.go	Investigation not found
+internal/api/gui_investigation.go	NEEDS DEEPER ANALYSIS
+internal/api/gui_investigation.go	POTENTIAL CANDIDATE
+internal/api/gui_investigation.go	Pending
+internal/api/gui_investigation.go	Report
+internal/api/gui_investigation.go	Triage
+internal/api/gui_investigation.go	Verifier
+internal/api/gui_investigation.go	canonical lowercase UUID, e.g. 019a5f47-1d2e-7a4c-9f60-3b1c0d9e2f77 (UUIDv7)
+internal/api/gui_investigation.go	enum: confirmed | incorrect | partial
+internal/api/gui_investigation.go	feedback unavailable
+internal/api/gui_investigation.go	form could not be parsed
+internal/api/gui_investigation.go	gui stream investigation lookup
+internal/api/gui_investigation.go	gui stream investigation lookup (reader not wired)
+internal/api/gui_investigation.go	investigation could not be read
+internal/api/gui_investigation.go	investigation data unavailable
+internal/api/gui_investigation.go	investigation not found
+internal/api/gui_investigation.go	investigation unavailable
+internal/api/gui_investigation.go	json:"data_limited"
+internal/api/gui_investigation.go	json:"data_limited_sources"
+internal/api/gui_investigation.go	json:"layers_conflict"
+internal/api/gui_investigation.go	json:"name"
+internal/api/gui_investigation.go	json:"verdict_reason"
+internal/api/gui_investigation.go	no investigation %q
+internal/api/gui_investigation.go	refreshInvestigation
+internal/api/gui_login.go	Accept
+internal/api/gui_login.go	Content-Type
+internal/api/gui_login.go	OIDC discovery %s: HTTP %d
+internal/api/gui_login.go	OIDC discovery %s: decode: %w
+internal/api/gui_login.go	OIDC discovery: missing end_session_endpoint
+internal/api/gui_login.go	OIDC discovery: missing token_endpoint
+internal/api/gui_login.go	X-Forwarded-Proto
+internal/api/gui_login.go	api: gui login crypto/rand zlyhalo: %w
+internal/api/gui_login.go	could not create session
+internal/api/gui_login.go	could not exchange authorization code for tokens
+internal/api/gui_login.go	identity provider rejected the login: 
+internal/api/gui_login.go	identity token from provider is not valid
+internal/api/gui_login.go	identity token nonce does not match the login attempt
+internal/api/gui_login.go	internal error
+internal/api/gui_login.go	invalid state
+internal/api/gui_login.go	json:"access_token"
+internal/api/gui_login.go	json:"id_token"
+internal/api/gui_login.go	json:"refresh_token"
+internal/api/gui_login.go	json:"token_type"
+internal/api/gui_login.go	login failed
+internal/api/gui_login.go	login setup failed
+internal/api/gui_login.go	login state mismatch or expired; restart login at /login
+internal/api/gui_login.go	nonce mismatch
+internal/api/gui_login.go	openid email
+internal/api/gui_login.go	token decode: %w
+internal/api/gui_login.go	token endpoint HTTP %d
+internal/api/gui_login.go	token exchange failed
+internal/api/gui_login.go	token response without id_token
+internal/api/gui_login.go	token verification failed
+internal/api/gui_quality.go	%.4f
+internal/api/gui_quality.go	Arbitration could not be started; try again later.
+internal/api/gui_quality.go	Arbitration is already running; wait for the current run to finish.
+internal/api/gui_quality.go	Corpus is unavailable (GNOT_QUALITY_CORPUS_DIR); the run was not started.
+internal/api/gui_quality.go	Invalid trigger: model is %d characters; the limit is %d
+internal/api/gui_quality.go	Invalid trigger: scope %q is not one of %s
+internal/api/gui_quality.go	Quality data could not be read; try again later.
+internal/api/gui_quality.go	quality arbitration trigger unavailable
+internal/api/gui_reviewqueue.go	 (only the deciding actor may undo within 5 s).
+internal/api/gui_reviewqueue.go	%s is not accepted in the body: the decision target is the review id in the path
+internal/api/gui_reviewqueue.go	<20 % means it is unnecessary (too strict). M5 target: ≤30 % confirmed.
+internal/api/gui_reviewqueue.go	CONFIRM AGAIN (2/2)
+internal/api/gui_reviewqueue.go	Closed as finding
+internal/api/gui_reviewqueue.go	Confirm PROVEN
+internal/api/gui_reviewqueue.go	Confirmed PROVEN
+internal/api/gui_reviewqueue.go	DISPUTED PROVEN
+internal/api/gui_reviewqueue.go	Decided
+internal/api/gui_reviewqueue.go	Downgrade → UNRESOLVED
+internal/api/gui_reviewqueue.go	Expired
+internal/api/gui_reviewqueue.go	Invalid filter: 
+internal/api/gui_reviewqueue.go	Invalid review request: 
+internal/api/gui_reviewqueue.go	No review queue item with that id.
+internal/api/gui_reviewqueue.go	Re-investigation
+internal/api/gui_reviewqueue.go	Review action blocked: 
+internal/api/gui_reviewqueue.go	Review action could not be completed; try again later.
+internal/api/gui_reviewqueue.go	Review queue could not be read; try again later.
+internal/api/gui_reviewqueue.go	The review item is already %s; a decision is one-shot.
+internal/api/gui_reviewqueue.go	The review item is already claimed by %q.
+internal/api/gui_reviewqueue.go	The review item was already decided (or expired); a decision is one-shot — re-run the investigation to create a new pending review item.
+internal/api/gui_reviewqueue.go	This action does not apply to this review kind. 
+internal/api/gui_reviewqueue.go	This finding needs a second confirmation (confirm_step=2). 
+internal/api/gui_reviewqueue.go	Thresholds: >80 % confirmed means the verifier is over-calibrated (too lenient); 
+internal/api/gui_reviewqueue.go	Undo is not possible: 
+internal/api/gui_reviewqueue.go	VALUABLE FINDING
+internal/api/gui_reviewqueue.go	Valuable finding: at least 2 surviving hypotheses with backed citations — gnothective cannot decide it on its own.
+internal/api/gui_reviewqueue.go	Verifier objected to PROVEN: claims rest on evidence that does not belong to this investigation (citation failure without unknown_evidence).
+internal/api/gui_reviewqueue.go	Waiting for decision
+internal/api/gui_reviewqueue.go	action is required and must be one of confirm, downgrade, reinvestigate, close
+internal/api/gui_reviewqueue.go	confirm_step must be 1 or %d
+internal/api/gui_reviewqueue.go	json:"evidence_ids"
+internal/api/gui_reviewqueue.go	json:"id"
+internal/api/gui_reviewqueue.go	note is %d characters; the limit is %d
+internal/api/gui_reviewqueue.go	review queue id is required
+internal/api/gui_reviewqueue.go	review queue unavailable
+internal/api/gui_reviewqueue.go	reviewQueueFocus
+internal/api/gui_reviewqueue.go	reviewQueueRowsFragment
+internal/api/gui_sprava.go	Calibration data could not be read; try again later.
+internal/api/gui_views.go	":true}
+internal/api/gui_views.go	</div>
+internal/api/gui_views.go	</span><button type="button" class="toast-dismiss" aria-label="Dismiss">×</button></div>
+internal/api/gui_views.go	<div class="toast toast-error" role="status" data-toast-type="error"><span class="toast-message">
+internal/api/gui_views.go	<div hx-swap-oob="beforeend:#toast-stack">
+internal/api/gui_views.go	<div id="feedback-form" role="status" class="feedback-thanks" aria-live="polite">Thank you for the feedback.</div>
+internal/api/gui_views.go	Content-Type
+internal/api/gui_views.go	HX-Trigger
+internal/api/gui_views.go	adminMaintenance
+internal/api/gui_views.go	adminMaintenance partial not loaded
+internal/api/gui_views.go	adminMaintenance render error
+internal/api/gui_views.go	adminRuntime
+internal/api/gui_views.go	adminRuntime partial not loaded
+internal/api/gui_views.go	adminRuntime render error
+internal/api/gui_views.go	caller lacks the required role
+internal/api/gui_views.go	configSections
+internal/api/gui_views.go	configSections partial not loaded
+internal/api/gui_views.go	configSections render error
+internal/api/gui_views.go	dashboardKPI
+internal/api/gui_views.go	dashboardKPI partial not loaded
+internal/api/gui_views.go	dashboardKPI render error
+internal/api/gui_views.go	detail panel render error
+internal/api/gui_views.go	detailPanel
+internal/api/gui_views.go	evidence pop partial not loaded
+internal/api/gui_views.go	evidence pop render error
+internal/api/gui_views.go	github.com/InnovAIte-Slovakia/wp6-gnothective/web
+internal/api/gui_views.go	gui render error
+internal/api/gui_views.go	gui view missing: 
+internal/api/gui_views.go	gui view missing: problem_detail
+internal/api/gui_views.go	muteRulesTable
+internal/api/gui_views.go	muteRulesTable partial not loaded
+internal/api/gui_views.go	muteRulesTable render error
+internal/api/gui_views.go	nav health partial not loaded
+internal/api/gui_views.go	nav health render error
+internal/api/gui_views.go	navHealthChip
+internal/api/gui_views.go	problemsList
+internal/api/gui_views.go	problemsList partial not loaded
+internal/api/gui_views.go	problemsList render error
+internal/api/gui_views.go	refreshAdminMaintenance
+internal/api/gui_views.go	refreshAdminRuntime
+internal/api/gui_views.go	refreshConfigSection
+internal/api/gui_views.go	refreshMuteRules
+internal/api/gui_views.go	refreshProblems
+internal/api/gui_views.go	review queue fragment not loaded
+internal/api/gui_views.go	review queue fragment render error
+internal/api/gui_views.go	reviewQueueActionError
+internal/api/gui_views.go	reviewQueueNext
+internal/api/gui_views.go	text/html; charset=utf-8
+internal/api/gui_views.go	toast render error
+internal/api/gui_views.go	toastItem
+internal/api/gui_views.go	toasts partial not loaded
+web/assets/static/app.js	 (typo protection).
+web/assets/static/app.js	#inv-evidence-slot
+web/assets/static/app.js	#review-focus-card
+web/assets/static/app.js	#review-queue-rows [data-id]
+web/assets/static/app.js	.toast-error .toast-message
+web/assets/static/app.js	.toast[data-toast-duration]
+web/assets/static/app.js	Ack focused row
+web/assets/static/app.js	Action failed (HTTP 
+web/assets/static/app.js	Action failed.
+web/assets/static/app.js	Admin (/config)
+web/assets/static/app.js	Claim item (editor+)
+web/assets/static/app.js	Claimed · 
+web/assets/static/app.js	Close as finding
+web/assets/static/app.js	Close detail panel (Problems)
+web/assets/static/app.js	Close dialog / row menu, leave input
+web/assets/static/app.js	Close evidence excerpt
+web/assets/static/app.js	Confirm PROVEN (valuable finding: 1st press expands, 2nd decides)
+web/assets/static/app.js	Copied to clipboard
+web/assets/static/app.js	DOMContentLoaded
+web/assets/static/app.js	Dashboard (/)
+web/assets/static/app.js	Decided · 
+web/assets/static/app.js	Decision requires ⇧+
+web/assets/static/app.js	Dismiss
+web/assets/static/app.js	Downgrade to UNRESOLVED
+web/assets/static/app.js	Enter
+web/assets/static/app.js	Esc
+web/assets/static/app.js	Escape
+web/assets/static/app.js	Focus search
+web/assets/static/app.js	Investigate focused row
+web/assets/static/app.js	Keyboard shortcuts (this dialog)
+web/assets/static/app.js	Nothing to undo — there is no decision in this window.
+web/assets/static/app.js	Open detail panel (selected row)
+web/assets/static/app.js	Overview (/)
+web/assets/static/app.js	Problems (/problems)
+web/assets/static/app.js	Returned to queue · 
+web/assets/static/app.js	Review (/review-queue)
+web/assets/static/app.js	Row down / up (review: next / previous item)
+web/assets/static/app.js	Send back to re-investigation
+web/assets/static/app.js	Step 1/2 — a finding is confirmed twice: surviving hypotheses and evidence are in the card. Press ⇧+a again (2/2).
+web/assets/static/app.js	Stop running investigation
+web/assets/static/app.js	This item kind does not offer the action "
+web/assets/static/app.js	Undo — undo the last decision (within 5 s)
+web/assets/static/app.js	[data-cheatsheet-close]
+web/assets/static/app.js	[data-close-detail-panel]
+web/assets/static/app.js	[data-copy]
+web/assets/static/app.js	[data-open-cheatsheet]
+web/assets/static/app.js	[data-review-expanded]
+web/assets/static/app.js	[data-review-two-step-hint]
+web/assets/static/app.js	[data-review-two-step-target]
+web/assets/static/app.js	[data-row-action="
+web/assets/static/app.js	[data-row]
+web/assets/static/app.js	[data-row][data-selected]
+web/assets/static/app.js	[data-testid='cit-chip'],[data-testid='receipt-row']
+web/assets/static/app.js	[data-testid='review-action-error']
+web/assets/static/app.js	[role='alert']
+web/assets/static/app.js	a / d / r / u
+web/assets/static/app.js	a[href]
+web/assets/static/app.js	button[type='submit']
+web/assets/static/app.js	d ago
+web/assets/static/app.js	details.row-menu[open]
+web/assets/static/app.js	form[data-review-two-step]
+web/assets/static/app.js	form[data-testid='review-action-
+web/assets/static/app.js	g d
+web/assets/static/app.js	g p
+web/assets/static/app.js	h ago
+web/assets/static/app.js	htmx:afterRequest
+web/assets/static/app.js	htmx:afterSwap
+web/assets/static/app.js	htmx:beforeSwap
+web/assets/static/app.js	htmx:oobAfterSwap
+web/assets/static/app.js	htmx:responseError
+web/assets/static/app.js	id="review-focus-card"
+web/assets/static/app.js	input, button, select, textarea
+web/assets/static/app.js	input[data-review-confirm-step]
+web/assets/static/app.js	input[type='search']
+web/assets/static/app.js	input[type='search'][data-testid='search-input']
+web/assets/static/app.js	j / k
+web/assets/static/app.js	just now
+web/assets/static/app.js	m ago
+web/assets/static/app.js	only with ⇧ — nothing is sent without Shift (typo protection)
+web/assets/static/app.js	openDetail
+web/assets/static/app.js	openReviewCard
+web/assets/static/app.js	outerHTML
+web/assets/static/app.js	time[datetime]
+web/assets/static/app.js	toast toast-error
+web/assets/static/app.js	toast toast-info
+web/assets/static/app.js	use strict
+web/assets/static/app.js	⇧+a
+web/assets/static/app.js	⇧+d
+web/assets/static/app.js	⇧+r
+web/assets/static/app.js	⇧+u
+web/templates/admin.html	0
+web/templates/admin.html	30
+web/templates/admin.html	: down — pending outbox events may be stuck
+web/templates/admin.html	Action failed —
+web/templates/admin.html	Admin
+web/templates/admin.html	Admin data unavailable.
+web/templates/admin.html	Agent
+web/templates/admin.html	Apply
+web/templates/admin.html	Attempts
+web/templates/admin.html	Audit log (last 20)
+web/templates/admin.html	Date
+web/templates/admin.html	Days
+web/templates/admin.html	Dead letters
+web/templates/admin.html	Dead letters unavailable.
+web/templates/admin.html	Dependency
+web/templates/admin.html	Endpoint
+web/templates/admin.html	Entity
+web/templates/admin.html	Failed at
+web/templates/admin.html	Finished
+web/templates/admin.html	From
+web/templates/admin.html	Health/outbox badge unavailable — health seam not wired.
+web/templates/admin.html	Invalid days —
+web/templates/admin.html	Investigation
+web/templates/admin.html	Model
+web/templates/admin.html	Mutation
+web/templates/admin.html	No audit entries yet.
+web/templates/admin.html	No dead-lettered investigations.
+web/templates/admin.html	No dependencies reported.
+web/templates/admin.html	No finished investigations in this window.
+web/templates/admin.html	No model usage in this window.
+web/templates/admin.html	No usage data in this window.
+web/templates/admin.html	Outbox
+web/templates/admin.html	Payload hash
+web/templates/admin.html	Re-ingest
+web/templates/admin.html	Re-ingest Loki window {from, to}. Submitted as UTC; span must be ≤ 24 h.
+web/templates/admin.html	Reason
+web/templates/admin.html	Recent investigations
+web/templates/admin.html	Reprocess
+web/templates/admin.html	Requeue
+web/templates/admin.html	Role
+web/templates/admin.html	State
+web/templates/admin.html	Subject
+web/templates/admin.html	To
+web/templates/admin.html	Tokens
+web/templates/admin.html	Tokens per day
+web/templates/admin.html	Tokens per model
+web/templates/admin.html	Usage
+web/templates/admin.html	Verifier
+web/templates/admin.html	When
+web/templates/admin.html	dead-letter
+web/templates/admin.html	dead-lettered
+web/templates/admin.html	dead-lettered investigations
+web/templates/admin.html	dead-lettered notifications
+web/templates/admin.html	dead-lettered · notifications that exhausted their attempts
+web/templates/admin.html	investigations · newest first
+web/templates/admin.html	notifications · dead-letter
+web/templates/admin.html	pending
+web/templates/admin.html	pending messages
+web/templates/admin.html	· 0s oldest
+web/templates/api_access.html	$GNOT_CLIENT_SECRET
+web/templates/api_access.html	(or
+web/templates/api_access.html	(problem+json), with a valid one
+web/templates/api_access.html	): without a token it answers
+web/templates/api_access.html	. Rotate the client secret in Keycloak, update
+web/templates/api_access.html	/api/v1/problems
+web/templates/api_access.html	1. Service account client.
+web/templates/api_access.html	2. Request a token.
+web/templates/api_access.html	200 OK
+web/templates/api_access.html	3. Call the API.
+web/templates/api_access.html	401
+web/templates/api_access.html	401 Unauthorized
+web/templates/api_access.html	403 Forbidden
+web/templates/api_access.html	; never commit it.
+web/templates/api_access.html	; people use the existing web login. This page is a guide only — no token is issued or displayed here.
+web/templates/api_access.html	; verify yours in the realm admin console). Re-run step 2 before expiry; for continuous use, request a new token when the API answers
+web/templates/api_access.html	API access
+web/templates/api_access.html	API access · gnothective
+web/templates/api_access.html	Access tokens live ~5 minutes (realm setting
+web/templates/api_access.html	Ask the realm admin for a confidential service-account client
+web/templates/api_access.html	Copy curl
+web/templates/api_access.html	Copy token request
+web/templates/api_access.html	From zero to a working curl
+web/templates/api_access.html	Send the token as a bearer header. The call below targets a protected read endpoint (
+web/templates/api_access.html	TTL, rotation and errors
+web/templates/api_access.html	Token endpoint:
+web/templates/api_access.html	Use the realm token endpoint below. The secret stays in
+web/templates/api_access.html	accessTokenLifespan
+web/templates/api_access.html	admin
+web/templates/api_access.html	and a realm role
+web/templates/api_access.html	and restart consumers.
+web/templates/api_access.html	bearer token · Keycloak
+web/templates/api_access.html	client_credentials
+web/templates/api_access.html	client_credentials · TTL ~5 min
+web/templates/api_access.html	editor
+web/templates/api_access.html	gnothective does not issue its own API keys. Machines obtain a bearer token from Keycloak with
+web/templates/api_access.html	gnothective:editor
+web/templates/api_access.html	gnothective:viewer
+web/templates/api_access.html	required_role
+web/templates/api_access.html	viewer
+web/templates/api_access.html	with the audience
+web/templates/api_access.html	· audience
+web/templates/api_access.html	· client
+web/templates/api_access.html	— missing, expired or invalid token.
+web/templates/api_access.html	— that is what proves the token works.
+web/templates/api_access.html	— valid token without the required role; the problem+json body names it in
+web/templates/config.html	Action failed —
+web/templates/config.html	Config
+web/templates/config.html	Config data unavailable.
+web/templates/config.html	Create mute rule
+web/templates/config.html	Empty dimension = wildcard (applies to any value). starts_at/ends_at and ttl_hours are optional. Permanent muting requires the admin role.
+web/templates/config.html	Ends at
+web/templates/config.html	Flow
+web/templates/config.html	JSON overlay editors
+web/templates/config.html	New mute rule
+web/templates/config.html	Permanent (admin only)
+web/templates/config.html	Service
+web/templates/config.html	Severity
+web/templates/config.html	Starts at
+web/templates/config.html	TTL hours
+web/templates/config.html	default 24
+web/templates/config.html	empty = wildcard
+web/templates/dashboard.html	(data-limited)
+web/templates/dashboard.html	/h
+web/templates/dashboard.html	1
+web/templates/dashboard.html	: new, finished
+web/templates/dashboard.html	Active P1
+web/templates/dashboard.html	Active P2
+web/templates/dashboard.html	Arrival rate
+web/templates/dashboard.html	Backlog ETA
+web/templates/dashboard.html	Cluster P-band cannot be determined — the cluster has no problem_cluster_member rows or band reading is unavailable
+web/templates/dashboard.html	Concurrency limit
+web/templates/dashboard.html	Daily flow legend
+web/templates/dashboard.html	Daily flow unavailable — the daily stats source is not available (—).
+web/templates/dashboard.html	Daily flow — 10 days
+web/templates/dashboard.html	Daily flow — new problems / finished investigations
+web/templates/dashboard.html	Daily flow: new and finished problems over the last 10 days
+web/templates/dashboard.html	Daily new and finished problems, last 14 days
+web/templates/dashboard.html	Daily summary
+web/templates/dashboard.html	Daily summary: new and finished per day
+web/templates/dashboard.html	Dashboard
+web/templates/dashboard.html	Dashboard data unavailable.
+web/templates/dashboard.html	Dashboard · gnothective
+web/templates/dashboard.html	Decisions happen exclusively in the review queue
+web/templates/dashboard.html	Fingerprint
+web/templates/dashboard.html	Finished
+web/templates/dashboard.html	First seen
+web/templates/dashboard.html	Funnel today
+web/templates/dashboard.html	Last seen
+web/templates/dashboard.html	Latest verdicts
+web/templates/dashboard.html	No active P1 problems (—).
+web/templates/dashboard.html	No active P2 problems (—).
+web/templates/dashboard.html	No daily stats in this window (—).
+web/templates/dashboard.html	No finished investigations (—).
+web/templates/dashboard.html	No recently finished investigations (—).
+web/templates/dashboard.html	Nothing is running (—).
+web/templates/dashboard.html	Notifications
+web/templates/dashboard.html	Open investigation detail (click or Enter on a row)
+web/templates/dashboard.html	Operations details
+web/templates/dashboard.html	Overview rail
+web/templates/dashboard.html	Problem cluster
+web/templates/dashboard.html	Queue &amp; throughput
+web/templates/dashboard.html	Queue &amp; throughput · Active P1/P2 · Recently finished
+web/templates/dashboard.html	Queue depth
+web/templates/dashboard.html	Queue split
+web/templates/dashboard.html	Recently finished
+web/templates/dashboard.html	Recurrence
+web/templates/dashboard.html	Running
+web/templates/dashboard.html	Score
+web/templates/dashboard.html	Severity
+web/templates/dashboard.html	State
+web/templates/dashboard.html	Stats unavailable — daily statistics section (—).
+web/templates/dashboard.html	Throughput
+web/templates/dashboard.html	Verdict
+web/templates/dashboard.html	Waiting for you
+web/templates/dashboard.html	Window →
+web/templates/dashboard.html	Workers
+web/templates/dashboard.html	arrival > throughput — the queue cannot catch up; reduce arrival (source throttling) or increase throughput (phase 2 CR-13/A)
+web/templates/dashboard.html	click / Enter = investigation detail
+web/templates/dashboard.html	clusterable / ghost
+web/templates/dashboard.html	concurrent LLM calls within one run and the cap on concurrent investigations (GNOT_MAX_CONCURRENT)
+web/templates/dashboard.html	dead-letter
+web/templates/dashboard.html	detail
+web/templates/dashboard.html	finished
+web/templates/dashboard.html	impact × TTL
+web/templates/dashboard.html	last 10 days
+web/templates/dashboard.html	live · step
+web/templates/dashboard.html	new
+web/templates/dashboard.html	no escalated outage
+web/templates/dashboard.html	notification messages waiting for delivery
+web/templates/dashboard.html	notifications after N attempts — they will not be delivered without operator action
+web/templates/dashboard.html	oldest
+web/templates/dashboard.html	outbox
+web/templates/dashboard.html	pending
+web/templates/dashboard.html	queue depth: clusterable = at least one typed host/ip/k8s anchor, ghost = no typed anchor
+web/templates/dashboard.html	reason
+web/templates/dashboard.html	the concrete run step (investigation state), not a spinner
+web/templates/dashboard.html	throughput — the queue cannot catch up; reduce arrival (source throttling) or increase throughput (phase 2 CR-13/A)" >
+web/templates/dashboard.html	today's passage
+web/templates/dashboard.html	token cost
+web/templates/dashboard.html	verdicts today by root_cause_status — the mix sum equals the verdicts stage
+web/templates/dashboard.html	→ Review — pending open queue
+web/templates/investigation_detail.html	Action failed —
+web/templates/investigation_detail.html	Agent model
+web/templates/investigation_detail.html	Attempt
+web/templates/investigation_detail.html	Breadcrumb
+web/templates/investigation_detail.html	Budget
+web/templates/investigation_detail.html	Budget exhausted percent
+web/templates/investigation_detail.html	Budget used
+web/templates/investigation_detail.html	Calls / budget
+web/templates/investigation_detail.html	Claims
+web/templates/investigation_detail.html	Confirmed
+web/templates/investigation_detail.html	Corrected root cause
+web/templates/investigation_detail.html	Coverage
+web/templates/investigation_detail.html	Dashboard
+web/templates/investigation_detail.html	Duration
+web/templates/investigation_detail.html	Evidence
+web/templates/investigation_detail.html	Evidence — receipt
+web/templates/investigation_detail.html	Fact
+web/templates/investigation_detail.html	Fallback used
+web/templates/investigation_detail.html	Feedback
+web/templates/investigation_detail.html	Feedback is available once the investigation closes (state: ).
+web/templates/investigation_detail.html	Finished
+web/templates/investigation_detail.html	Full data
+web/templates/investigation_detail.html	Hypotheses
+web/templates/investigation_detail.html	ID
+web/templates/investigation_detail.html	ID · attempt · budget JSON
+web/templates/investigation_detail.html	Incorrect
+web/templates/investigation_detail.html	Investigation
+web/templates/investigation_detail.html	Investigation detail data unavailable.
+web/templates/investigation_detail.html	Investigation detail · gnothective
+web/templates/investigation_detail.html	Investigation memory — what we found and what it rests on
+web/templates/investigation_detail.html	Investigation not available.
+web/templates/investigation_detail.html	Investigation phase stepper
+web/templates/investigation_detail.html	Investigation run
+web/templates/investigation_detail.html	Live investigation progress — phase/error events, done closes the connection.
+web/templates/investigation_detail.html	No evidence (-).
+web/templates/investigation_detail.html	No hypotheses (-).
+web/templates/investigation_detail.html	Note
+web/templates/investigation_detail.html	Partial
+web/templates/investigation_detail.html	Pending - the report is produced once the investigation reaches a terminal state (-).
+web/templates/investigation_detail.html	Phase:
+web/templates/investigation_detail.html	Problem cluster
+web/templates/investigation_detail.html	Problems
+web/templates/investigation_detail.html	Rate this investigation
+web/templates/investigation_detail.html	Report empty (-).
+web/templates/investigation_detail.html	Report markdown empty (-).
+web/templates/investigation_detail.html	Report not available yet (-).
+web/templates/investigation_detail.html	Root cause &amp; report
+web/templates/investigation_detail.html	Run
+web/templates/investigation_detail.html	Run metadata (raw)
+web/templates/investigation_detail.html	Show evidence excerpt
+web/templates/investigation_detail.html	Stall reason
+web/templates/investigation_detail.html	Started
+web/templates/investigation_detail.html	State
+web/templates/investigation_detail.html	Stop investigation
+web/templates/investigation_detail.html	Stop is available only while the investigation is running.
+web/templates/investigation_detail.html	Stop running investigation
+web/templates/investigation_detail.html	Submit feedback
+web/templates/investigation_detail.html	Token cost
+web/templates/investigation_detail.html	Tokens
+web/templates/investigation_detail.html	Turn
+web/templates/investigation_detail.html	UNRESOLVED due to missing sources : ,
+web/templates/investigation_detail.html	Verdict banner
+web/templates/investigation_detail.html	Verdict reason
+web/templates/investigation_detail.html	Verifier model
+web/templates/investigation_detail.html	Was the investigation's conclusion correct?
+web/templates/investigation_detail.html	Why (1 sentence):
+web/templates/investigation_detail.html	[ cit.]
+web/templates/investigation_detail.html	click = evidence excerpt
+web/templates/investigation_detail.html	click = excerpt
+web/templates/investigation_detail.html	coverage
+web/templates/investigation_detail.html	evidence unavailable
+web/templates/investigation_detail.html	optional — any additional context
+web/templates/investigation_detail.html	optional — your corrected root cause
+web/templates/investigation_detail.html	problem ·
+web/templates/investigation_detail.html	provisional — degraded verification
+web/templates/investigation_detail.html	survivors / eliminated with counter-evidence
+web/templates/investigation_detail.html	t
+web/templates/investigation_detail.html	tokens · / — calls ·
+web/templates/investigation_detail.html	verdict detail
+web/templates/investigation_detail.html	working state
+web/templates/investigation_detail.html	· verifier
+web/templates/investigation_detail.html	← Back to dashboard
+web/templates/investigation_detail.html	⚠ bounded
+web/templates/investigation_detail.html	⚠️ Layers conflict — verifier approved but citation gate rejected claims
+web/templates/investigation_detail.html	⚠️ data-limited
+web/templates/investigation_detail.html	✓ full data
+web/templates/layout.html	API
+web/templates/layout.html	Action
+web/templates/layout.html	Active light dark theme — click to switch
+web/templates/layout.html	Close
+web/templates/layout.html	Esc
+web/templates/layout.html	Keyboard shortcuts
+web/templates/layout.html	Keys
+web/templates/layout.html	Light Dark
+web/templates/layout.html	Operations
+web/templates/layout.html	Overview
+web/templates/layout.html	Press
+web/templates/layout.html	Primary
+web/templates/layout.html	Problems
+web/templates/layout.html	Review
+web/templates/layout.html	Search
+web/templates/layout.html	Search…
+web/templates/layout.html	Shortcuts:
+web/templates/layout.html	Sign out
+web/templates/layout.html	gnothective
+web/templates/layout.html	guest
+web/templates/layout.html	notifications not delivered —
+web/templates/layout.html	to close.
+web/templates/login.html	Sign in
+web/templates/login.html	Sign in with Keycloak to continue.
+web/templates/login.html	Sign in · gnothective
+web/templates/login.html	gnothective
+web/templates/nav_health.html	Service health
+web/templates/nav_health.html	deps
+web/templates/nav_health.html	deps: unknown
+web/templates/nav_health.html	e-mail(s) awaiting delivery — outbox queue pending (F-803)
+web/templates/partials.html	(24 h · prev 24 h )
+web/templates/partials.html	+ more ( )
+web/templates/partials.html	24H
+web/templates/partials.html	7D
+web/templates/partials.html	ALL
+web/templates/partials.html	Acknowledge
+web/templates/partials.html	Acknowledge this problem
+web/templates/partials.html	Acknowledge ▾
+web/templates/partials.html	Action failed —
+web/templates/partials.html	Active filters
+web/templates/partials.html	Apply
+web/templates/partials.html	By
+web/templates/partials.html	Close panel (Esc)
+web/templates/partials.html	Close problem detail
+web/templates/partials.html	Config sections unavailable — config seam not wired.
+web/templates/partials.html	Create a mute rule for the service/flow problem
+web/templates/partials.html	Create a mute rule for the service/flow problem (outside /api/v1)
+web/templates/partials.html	Created
+web/templates/partials.html	Current state: paused running unknown
+web/templates/partials.html	Delete
+web/templates/partials.html	Delete this mute rule
+web/templates/partials.html	Enable maintenance pause
+web/templates/partials.html	Ends
+web/templates/partials.html	Esc = close
+web/templates/partials.html	Expires
+web/templates/partials.html	Flag
+web/templates/partials.html	Flow
+web/templates/partials.html	Inv
+web/templates/partials.html	Invalid query —
+web/templates/partials.html	Investigate
+web/templates/partials.html	Key performance indicators
+web/templates/partials.html	Last seen
+web/templates/partials.html	Maintenance
+web/templates/partials.html	Mute rules
+web/templates/partials.html	Mute…
+web/templates/partials.html	Next →
+web/templates/partials.html	No anchors (—).
+web/templates/partials.html	No limit
+web/templates/partials.html	No mute rules — empty list is valid.
+web/templates/partials.html	No problems match the current filters.
+web/templates/partials.html	Note
+web/templates/partials.html	Occurrences
+web/templates/partials.html	Open the latest investigation detail
+web/templates/partials.html	Open the review item in the review queue
+web/templates/partials.html	Overlay document · last changed system · —
+web/templates/partials.html	P-band
+web/templates/partials.html	P-band (D1)
+web/templates/partials.html	P1
+web/templates/partials.html	P1 — count in the current time window
+web/templates/partials.html	P2
+web/templates/partials.html	P2 — count in the current time window
+web/templates/partials.html	P3
+web/templates/partials.html	P3 — count in the current time window
+web/templates/partials.html	P4
+web/templates/partials.html	P4 — count in the current time window
+web/templates/partials.html	Problem actions
+web/templates/partials.html	Problem detail
+web/templates/partials.html	Problem not available.
+web/templates/partials.html	Reset filters
+web/templates/partials.html	Row actions
+web/templates/partials.html	Runtime
+web/templates/partials.html	Runtime profile unavailable — runtime seam not wired.
+web/templates/partials.html	Save
+web/templates/partials.html	Score
+web/templates/partials.html	Service
+web/templates/partials.html	Set concurrency
+web/templates/partials.html	Severity
+web/templates/partials.html	Source / anchors
+web/templates/partials.html	Start investigation
+web/templates/partials.html	Starts
+web/templates/partials.html	System state
+web/templates/partials.html	TTL (h)
+web/templates/partials.html	TTL h
+web/templates/partials.html	TTL hours
+web/templates/partials.html	Time window
+web/templates/partials.html	Today
+web/templates/partials.html	Trend
+web/templates/partials.html	Verdict
+web/templates/partials.html	calendar day in the configured time zone (from 00:00), not 24 h
+web/templates/partials.html	detail
+web/templates/partials.html	entity_host:
+web/templates/partials.html	entity_ip:
+web/templates/partials.html	evidence unavailable
+web/templates/partials.html	fingerprint + score in tooltips
+web/templates/partials.html	fingerprint · score · occurrences × · 24h: · prev. 24h:
+web/templates/partials.html	flow:
+web/templates/partials.html	ingest interval (s)
+web/templates/partials.html	investigation state — closed ≠ resolved
+web/templates/partials.html	keyset pagination only goes forward (the next page is in next-cursor)
+web/templates/partials.html	limit:
+web/templates/partials.html	list default — sliding 7 days
+web/templates/partials.html	maintenance
+web/templates/partials.html	max_concurrent
+web/templates/partials.html	next page; rows remaining
+web/templates/partials.html	no band filter
+web/templates/partials.html	no time filter
+web/templates/partials.html	optional note
+web/templates/partials.html	orbit_event occurrences: 24h vs previous 24h
+web/templates/partials.html	paused running
+web/templates/partials.html	permanent
+web/templates/partials.html	priority:
+web/templates/partials.html	rate limit / min
+web/templates/partials.html	remove filter entity_host:
+web/templates/partials.html	remove filter entity_ip:
+web/templates/partials.html	remove filter flow:
+web/templates/partials.html	remove filter limit:
+web/templates/partials.html	remove filter priority:
+web/templates/partials.html	remove filter since:
+web/templates/partials.html	remove filter sort:
+web/templates/partials.html	remove filter state:
+web/templates/partials.html	showing of of —
+web/templates/partials.html	since:
+web/templates/partials.html	sliding window last_seen ≥ now − 24 h
+web/templates/partials.html	sort:
+web/templates/partials.html	state:
+web/templates/partials.html	temporal
+web/templates/partials.html	wildcard — any value
+web/templates/partials.html	— inv
+web/templates/partials.html	← Prev
+web/templates/partials.html	→ resolve in review
+web/templates/partials.html	⚑ = awaiting review
+web/templates/partials.html	⚑ Awaiting review
+web/templates/partials.html	⚑ awaiting review
+web/templates/partials.html	⚑ only problems with a pending review item
+web/templates/problem_detail.html	Acknowledge
+web/templates/problem_detail.html	Acknowledge this problem
+web/templates/problem_detail.html	Acknowledge ▾
+web/templates/problem_detail.html	Action failed —
+web/templates/problem_detail.html	Anchors
+web/templates/problem_detail.html	Anomaly
+web/templates/problem_detail.html	Breadcrumb
+web/templates/problem_detail.html	Category
+web/templates/problem_detail.html	Cluster
+web/templates/problem_detail.html	Correlation clusters
+web/templates/problem_detail.html	Create a mute rule for the service/flow problem (outside /api/v1)
+web/templates/problem_detail.html	Dashboard
+web/templates/problem_detail.html	Fingerprint
+web/templates/problem_detail.html	Finished (UTC)
+web/templates/problem_detail.html	First seen
+web/templates/problem_detail.html	ID
+web/templates/problem_detail.html	Investigate
+web/templates/problem_detail.html	Investigations history
+web/templates/problem_detail.html	Last change
+web/templates/problem_detail.html	Last occurrences
+web/templates/problem_detail.html	Last seen
+web/templates/problem_detail.html	Members
+web/templates/problem_detail.html	Mute…
+web/templates/problem_detail.html	No anchors (—).
+web/templates/problem_detail.html	No anchors.
+web/templates/problem_detail.html	No correlation clusters (—).
+web/templates/problem_detail.html	No investigations for this problem (—).
+web/templates/problem_detail.html	No occurrences (—).
+web/templates/problem_detail.html	Note
+web/templates/problem_detail.html	Open investigation detail
+web/templates/problem_detail.html	Problem actions
+web/templates/problem_detail.html	Problem detail
+web/templates/problem_detail.html	Problem detail data unavailable.
+web/templates/problem_detail.html	Problem detail · gnothective
+web/templates/problem_detail.html	Problem not available.
+web/templates/problem_detail.html	Problems
+web/templates/problem_detail.html	Recurrence
+web/templates/problem_detail.html	Score
+web/templates/problem_detail.html	Started (UTC)
+web/templates/problem_detail.html	State
+web/templates/problem_detail.html	TTL (h)
+web/templates/problem_detail.html	Timestamp (UTC)
+web/templates/problem_detail.html	Verdict
+web/templates/problem_detail.html	filter problems: flow=
+web/templates/problem_detail.html	optional note
+web/templates/problem_detail.html	← Back to problems
+web/templates/problem_detail.html	→ detail
+web/templates/problems.html	100
+web/templates/problems.html	192.0.2.0/24
+web/templates/problems.html	200
+web/templates/problems.html	25
+web/templates/problems.html	50
+web/templates/problems.html	Active
+web/templates/problems.html	Any
+web/templates/problems.html	Apply filters
+web/templates/problems.html	Entity IP
+web/templates/problems.html	Entity host
+web/templates/problems.html	Filters ▾
+web/templates/problems.html	Flow
+web/templates/problems.html	Limit
+web/templates/problems.html	Muted
+web/templates/problems.html	Newest first
+web/templates/problems.html	Oldest first
+web/templates/problems.html	P1
+web/templates/problems.html	P2
+web/templates/problems.html	P3
+web/templates/problems.html	P4
+web/templates/problems.html	Priority
+web/templates/problems.html	Problems
+web/templates/problems.html	Problems data unavailable.
+web/templates/problems.html	Problems · gnothective
+web/templates/problems.html	Reset
+web/templates/problems.html	Resolved
+web/templates/problems.html	Since
+web/templates/problems.html	Sort
+web/templates/problems.html	Stale
+web/templates/problems.html	State
+web/templates/problems.html	host-*.example.com
+web/templates/problems.html	show/hide advanced filters
+web/templates/problems.html	svc.*
+web/templates/quality.html	Action failed —
+web/templates/quality.html	Actor
+web/templates/quality.html	Corpus digest
+web/templates/quality.html	Created
+web/templates/quality.html	Default (proven)
+web/templates/quality.html	Default from GNOT_ARBITER_MODEL
+web/templates/quality.html	Entry count
+web/templates/quality.html	False PROVEN ID
+web/templates/quality.html	ID
+web/templates/quality.html	Last arbitration
+web/templates/quality.html	Last error:
+web/templates/quality.html	M1a / M1b / M8
+web/templates/quality.html	Missed PROVEN ID
+web/templates/quality.html	Model
+web/templates/quality.html	Model (optional)
+web/templates/quality.html	No stored arbitration run.
+web/templates/quality.html	Note
+web/templates/quality.html	Quality
+web/templates/quality.html	Quality data unavailable (-).
+web/templates/quality.html	Run arbitration
+web/templates/quality.html	Run state
+web/templates/quality.html	Run: running not running · Started by · Started
+web/templates/quality.html	Scope
+web/templates/quality.html	all — including non-PROVEN investigations
+web/templates/quality.html	arbitration · corpus
+web/templates/quality.html	proven — only PROVEN investigations
+web/templates/review_queue.html	+ more — load
+web/templates/review_queue.html	Action failed —
+web/templates/review_queue.html	Calibration (S-R4): confirmed · downgrade · re-investigated · confirmation share %
+web/templates/review_queue.html	Claim
+web/templates/review_queue.html	Claim item (key p)
+web/templates/review_queue.html	Close as finding
+web/templates/review_queue.html	Downgrade to UNRESOLVED
+web/templates/review_queue.html	Evidence
+web/templates/review_queue.html	Investigation
+web/templates/review_queue.html	Linked investigation
+web/templates/review_queue.html	Queue is empty — no items to review.
+web/templates/review_queue.html	Review queue
+web/templates/review_queue.html	Review queue data unavailable (-).
+web/templates/review_queue.html	Review queue · gnothective
+web/templates/review_queue.html	Send back to re-investigation
+web/templates/review_queue.html	Show evidence excerpt
+web/templates/review_queue.html	Step 1/2 — a finding is confirmed twice: surviving hypotheses and evidence are in the card. Press ⇧+a again to confirm (2/2).
+web/templates/review_queue.html	Surviving hypotheses
+web/templates/review_queue.html	TTL
+web/templates/review_queue.html	Verifier objection
+web/templates/review_queue.html	Waiting for you
+web/templates/review_queue.html	decided
+web/templates/review_queue.html	impact × TTL · j/k · click = card
+web/templates/review_queue.html	j/k · ⇧+a/d/r/u · z · p
+web/templates/review_queue.html	load more queue items —
+web/templates/review_queue.html	p
+web/templates/review_queue.html	pending
+web/templates/review_queue.html	showing of
+web/templates/review_queue.html	⇧a
+web/templates/review_queue.html	⇧d
+web/templates/review_queue.html	⇧r
+web/templates/review_queue.html	⇧u
+web/templates/review_queue.html	▲ findings:
+web/templates/review_queue.html	⚠ disputed:
+web/templates/sprava.html	30–60 %
+web/templates/sprava.html	Admin
+web/templates/sprava.html	Admin data unavailable.
+web/templates/sprava.html	Admin · gnothective
+web/templates/sprava.html	Calibration
+web/templates/sprava.html	Calibration data unavailable — the seam is not deployed.
+web/templates/sprava.html	Config
+web/templates/sprava.html	Outbox
+web/templates/sprava.html	Quality
+web/templates/sprava.html	Review queue pending:
+web/templates/sprava.html	Sections
+web/templates/sprava.html	The 30–60 % reference band is a diagnostic metric, not a target — read it as verifier trend, not a goal.
+web/templates/sprava.html	Verifier calibration
+web/templates/sprava.html	closed
+web/templates/sprava.html	closed as finding
+web/templates/sprava.html	confirmed
+web/templates/sprava.html	confirmed PROVEN
+web/templates/sprava.html	diagnostic band 30–60 %
+web/templates/sprava.html	downgraded
+web/templates/sprava.html	downgraded to UNRESOLVED
+web/templates/sprava.html	outbox · dead-letter · calibration · config
+web/templates/sprava.html	pending
+web/templates/sprava.html	re-investigated
+web/templates/sprava.html	reference band
+web/templates/sprava.html	sent back to re-investigation
+web/templates/toasts.html	Dismiss
+web/templates/wall.html	Active P1 sources
+web/templates/wall.html	Dashboard data unavailable.
+web/templates/wall.html	Decisions happen exclusively in the review queue
+web/templates/wall.html	Exit wall display
+web/templates/wall.html	Exit wall display and return to the overview
+web/templates/wall.html	Latest verdicts
+web/templates/wall.html	No active P1 problems (—).
+web/templates/wall.html	No finished investigations (—).
+web/templates/wall.html	Nothing is running (—).
+web/templates/wall.html	P1 sources
+web/templates/wall.html	Running investigations
+web/templates/wall.html	Waiting for you
+web/templates/wall.html	Wall display · gnothective
+web/templates/wall.html	gnothective wall display
+web/templates/wall.html	live · step
+web/templates/wall.html	nearest expiry —
+web/templates/wall.html	pending review items
+web/templates/wall.html	review queue
+web/templates/wall.html	top 5 · active
+web/templates/wall.html	top 8 · click = detail
+web/templates/wall.html	→ Review queue

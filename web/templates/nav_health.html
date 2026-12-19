@@ -1,0 +1,34 @@
+{{/* nav_health.html — globálny health chip pre navigáciu (D2, F-803).
+   Definuje block "navHealthChip" vykresľovaný z HealthStatus (.HealthChip v
+   guiViewData): každý HealthDep ako bodka .chip.health-{{.State}} (dynamický
+   rozsah, mount-závislý — NIE hardcoded zoznam, ADR D-B) + červený outbox badge
+   s PendingCount (len keď >0, PIT-2026-0927-004). Badge je pre VŠETKY roly
+   viditeľný signál; odkaz na /admin nesie len admin+ (.OutboxBadgeAdminLink) — nižšia rola by na /admin dostala 403, preto renderuje ten istý
+   chip ako neodkazový indikátor (rovnaké triedy/title/data-outbox-pending).
+   Nil/prázdny seam ⇒ úprimná neprítomnosť: 0 deps vykreslí jeden
+   "health-unknown" fallback, žiadny badge.
+ Server-render, 0 JS (M3, D-B). Volaný z layout.html cez
+   {{ template "navHealthChip" .HealthChip }} AJ zo standalone partial route
+   GET /partials/nav-health (handleGINavHealthPartial → renderNavHealthPartial). */}}
+{{ define "navHealthChip" }}
+<span class="health-chip" role="status" aria-label="Service health">
+  {{- range .Deps -}}
+  <span class="chip health-{{ .State }}" title="{{ .Name }}: {{ .State }}" aria-label="{{ .Name }}: {{ .State }}" data-health-dep="{{ .Name }}"><span class="health-dot" aria-hidden="true">{{ healthGlyph .State }}</span>{{ .Name }}</span>
+  {{- else -}}
+  <span class="chip health-unknown" title="deps: unknown" data-health-dep="deps"><span class="health-dot" aria-hidden="true">{{ healthGlyph "unknown" }}</span>deps</span>
+  {{- end -}}
+  {{- if gt .PendingCount 0 }}
+  {{- if .OutboxBadgeAdminLink }}
+  <a class="chip outbox-badge" href="/admin" title="{{ .PendingCount }} e-mail(s) awaiting delivery — outbox queue pending (F-803)" data-outbox-pending="{{ .PendingCount }}">
+    <span class="outbox-circle" aria-hidden="true">●</span><span class="outbox-count">{{ .PendingCount }}</span>
+  </a>
+  {{- else }}
+  <span class="chip outbox-badge" title="{{ .PendingCount }} e-mail(s) awaiting delivery — outbox queue pending (F-803)" data-outbox-pending="{{ .PendingCount }}">
+    <span class="outbox-circle" aria-hidden="true">●</span><span class="outbox-count">{{ .PendingCount }}</span>
+  </span>
+  {{- end }}
+  {{- end -}}
+</span>
+{{ end }}
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

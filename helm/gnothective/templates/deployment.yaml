@@ -1,0 +1,218 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gnothective.name" . }}
+  labels:
+    {{- include "gnothective.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "gnothective.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "gnothective.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/part-of: gnothective
+      annotations:
+        # A ConfigMap change triggers a rollout: checksum/config is recomputed
+        # from configmap.yaml on every configMap.data edit, so a config change
+        # always rolls the pod.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        # CA bundle rotation ⇒ rollout: the Go x509 trust pool is built once
+        # (sync.Once), so a rotated bundle needs a new pod. The hash covers the
+        # chart-rendered ConfigMap (inline caBundle.pem only); a bundle
+        # referenced through caBundle.existingConfigMap lives outside the chart
+        # and is not hashed here — restart the pods yourself when it changes.
+        checksum/ca-bundle: {{ include (print $.Template.BasePath "/configmap-ca.yaml") . | sha256sum }}
+        # Prometheus scrape (platform W8): service discovery na boxe, nie
+        # ServiceMonitor (W8 explicitly zakazuje). Port 8080 = listenAddr
+        # (cmd/gnothective/main.go:54), path /metrics (cmd/gnothective/metrics.go:41).
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: {{ include "gnothective.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      securityContext:
+        # Pod-level hardening: non-root, read-only root filesystem, no added
+        # capabilities, seccomp RuntimeDefault (distroless base image).
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gnothective
+          image: {{ include "gnothective.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # command/args: static CGO_ENABLED=0 binary from the build stage,
+          # argv = [], so the process starts through main()'s default
+          # entrypoint.
+          ports:
+            # The port must be named "metrics": scrape configurations that keep
+            # targets by __meta_kubernetes_pod_container_port_name
+            # (relabel keep regex=metrics) discover one target per pod only for
+            # this name, and a port named "http" is skipped silently. The name is
+            # a discovery label only: the Service targetPort, the VirtualService
+            # and the probes all use the numeric value 8080, so renaming it does
+            # not affect routing.
+            - name: metrics
+              containerPort: 8080
+              protocol: TCP
+          # Liveness /healthz:8080 never depends on a data source, so it is
+          # served by the API process and not by the database check. Readiness
+          # /readyz:8080 is the normal shape: the gate fails while the database
+          # is unreachable. Both use port 8080 (not 2080), because the probe
+          # semantics belong to the main listener.
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: {{ .Values.probes.liveness.port }}
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.path }}
+              port: {{ .Values.probes.readiness.port }}
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          securityContext:
+            # Kontajner-level: drop ALL, read-only koreňový FS, žiadny
+            # privilege escalation (gnot-retention precedent).
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+              # ephemeral-storage: values key camelCase (Go template neznáša dash
+              # v .Values ceste), K8s key dashed — precedens initialDelaySeconds
+              # (SonarQube kubernetes:S6897).
+              ephemeral-storage: {{ .Values.resources.requests.ephemeralStorage }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "gnothective.name" . }}-config
+          env:
+            # --- Custom TLS trust bundle (optional). SSL_CERT_FILE replaces the
+            # whole Go trust pool, so every outbound HTTPS dependency must be
+            # covered by the mounted bundle. The file name inside the mount is
+            # caBundle.key; the ConfigMap is either referenced
+            # (caBundle.existingConfigMap, primary) or rendered from an inline
+            # PEM (caBundle.pem via --set-file). See templates/configmap-ca.yaml.
+            {{- if .Values.caBundle.enabled }}
+            - name: SSL_CERT_FILE
+              value: /etc/gnot-ca/{{ .Values.caBundle.key }}
+            {{- end }}
+            # --- Secrets via secretKeyRef (SealedSecret, frozen-spec #7) ---
+            # Secret NAMES come from .Values.secrets.* (defaults keep the
+            # historical gnothective-* names); the keys inside them are an
+            # application contract and are not parameterized.
+            # GNOT_DATABASE_URL = firebné tajomstvo (secret contract, store.ConfigFromEnv),
+            # key database-url = gnot-retention secretKeyRef precedent (cronjob:71-75).
+            - name: GNOT_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.database.existingSecret }}
+                  key: database-url
+            # LiteLLM API key (config.EnvLiteLLMKey = GNOT_LITELLM_KEY, secret).
+            - name: GNOT_LITELLM_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.litellmKey.existingSecret }}
+                  key: litellm-key
+            # Orbit DB DSN (config.EnvOrbitDBDSN = ORBIT_DB_DSN, secret).
+            - name: ORBIT_DB_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.orbitDb.existingSecret }}
+                  key: dsn
+            # SMTP relay (GNOT_SMTP_HOST/PORT/FROM, CR-3 plaintext no-AUTH).
+            - name: GNOT_SMTP_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.smtp.existingSecret }}
+                  key: host
+            - name: GNOT_SMTP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.smtp.existingSecret }}
+                  key: port
+            - name: GNOT_SMTP_FROM
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.smtp.existingSecret }}
+                  key: from
+            # --- Zabbix ---
+            # Go číta výhradne mená ZABBIX_* (config.go:59-62 nil-seam,
+            # ingest/zabbix.go:109) — pôvodné mená mali prefix GNOT_, takže
+            # ich kód NIKDY nečítal a Zabbix nástroje sa ticho vypínali.
+            # Primárny spôsob = API key (rozhodnutie vlastníka
+            # 18:30:37Z); user/password ostáva ako fallback vetva. Obe secret
+            # refs sú optional ⇒ pod naštartuje aj na klastri bez kľúčov.
+            # ZABBIX_BASE_URL sa NEdefinuje tu: kľúč je v configMap.data a
+            # envFrom.configMapRef nižšie ho injektuje ako env premennú —
+            # explicitný env záznam by bol duplicita (SonarQube
+            # kubernetes:S6907, cross-file analýza ConfigMapu).
+            - name: ZABBIX_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.zabbix.existingSecret }}
+                  key: api-key
+                  optional: true
+            - name: ZABBIX_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.zabbix.existingSecret }}
+                  key: user
+                  optional: true
+            - name: ZABBIX_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.zabbix.existingSecret }}
+                  key: password
+                  optional: true
+            # Migration DSN — DDL musí ísť priamo na DB, nie cez
+            # pooler (migrate.go:221-251: MigrationDSNFromEnv + ensureDirectDSN).
+            # Keď kľúč chýba, platí Go fallback ladder GNOT_MIGRATION_DATABASE_URL
+            # → GNOT_DATABASE_URL; chart iba mapuje, fallback NEduplikuje.
+            - name: GNOT_MIGRATION_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.database.existingSecret }}
+                  key: migration-database-url
+                  optional: true
+            # Cursor HMAC key — bez neho cursor endpointy vraciame
+            # 500 (main.go:956-966). Formát 64 hex znakov / 32 B (hexKeyVar,
+            # config.go:985-1004); hodnotu vlastní Secret, nie chart.
+            - name: GNOT_CURSOR_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.cursorHmac.existingSecret }}
+                  key: cursor-hmac-key
+                  optional: true
+            {{- if .Values.caBundle.enabled }}
+          volumeMounts:
+            - name: ca-bundle
+              mountPath: /etc/gnot-ca
+              readOnly: true
+            {{- end }}
+      {{- if .Values.caBundle.enabled }}
+      volumes:
+        - name: ca-bundle
+          configMap:
+            # existingConfigMap is the primary scheme (bundle owned outside the
+            # chart); otherwise the chart-rendered ConfigMap built from an
+            # inline PEM (templates/configmap-ca.yaml).
+            name: {{ .Values.caBundle.existingConfigMap | default (printf "%s-ca-bundle" (include "gnothective.name" .)) }}
+      {{- end }}
+#
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash

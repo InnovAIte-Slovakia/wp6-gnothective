@@ -1,0 +1,40 @@
+{{/*
+configmap-ca.yaml — optional TLS trust-bundle ConfigMap.
+
+Three ways to give the pod a custom CA, in precedence order:
+  1. caBundle.existingConfigMap — reference a ConfigMap that already exists in
+     the cluster (PRIMARY; nothing is rendered by this template). Managed
+     environments own the bundle outside the chart.
+  2. caBundle.pem — inline PEM bundle supplied with --set-file
+     (e.g. --set-file caBundle.pem=corp-ca.pem); the chart renders the
+     ConfigMap below with a single key = caBundle.key.
+  3. neither — the pod keeps the image's system trust store.
+
+Rendered ONLY when caBundle.enabled is true AND an inline pem is supplied AND
+no existingConfigMap wins. The template never reads chart files: a corporate
+CA bundle is NOT part of this repository (deliberate).
+
+Why ConfigMap and not Secret: a public root CA plus intermediates are not
+secrets. Why mount and not build-time: the distroless static image is
+binary-first with no RUN step, so trust cannot be baked in; SSL_CERT_FILE (Go
+runtime) replaces the whole trust pool — same pattern as the CI m3-exit jobs.
+
+Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+*/}}
+{{- if and .Values.caBundle.enabled (not .Values.caBundle.existingConfigMap) .Values.caBundle.pem }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gnothective.name" . }}-ca-bundle
+  labels:
+    {{- include "gnothective.labels" $ | nindent 4 }}
+data:
+  # |- literal block: a plain (nindent) scalar would fold newlines to spaces and
+  # pem.Decode would then find BEGIN without END lines → empty trust pool
+  # (confirmed 2025-11-09; x509 keeps failing although the file is mounted,
+  # follow-up). The key doubles as the mounted file name and must
+  # match caBundle.key (SSL_CERT_FILE points at it).
+  {{ .Values.caBundle.key }}: |-
+{{ .Values.caBundle.pem | indent 4 }}
+{{- end }}

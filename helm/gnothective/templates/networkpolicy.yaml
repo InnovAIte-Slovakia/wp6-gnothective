@@ -1,0 +1,57 @@
+{{- if .Values.networkPolicy.enabled }}
+{{/*
+NetworkPolicy gate for the backend pod: default-deny ingress with only
+verified sources allowed on TCP 8080 (/metrics and the API). Some managed
+clusters do not enforce Kubernetes NetworkPolicy for the workload identity the
+chart uses; there the network team defines the flows outside the chart. The
+default (true) is the chart contract for clusters that do enforce Kubernetes
+NetworkPolicy, and an overlay may disable it explicitly.
+
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "gnothective.name" . }}
+  labels:
+    {{- include "gnothective.labels" . | nindent 4 }}
+spec:
+  # Backend pod isolation: default deny (empty ingress plus policyType
+  # Ingress); only inbound TCP 8080 (/metrics and the API) from verified
+  # sources is allowed.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gnothective
+  policyTypes:
+    - Ingress
+  # Egress is intentionally unrestricted in this version: the policy scope is
+  # ingress to /metrics, so egress stays default-allow until negative
+  # connectivity tests are delivered.
+  ingress:
+    # Source 1: the monitoring namespace that scrapes /metrics. Its name is
+    # configurable through networkPolicy.monitoringNamespace and defaults to
+    # "observability".
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace | default "observability" | quote }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Source 2: the Istio ingress gateway (pod app: istio-ingressgateway in the
+    # istio-system namespace) carrying north-south traffic. The pod labels are a
+    # declared assumption to be confirmed by negative connectivity tests in the
+    # target cluster; the selector is app:istio-ingressgateway inside
+    # istio-system.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              app: istio-ingressgateway
+      ports:
+        - protocol: TCP
+          port: 8080
+{{- end }}
+#
+# Generated/modified by AI Kilo, used model litellm/glm-5.3

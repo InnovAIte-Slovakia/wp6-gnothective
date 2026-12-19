@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "corpus_digest": "f025bde9264912dfa1c5f0feed270b7f71d3ea1470e947f897683e8adff0f8d5",
+  "freeze_ts": "2026-12-07T00:00:00Z",
+  "semantics_version": "absence-not-proof/v1",
+  "metrics": {
+    "m1a": {
+      "name": "citation_integrity",
+      "value": 0.8,
+      "numerator": 4,
+      "denominator": 5,
+      "status": "ok",
+      "note": "pre-gate claim population (claims[] + rejected_claims[]/REJECTED_CLAIM rows); claims without citation failure (evidence_not_found|no_usable_evidence|excerpt_mismatch|entity_mismatch|number_mismatch = failure)"
+    },
+    "m1b": {
+      "name": "proven_validity",
+      "value": 1,
+      "numerator": 2,
+      "denominator": 2,
+      "status": "ok",
+      "note": "arbitration_pending: S-M2 blind arbitration refines citation-verified part"
+    },
+    "m2": {
+      "name": "recall_provable",
+      "value": 1,
+      "numerator": 2,
+      "denominator": 2,
+      "status": "ok",
+      "note": "true-PROVEN labels confirmed by corpus / all true-PROVEN labels; missed_proven=0, non-PROVEN entries=1"
+    },
+    "m3": {
+      "name": "completion",
+      "value": 1,
+      "numerator": 4,
+      "denominator": 4,
+      "status": "ok",
+      "note": "reports / all investigations (manifest counts; corpus files carry only investigations with report)"
+    },
+    "m4": {
+      "name": "justified_unresolved",
+      "value": 1,
+      "numerator": 1,
+      "denominator": 1,
+      "status": "ok",
+      "note": "ordered rules: data_limited \u003e multi_hypothesis \u003e budget (calls used\u003e=max) \u003e no_evidence; dispute_expired reserved (#208)"
+    },
+    "m5": {
+      "name": "degraded_share",
+      "value": 0,
+      "numerator": 0,
+      "denominator": 4,
+      "status": "ok",
+      "note": "quorum_degraded column == true OR verifier_verdict column == degraded"
+    },
+    "m6": {
+      "name": "false_veto",
+      "value": 0,
+      "numerator": 0,
+      "denominator": 3,
+      "status": "ok",
+      "note": "count of missed_proven over 3 arbitrated entries (target \u003c=1/cycle); false_proven=0 diagnostic, unknown entries=0"
+    },
+    "m7": {
+      "name": "golden_false_flip",
+      "value": 0,
+      "numerator": 0,
+      "denominator": 2,
+      "status": "ok",
+      "note": "golden true-PROVEN rejected by gate replay / golden true-PROVEN"
+    },
+    "m8": {
+      "name": "elimination_integrity",
+      "value": 1,
+      "numerator": 1,
+      "denominator": 1,
+      "status": "ok",
+      "note": "ELIMINATED rows with \u003e=1 evidence_id; proven_subset=1/1; INV-02 violations=0 (violations[] sorted)"
+    },
+    "m9": {
+      "name": "multi_survivor_share",
+      "value": 0,
+      "numerator": 0,
+      "denominator": 4,
+      "status": "ok",
+      "note": "reports with \u003e1 ACTIVE hypothesis having \u003e=1 evidence_id; root_cause_status_counts = E-07 verdict distribution",
+      "root_cause_status_counts": [
+        {
+          "name": "ELIMINATED_ALL",
+          "count": 0
+        },
+        {
+          "name": "POTENTIAL_CANDIDATE",
+          "count": 0
+        },
+        {
+          "name": "PROVEN",
+          "count": 2
+        },
+        {
+          "name": "UNPROVEN",
+          "count": 1
+        },
+        {
+          "name": "UNRESOLVED",
+          "count": 1
+        }
+      ]
+    },
+    "m10": {
+      "name": "verifier_citation_compliance",
+      "value": null,
+      "numerator": 0,
+      "denominator": 0,
+      "status": "awaiting_data",
+      "note": "legacy reports lack structured verifier objections; fills on post-#204 runs"
+    }
+  }
+}

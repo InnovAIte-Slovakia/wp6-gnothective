@@ -1,0 +1,19 @@
+{{/* toasts.html - single toast fragment for the #toast-stack live region
+  (P3 S3). Defines block "toastItem" rendered from a
+   guiToast{Type,Message,DurationMs}. Standalone partial set (mirror nav_health.html),
+   parsed OUTSIDE the per-view cache so len(r.cache) stays the view count.
+
+   Markup matches app.css (.toast/.toast-success/.toast-error/.toast-info/.toast-
+   message/.toast-dismiss) and app.js selectors EXACTLY (S2; duration
+   zladená s app.js TOAST_DEFAULT 2600 ms — anti-spam: max 1
+   auto-dismiss toast naraz): success/info carry data-toast-duration
+   (auto-dismiss, default 2600 ms); error carries data-toast-type="error" and NO
+   duration - app.js scheduleToast leaves it sticky until the x (.toast-dismiss)
+   button is clicked. Server-render, 0 inline JS.
+   Called from viewRenderer.renderToast (POST action handlers) and the OOB wrap
+   in the feedback success path. */}}
+{{ define "toastItem" }}
+<div class="toast toast-{{ .Type }}"{{ if eq .Type "error" }} data-toast-type="error"{{ else if .DurationMs }} data-toast-duration="{{ .DurationMs }}"{{ else }} data-toast-duration="2600"{{ end }}><span class="toast-message">{{ .Message }}</span><button type="button" class="toast-dismiss" aria-label="Dismiss">×</button></div>
+{{ end }}
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

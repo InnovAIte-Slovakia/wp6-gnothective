@@ -1,0 +1,455 @@
+{{/*
+ investigation_detail.html - view "/investigations/{id}".
+  MINIMUM REQUIRED ROLE: viewer+.
+ Payload (S2, D4): guiInvestigationData - Investigation *InvestigationRow
+  (core; nil => 404), Report *ReportRow (terminal verdict; nil => "-"),
+  Hypotheses []HypothesisRow (nil => "-"), Evidence []EvidenceRow (nil => "-"),
+StateLabel/Terminal/VerdictText (server-derived display helpers, no template
+   logic), Err string (404/500 reason banner), Live bool (S3: server decides
+   whether the SSE pane connects), Stepper []guiInvestigationStep (S5: 5-phase
+   chain pending/active/done server-side). Live SSE progress pane wired in S3
+   (htmx-ext-sse 0BSD, sse-connect/sse-close, zero inline JS); editor+ feedback
+   form anchor (S4) is the #invest-stream sibling below. S5 (D6): raw JSON phase
+   chip removed (pôvodný sse-swap="phase,error") — nahradený phase stepperom
+   (investigationStepper block); live update = hx-trigger="sse:phase" → hx-get
+   detail + hx-select #invest-stepper (server re-render, nie raw JSON).
+
+   (vizuálna parita #v-investigacia, prototyp v1.2 :207-248,
+   :460-558): kompaktná .page-h1 namiesto 28 px h1, banner = 1 px .panel s NOC
+   verdiktom (17 px mono text, žiadna plná výplň) a pravo-zarovnanými metrikami,
+   stepper = ohraničené mono čipy v jednej lište s #inv-actions (Stop), terminál
+   NErenderuje čiarkovaný box "Live progress stream unavailable" (balast),
+   legacy invest-header je zbalený v details.raw-meta pravého stĺpca, verdict
+   panel už NEopakuje Root cause/Verifier verdict z banneru, hypotézy sú 112 px
+   split-karty (.hyp-kind farebný ľavý stĺpec + .hyp-body), receipt panel sa
+   presunul do .inv-side medzi Run a Feedback; layout minmax(0,2fr) proti
+   minmax(300px,1fr). Žiadny inline JS, žiadne nové hx-* atribúty.
+    */}}
+{{ define "title" }}Investigation detail · gnothective{{ end }}
+{{/* investigationStepper (S5, D6): 5-fázový reťazec
+   Ingest→Triage→Agent→Verifier→Report, pending/active/done odvodené server-side
+   (guiInvestigationStepper z .Stepper). Nahradzuje raw JSON phase chip (A6).
+   Volané ako {{ template "investigationStepper" .Payload }} — kontext =
+   guiInvestigationData, takže .Live/.InvestigationID/.Stepper/.Investigation/.StateLabel
+   sú priame polia. Live update: SSE `phase` event = hx-trigger="sse:phase" na
+   #invest-stepper → hx-get detail + hx-select=#invest-stepper → outerHTML swap
+   (server-side re-render fázy, NIE raw JSON; rovnaký sse pattern ako sse:done). */}}
+{{ define "investigationStepper" }}
+<div id="invest-stepper" class="stepper-live" data-testid="inv-stepper"{{ if .Live }} hx-trigger="sse:phase" hx-get="/investigations/{{ if .Investigation }}{{ .Investigation.ID }}{{ end }}" hx-select="#invest-stepper" hx-target="#invest-stepper" hx-swap="outerHTML"{{ end }} role="region" aria-label="Investigation phase stepper">
+  <ol class="stepper" role="list">
+  {{ range .Stepper }}
+    <li class="step step--{{ .State }}" data-phase="{{ .Phase }}">
+      <span class="step-marker" aria-hidden="true">{{ if eq .State "done" }}✓{{ else if eq .State "active" }}●{{ else }}○{{ end }}</span>
+      <span class="step-label">{{ .Name }}</span>
+    </li>
+  {{ end }}
+  </ol>
+  <p class="stream-status" role="status">{{ if .Investigation }}Phase: <span class="chip state-{{ guiDash .Investigation.State }}">{{ guiDash .StateLabel }}</span>{{ else }}<span class="muted">-</span>{{ end }}</p>
+</div>
+{{ end }}
+{{ define "body" }}
+<div class="inv-page">
+{{ if .Payload }}
+{{/* Err/ActionErr bannery MUSIA byť pred {{ if .Payload.Investigation }} — 409/500
+     re-render cancelu nesie ActionErr aj bez Investigation riadku (pôvodné
+     poradie spred; inak sa dôvod chyby stratí — Go test
+     TestGUIInvestigationCancel_NonHTMXConflict409 to stráži). */}}
+{{ if .Payload.Err }}
+  <div class="error-banner" role="alert">{{ .Payload.Err }}</div>
+{{ end }}
+{{ if .Payload.ActionErr }}
+  <div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+{{ if .Payload.Investigation }}
+{{/* krok 1: 28 px h1 → kompaktný .page-h1 (15 px) so short
+     id a .sub (problem cluster + agent model); breadcrumb ostáva klikateľný
+     (compact cez scoped CSS). */}}
+<h1 class="page-h1">Investigation <span class="inv-page-id">{{ guiTrunc .InvestigationID 8 }}</span><span class="sub">problem {{ guiDash .Payload.Investigation.ProblemClusterID }} · {{ guiDash .Payload.Investigation.AgentModel }}</span></h1>
+{{/* S4 (D4): breadcrumbs — Dashboard / Problems / {id} / Investigation {iid}.
+     Middle Problems+{ProblemClusterID} crumb = klikateľné späť na detail problému
+     (/problems, /problems/{ProblemClusterID}); chvost = monospace identifikátor
+     investigácie. Back link ostáva. */}}
+<nav class="breadcrumb inv-breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Dashboard</a></li>
+    <li><a href="/problems">Problems</a></li>
+    <li><a href="/problems/{{ .Payload.Investigation.ProblemClusterID }}">{{ .Payload.Investigation.ProblemClusterID }}</a></li>
+    <li class="crumb-current" aria-current="page">Investigation {{ .InvestigationID }}</li>
+  </ol>
+</nav>
+
+{{/* (vlna F4, nález C z prototypu QA): verdict banner HORE —
+     dve osi (verdikt chip + PROCESNÝ stav badge ako samostatný element, aby
+     „uzavretá" nesplynula s „vyriešená"), causačná veta „Prečo <VERDIKT>
+     (1 veta):" (prvý claim report.json, fallback úprimná veta z root_cause_status)
+     a certainty riadok (survivors · eliminácie s protidôkazom x/y · citácie
+     overené x/y · coverage · verifier). Holé confidence % (starý
+     .confidence-bar) sa NERENDERUJE — % nesie iba coverage s vlastným
+     data-testid="coverage-value" (pytest overuje „žiadne % mimo coverage").
+     bod 4: banner je .panel s jemným 1 px rámom (žiadny 4 px
+     stavový pruh), verdikt = 17 px mono farebný TEXT, vpravo margin-left:auto
+     mono súhrn tokens · calls · duration. Žiadny inline JS, žiadne hx-*. */}}
+{{ if and .Payload.Terminal .Payload.Report }}
+<section class="panel inv-banner inv-banner--{{ .Payload.VerdictState }}" data-testid="inv-banner" aria-label="Verdict banner">
+  <div class="inv-banner-head">
+    <p class="verdict-chip verdict-chip--{{ .Payload.VerdictState }}" data-testid="inv-verdict-chip">
+      <span class="verdict-chip-label">{{ .Payload.VerdictLabel }}</span>
+    </p>
+    <span class="inv-banner-state" data-testid="inv-badge">{{ invBadge .Payload.Investigation.State }}</span>
+    <span class="inv-banner-metrics">{{ .Payload.Beh.Tokens }} tokens · {{ .Payload.Beh.Calls }}/{{ if .Payload.Beh.MaxCalls }}{{ .Payload.Beh.MaxCalls }}{{ else }}—{{ end }} calls · {{ .Payload.Beh.Duration }}</span>
+  </div>
+  <p class="banner-cause" data-testid="banner-cause"><span class="banner-cause-label">Why {{ .Payload.BannerVerdict }} (1 sentence):</span> {{ .Payload.BannerCause }}</p>
+  <p class="banner-certainty" data-testid="banner-certainty">{{ .Payload.BannerCertaintyText }} coverage <code data-testid="coverage-value">{{ .Payload.BannerCoverage }}</code> · verifier {{ .Payload.BannerVerifier }}</p>
+</section>
+{{ end }}
+
+{{/* Stepper (triage → dispatch → agent N volaní → verifier → report) priamo pod
+      bannerom (AK: stav behu viditeľný bez skrolovania). Zdroj pravdy
+      = blok investigationStepper (S5). SSE: keď je Live, hx-ext="sse" +
+      sse-connect obal JE predkom steppera — inak by hx-trigger="sse:phase" na
+      #invest-stepper nedostal eventy (htmx-ext-sse doručuje eventy len potomkom
+      sse-connect elementu). sse:done re-GET skryje terminálny stream.
+      krok 1: stepper je .panel lišta s ohraničenými mono čipmi
+      a #inv-actions je jej pravý okraj; terminál NErenderuje žiadny čiarkovaný
+      "Live progress stream unavailable" box — stepper stačí (balast ~200 px).
+      Stop: terminál = kompaktný disabled .btn + malý inline hint (test_75
+      zachováva #inv-stop aj data-testid="inv-stop-hint"); running = .btn-danger
+      form (ten istý cancel seam, žiadna akcia, ktorá by skončila 409). */}}
+<div class="panel inv-bar">
+{{ if .Payload.Live }}
+<div id="invest-stream" class="stream"
+     hx-ext="sse"
+     sse-connect="/investigations/{{ .InvestigationID }}/stream"
+     sse-close="done"
+     hx-trigger="sse:done"
+     hx-get="/investigations/{{ .InvestigationID }}"
+     hx-target="#invest-stream"
+     hx-swap="outerHTML">
+{{ else }}
+<div id="invest-stream" class="stream">
+{{ end }}
+  {{ template "investigationStepper" .Payload }}
+  {{ if .Payload.Live }}<p class="stream-hint muted">Live investigation progress — phase/error events, done closes the connection.</p>{{ end }}
+</div>
+<div id="inv-actions" class="inv-actions"
+     hx-get="/investigations/{{ .InvestigationID }}"
+     hx-trigger="refreshInvestigation from:body"
+     hx-select="#inv-actions" hx-target="#inv-actions" hx-swap="outerHTML">
+{{ if .Payload.Terminal }}
+  <button type="button" class="btn" id="inv-stop" data-testid="inv-stop" disabled>Stop investigation</button>
+  <span class="muted inv-stop-hint" data-testid="inv-stop-hint" role="status">Stop is available only while the investigation is running.</span>
+{{ else }}
+  <form method="post" action="/investigations/{{ .InvestigationID }}/cancel"
+        hx-post="/investigations/{{ .InvestigationID }}/cancel"
+        hx-target="#toast-stack" hx-swap="beforeend" class="inv-stop-form">
+    <button type="submit" class="btn btn-danger" id="inv-stop" data-testid="inv-stop" title="Stop running investigation">Stop investigation</button>
+  </form>
+{{ end }}
+</div>
+</div>
+
+<div class="inv-layout">
+<div class="inv-main">
+{{/* bod 2: verdict panel už NEopakuje Root cause / Verifier
+     verdict z banneru — ponecháva warning bannery (QuorumDegraded,
+     LayersConflict, DataLimited), verdict_reason row (kontrakt) a report
+     markdown v .panel s panel-h "Root cause & report"; .report bez 85ch
+     centrovania (max-width: none v scoped CSS — prázdne okraje v paneli). */}}
+{{ if .Payload.Terminal }}
+<section class="verdict panel">
+  <div class="panel-h"><span class="t">Root cause &amp; report</span><span class="r">verdict detail</span></div>
+  {{ if .Payload.Report }}
+    {{ if .Payload.Report.QuorumDegraded }}
+      <p class="warn" role="alert">provisional — degraded verification</p>
+    {{ end }}
+    {{/* layers conflict — verifier approved but citation gate
+        rejected ≥1 claim (report.json layers_conflict -> Payload.LayersConflict,
+        server-derived); honest warning, not silent OK. No inline JS, no hx-*. */}}
+    {{ if .Payload.LayersConflict }}
+      <p class="warn" role="alert">⚠️ Layers conflict — verifier approved but citation gate rejected claims</p>
+    {{ end }}
+    {{/* data limited — UNRESOLVED kvôli chýbajúcim
+        dátovým zdrojom (report.json data_limited -> Payload.DataLimited; flag
+        riadi, cite-only dokument badge nezapne — locked C2). Mená zdrojov
+        (DataLimitedSources = data_limited_sources[].name) v natívnom tooltipe
+        (title); bez mien len úprimný text bez zoznamu. Žiadny inline JS,
+        žiadne htmx atribúty. */}}
+    {{ if .Payload.DataLimited }}
+      <p class="warn" role="alert" title="UNRESOLVED due to missing sources{{ if .Payload.DataLimitedSources }}: {{ range $i, $n := .Payload.DataLimitedSources }}{{ if $i }}, {{ end }}{{ $n }}{{ end }}{{ end }}">⚠️ data-limited</p>
+    {{ end }}
+    <div class="verdict-body">
+    {{/* S3: structured verdict_reason z report.json (.Payload.VerdictReason,
+        server-derived; empty => guiDash dash). dt/dd musia zostať pri sebe bez
+        whitespace (Go render test <dt>Verdict reason</dt><dd>—</dd>). Plain text
+        in dd = html/template auto-escape (LLM free-form, NOT template.HTML). */}}
+    <dl class="kv verdict-reason"><dt>Verdict reason</dt><dd>{{ guiDash .Payload.VerdictReason }}</dd></dl>
+    {{/* D7: report markdown → HTML render server-side cez goldmark (default,
+          bezpečný profile; raw HTML + javascript: URL neutralizované, DEC-2).
+          .Payload.ReportHTML = template.HTML (guiRenderReportMarkdown). */}}
+    {{ if .Payload.ReportHTML }}
+      <div class="report">{{ .Payload.ReportHTML }}</div>
+    {{ else if .Payload.Report.Markdown }}
+      <p class="placeholder">Report markdown empty (-).</p>
+    {{ else }}
+      <p class="placeholder">Report empty (-).</p>
+    {{ end }}
+    </div>
+  {{ else }}
+    <p class="placeholder">Report not available yet (-).</p>
+  {{ end }}
+</section>
+{{ else }}
+<section class="verdict panel">
+  <div class="panel-h"><span class="t">Root cause &amp; report</span></div>
+  <p class="placeholder">Pending - the report is produced once the investigation reaches a terminal state (-).</p>
+</section>
+{{ end }}
+
+{{/* krok 3.2: hypotézy = 112 px split-karty prototypu v1.2
+     (.hyp-kind farebný ľavý stĺpec △ survived zlatá / ✓ eliminated zelená,
+     1 px oddeľovač, .hyp-body s textom, zeleným counter-evidence blokom cez
+     CSS ::before label a .cit chipmi). Zachované všetky testid: hyp-row,
+     hyp-row-<kind>, hyp-cits, counter-evidence, cit-chip, cit-unavailable.
+     hypotézy NIE sú gátované na prázdny ReportHTML (protidôkaz
+     vyradenej hypotézy musí byť viditeľný aj pri markdown reporte). */}}
+<section class="hypotheses">
+  <div class="panel-h"><span class="t">Hypotheses</span><span class="r">survivors / eliminated with counter-evidence</span></div>
+  <div class="panel-b">
+  {{ if .Payload.HypCards }}
+    <ol class="hyp">
+    {{ range .Payload.HypCards }}
+      <li class="hyp-row hyp-row--{{ .Kind }}" data-testid="hyp-row" data-hyp-kind="{{ .Kind }}">
+        <span class="hyp-kind">
+          <span class="hyp-glyph" aria-hidden="true">{{ .Glyph }}</span>
+          <span class="hyp-state" data-testid="hyp-row-{{ .Kind }}">{{ .Label }}</span>
+          <span class="hyp-ord">#{{ .Ord }}</span>
+        </span>
+        <span class="hyp-body">
+          <span class="hyp-text">{{ .Text }}</span>
+          {{ if eq .Kind "eliminated" }}<span class="counter-evidence" data-testid="counter-evidence">{{ .CounterEvidence }}</span>{{ end }}
+          <span class="hyp-citline">
+            <span class="muted hyp-cits" data-testid="hyp-cits">[{{ .CitationCount }} cit.]</span>
+            {{ range .Chips }}{{ if .Resolvable }}<button type="button" class="cit" data-testid="cit-chip" data-evidence-id="{{ .EvidenceID }}" hx-get="/investigations/{{ $.Payload.Investigation.ID }}/evidence/{{ .EvidenceID }}" hx-target="#inv-evidence-slot" hx-swap="innerHTML" title="Show evidence excerpt">{{ .Label }}</button>{{ else }}<span class="cit cit-unavailable" data-testid="cit-unavailable" data-evidence-id="{{ .EvidenceID }}" aria-disabled="true">evidence unavailable</span>{{ end }}{{ end }}
+          </span>
+        </span>
+      </li>
+    {{ end }}
+    </ol>
+  {{ else }}
+    <p class="placeholder">No hypotheses (-).</p>
+  {{ end }}
+  </div>
+</section>
+
+{{/* claims — každá citácia je chip (tool + čas), klik
+     otvorí excerpt dôkazu TEJTO investigácie cez existujúcu UI-11 cestu
+     (hx-get /investigations/{id}/evidence/{eid} → #inv-evidence-slot).
+     Cudzí/chýbajúci dôkaz = neaktívny chip „dôkaz nedostupný" (excerpt cudzieho
+     dôkazu sa NIKDY nezobrazí — Blok K). Surové UUID v texte claimu nie sú —
+     UUID nesie len atribút chipu. */}}
+{{ if .Payload.ClaimCards }}
+<section class="claims panel" data-testid="claims-section">
+  <div class="panel-h"><span class="t">Claims</span><span class="r">click = evidence excerpt</span></div>
+  <div class="panel-b">
+  <ol class="claims-list">
+  {{ range .Payload.ClaimCards }}
+    <li class="claim">
+      <span class="claim-text">{{ .Text }}</span>
+      {{ if .Chips }}
+      <span class="claim-cits">
+      {{ range .Chips }}
+        {{ if .Resolvable }}<button type="button" class="cit" data-testid="cit-chip" data-evidence-id="{{ .EvidenceID }}" hx-get="/investigations/{{ $.Payload.Investigation.ID }}/evidence/{{ .EvidenceID }}" hx-target="#inv-evidence-slot" hx-swap="innerHTML" title="Show evidence excerpt">{{ .Label }}</button>{{ else }}<span class="cit cit-unavailable" data-testid="cit-unavailable" data-evidence-id="{{ .EvidenceID }}" aria-disabled="true">evidence unavailable</span>{{ end }}
+      {{ end }}
+      </span>
+      {{ end }}
+    </li>
+  {{ end }}
+  </ol>
+  </div>
+</section>
+{{ end }}
+
+{{/* Pamäť investigácie (AK-7): štruktúrované fakty, ktoré
+      model zapísal počas behu (investigation_memory; ≥1 evidence_id vynútené
+      zápisom aj DB CHECK — žiadny voľný text bez dôkazov). Renderuje sa VÝHRADNE
+      zo štruktúrovaných riadkov (MemoryRow: Turn/Fact/EvidenceIDs/FullBacked);
+      fact text aj evidence id prechádzajú html/template auto-escape (NIE
+      template.HTML) — žiadny escape hatch. Sekcia je pracovný stav, takže sa
+      ukazuje aj pred reportom; prázdna pamäť ⇒ sekcia sa nevykreslí (žiadny
+      layout shift pre staré investigácie). Žiadne hx-*, žiadny inline JS. */}}
+{{ if .Payload.Memory }}
+<section class="memory">
+  <div class="panel-h"><span class="t">Investigation memory — what we found and what it rests on</span><span class="r">working state</span></div>
+  <div class="panel-b">
+  <table class="table">
+    <thead><tr><th>Turn</th><th>Fact</th><th>Evidence</th><th>Full data</th></tr></thead>
+    <tbody>
+    {{ range .Payload.Memory }}
+      <tr>
+        <td><code>t{{ .Turn }}</code></td>
+        <td>{{ guiDash .Fact }}</td>
+        <td>{{ if .EvidenceIDs }}{{ range $i, $e := .EvidenceIDs }}{{ if $i }}, {{ end }}<code title="{{ $e }}">{{ guiTrunc $e 8 }}</code>{{ end }}{{ else }}—{{ end }}</td>
+        <td>{{ if .FullBacked }}<span class="chip state-resolved">✓ full data</span>{{ else }}<span class="warn">⚠ bounded</span>{{ end }}</td>
+      </tr>
+    {{ end }}
+    </tbody>
+  </table>
+  </div>
+</section>
+{{ end }}
+</div>
+<aside class="inv-side">
+{{/* jediný cieľ popoveru excerptu (htmx hx-target); prázdny
+     ⇒ CSS ho skryje. Sticky pravý stĺpec = excerpt je vidieť pri kliku na
+     chip v claims/hypotézach aj v receipt paneli. Slot je PRVÝ
+     v pravom stĺpci, pod ním Run → Evidence receipt → Feedback → raw metadata. */}}
+<div id="inv-evidence-slot" class="m7-evidence-slot inv-evidence-slot" data-testid="inv-evidence-slot" data-investigation="{{ .Payload.Investigation.ID }}"></div>
+{{/* krok 3.3: Run panel nesie kompaktný procesný stav chip
+     (viditeľná druhá os pre test_75; invest-header je zbalený v raw metadata). */}}
+<section class="card beh-panel panel" data-testid="beh-panel" aria-label="Investigation run">
+  <div class="panel-h"><span class="t">Run</span><span class="r"><span class="chip state-{{ guiDash .Payload.Investigation.State }}" data-testid="beh-state">{{ guiDash .Payload.Investigation.State }}</span></span></div>
+  <div class="panel-b">
+  <dl class="kv">
+    <dt>Agent model</dt><dd>{{ guiDash .Payload.Beh.AgentModel }}</dd>
+    <dt>Verifier model</dt><dd>{{ guiDash .Payload.Beh.VerifierModel }}</dd>
+    <dt>Tokens</dt><dd><code>{{ .Payload.Beh.Tokens }}</code></dd>
+    <dt>Calls / budget</dt>
+    <dd>
+      <code>{{ .Payload.Beh.Calls }} / {{ if .Payload.Beh.MaxCalls }}{{ .Payload.Beh.MaxCalls }}{{ else }}—{{ end }}</code>
+      {{ if .Payload.Beh.MaxCalls }}<span class="budget-bar" role="img" aria-label="Budget exhausted {{ .Payload.Beh.BudgetFill }} percent"><span class="budget-bar-fill" style="width:{{ .Payload.Beh.BudgetFill }}%"></span></span>{{ end }}
+    </dd>
+    <dt>Duration</dt><dd>{{ guiDash .Payload.Beh.Duration }}</dd>
+    <dt>Coverage</dt><dd><code data-testid="coverage-value">{{ .Payload.Beh.Coverage }}</code></dd>
+  </dl>
+  </div>
+</section>
+
+{{/* bod 3: Evidence receipt sa PRESUNUL z ľavého stĺpca sem —
+     pod kartu Run a NAD Feedback, aby operátor mal pri čítaní hypotéz a claimov
+     receipt aj popover excerptu vedľa seba. Testid receipt-panel/receipt-row a
+     hx-target="#inv-evidence-slot" ostávajú (kontrakt). */}}
+<section class="evidence panel" data-testid="receipt-panel">
+  <div class="panel-h"><span class="t">Evidence — receipt</span><span class="r">click = excerpt</span></div>
+  <div class="panel-b receipt-body">
+  {{ if .Payload.ReceiptRows }}
+    <ol class="receipt">
+    {{ range .Payload.ReceiptRows }}
+      <li>
+        <button type="button" class="evrow" data-testid="receipt-row" data-evidence-id="{{ .EvidenceID }}" hx-get="/investigations/{{ $.Payload.Investigation.ID }}/evidence/{{ .EvidenceID }}" hx-target="#inv-evidence-slot" hx-swap="innerHTML" title="Show evidence excerpt">
+          <time class="evrow-ts" datetime="{{ .TsISO }}">{{ .Ts }}</time>
+          <code class="evrow-tool">{{ .Tool }}</code>
+          <span class="evrow-excerpt">{{ .Excerpt }}</span>
+        </button>
+      </li>
+    {{ end }}
+    </ol>
+  {{ else }}
+    <p class="placeholder">No evidence (-).</p>
+  {{ end }}
+  </div>
+</section>
+
+{{ if ge .Level 2 }}
+<section class="feedback panel">
+  <div class="panel-h"><span class="t">Feedback</span></div>
+ {{/* S7 (D8): collapsed <details> „Rate this investigation" + 3
+        BIG choice karty (radio-backed Confirmed/Incorrect/Partial) + corrected+note
+        textarea. Odoslanie = hx-post na existujúcu route
+        /investigations/{{ .InvestigationID }}/feedback (editor+, MIMO
+        /api/v1) s hx-target=#feedback-form + hx-swap=outerHTML: server vráti inline
+        „Ďakujeme" fragment (200, handler guiIsHTMXRequest vetva), nie redirect.
+        action/method = no-JS fallback (bežný formulár → 303, tá istá route).
+        Zobrazenie len pre done investigáciu (guiInvestigationDone =
+        reported|failed|canceled|closed = .Payload.Terminal); running = disabled
+        s úprimným hintom (manuál §5.4 k stavu mlčí → úprimný disabled hint; handler
+        by inak vrátil 409 done-gate). */}}
+  {{ if .Payload.Terminal }}
+  <details class="feedback-details">
+    <summary>Rate this investigation</summary>
+    <form id="feedback-form" method="post" action="/investigations/{{ .InvestigationID }}/feedback"
+          hx-post="/investigations/{{ .InvestigationID }}/feedback"
+          hx-target="#feedback-form" hx-swap="outerHTML" class="feedback-form">
+      <div class="choice-cards" role="radiogroup" aria-label="Was the investigation's conclusion correct?">
+        <label class="choice-card">
+          <input type="radio" name="rating" value="confirmed" checked>
+          <span class="choice-card-text">Confirmed</span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="rating" value="incorrect">
+          <span class="choice-card-text">Incorrect</span>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="rating" value="partial">
+          <span class="choice-card-text">Partial</span>
+        </label>
+      </div>
+      <label>Corrected root cause
+        <textarea name="corrected_root_cause" rows="3" placeholder="optional — your corrected root cause"></textarea>
+      </label>
+      <label>Note
+        <textarea name="note" rows="3" placeholder="optional — any additional context"></textarea>
+      </label>
+      <button type="submit" class="btn">Submit feedback</button>
+    </form>
+  </details>
+  {{ else }}
+  <p class="feedback-disabled" role="status">Feedback is available once the investigation closes (state: {{ guiDash .Payload.Investigation.State }}).</p>
+  {{ end }}
+</section>
+{{ end }}
+
+{{/* bod 2: legacy 13-riadkový <section class="invest-header">
+     <dl> sa presunul do zbaleného <details class="panel raw-meta"> (pod kartou
+     Run) — duplikoval Run kartu v pravom stĺpci a tlačil obsah pod ohyb.
+     State chip ostáva v dl (test kontrakt), viditeľný stav nesie beh-state chip. */}}
+<details class="panel raw-meta">
+  <summary class="panel-h"><span class="t">Run metadata (raw)</span><span class="r">ID · attempt · budget JSON</span></summary>
+  <section class="invest-header">
+    <dl class="kv">
+      <dt>ID</dt><dd><code title="{{ .Payload.Investigation.ID }}" data-copy="{{ .Payload.Investigation.ID }}">{{ .Payload.Investigation.ID }}</code></dd>
+      <dt>Problem cluster</dt><dd><code title="{{ .Payload.Investigation.ProblemClusterID }}" data-copy="{{ .Payload.Investigation.ProblemClusterID }}">{{ guiDash .Payload.Investigation.ProblemClusterID }}</code></dd>
+      <dt>State</dt><dd><span class="chip state-{{ guiDash .Payload.Investigation.State }}">{{ guiDash .Payload.Investigation.State }}</span> <span class="muted">({{ guiDash .Payload.StateLabel }})</span></dd>
+      <dt>Attempt</dt><dd>{{ .Payload.Investigation.Attempt }}</dd>
+      <dt>Agent model</dt><dd>{{ guiDash .Payload.Investigation.AgentModel }}</dd>
+      <dt>Verifier model</dt><dd>{{ guiDash .Payload.Investigation.VerifierModel }}</dd>
+      <dt>Stall reason</dt><dd>{{ guiDash .Payload.Investigation.StallReason }}</dd>
+      <dt>Started</dt><dd>{{ guiTimeHTML .Payload.Investigation.StartedAt }}</dd>
+      <dt>Finished</dt><dd>{{ guiTimeHTML .Payload.Investigation.FinishedAt }}</dd>
+      <dt>Token cost</dt><dd>{{ .Payload.Investigation.TokenCost }}</dd>
+      <dt>Budget</dt><dd><code>{{ guiDash .Payload.Budget }}</code></dd>
+      <dt>Budget used</dt><dd><code>{{ guiDash .Payload.BudgetUsed }}</code></dd>
+      <dt>Fallback used</dt><dd><code>{{ guiDash .Payload.FallbackUsed }}</code></dd>
+    </dl>
+  </section>
+</details>
+</aside>
+</div>
+
+{{ else }}
+<p class="placeholder">Investigation not available.</p>
+{{ end }}
+
+<p><a href="/">← Back to dashboard</a></p>
+
+{{ else }}
+<p class="placeholder">Investigation detail data unavailable.</p>
+{{ end }}
+</div>
+{{ end }}
+{{ template "layout" . }}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

@@ -1,0 +1,246 @@
+# Synthetic GitLab CI job trace fixture — escrow review 137-2 (issue #384).
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+#
+# Provenance: this file used to hold a real runner log of a private instance.
+# For the escrow export it is replaced by a hand-written synthetic trace: all
+# pod names, runner tokens, system ids, project ids, workspace paths, MR refs,
+# scanner server ids and node names are invented. The trace is DATA consumed by
+# the job-trace parser, so it carries no code marking: this header is inert text
+# for the parser (no marker prefix, no terminal-error marker) and the AI marking
+# of the change lives in the consuming test file comment.
+#
+# Shape coverage the parser must still see (FCT-2026-1214-001: identical shapes,
+# identical outcome classes):
+#   - runner section marker lines "<kind>:<unix>:<name>" for prepare_executor,
+#     prepare_script, get_sources, step_script, archive_cache and
+#     cleanup_file_variables; marker kind and name words are never written
+#     joined with a colon in this header, so it cannot be mistaken for a marker.
+#   - ANSI CSI prefixes (ESC[0K, ESC[36;1m, ESC[32;1m, ESC[31;1m) on runner and
+#     job lines, and a bare ESC[0;m trailing noise line.
+#   - size arithmetic: the whole trace is ~22 KB of runes, well above twice the
+#     8192-rune tail-keep budget, so failure_summary trace_bytes and the excerpt
+#     header must be computed from the full trace, not from the kept tail; the
+#     terminal job-failure line sits in that kept tail.
+#   - identifier formats: kubectl pod and PVC names, runner short token, runner
+#     system id, pipeline project id, /builds/<group>/<project> workspace paths,
+#     MR ref and refs/merge-requests/<iid>/head, approval-gate failure text,
+#     scanner "Server id:" line, project key and quality-gate dashboard link.
+# Timeline is internally consistent: 2026-11-03T09:12:01Z .. 09:13:34Z, every
+# section epoch equals the second of its timestamp, and the durations printed by
+# the scanner advance with its own clock.
+2026-11-03T09:12:01.033032Z 00O [0KRunning with gitlab-runner 18.5.0 (bda84871)[0;m
+2026-11-03T09:12:01.033060Z 00O [0K  on runner-pod-0 0AbCdEf-g, system ID: r_synthetic0000000[0;m
+2026-11-03T09:12:01.033076Z 00O [0K  feature flags: FF_USE_ADVANCED_POD_SPEC_CONFIGURATION:true, FF_PRINT_POD_EVENTS:true, FF_TIMESTAMPS:true[0;m
+2026-11-03T09:12:01.033218Z 00O section_start:1793697121:prepare_executor
+2026-11-03T09:12:01.033224Z 00O+[0K[0K[36;1mPreparing the "kubernetes" executor[0;m[0;m
+2026-11-03T09:12:01.033312Z 00O [0KUsing Kubernetes namespace: ci[0;m
+2026-11-03T09:12:01.033891Z 00O [0KUsing Kubernetes executor with image registry.example.com/base-images/golang:1.26.9-debian13@sha256:6d1a9b2c4e8f0a1b3c5d7e9f2a4c6e8b0d1f3a5c7e9b1d3f5a7c9e1b3d5f7a9c ...[0;m
+2026-11-03T09:12:01.033902Z 00O [0KUsing attach strategy to execute scripts...[0;m
+2026-11-03T09:12:01.033920Z 00O [0KUsing effective pull policy of [] for container helper[0;m
+2026-11-03T09:12:01.033929Z 00O [0KUsing effective pull policy of [] for container init-permissions[0;m
+2026-11-03T09:12:01.033936Z 00O [0KUsing effective pull policy of [] for container build[0;m
+2026-11-03T09:12:01.141353Z 00O section_end:1793697121:prepare_executor
+2026-11-03T09:12:01.141369Z 00O+[0Ksection_start:1793697121:prepare_script
+2026-11-03T09:12:01.141846Z 00O+[0K[0K[36;1mPreparing environment[0;m[0;m
+2026-11-03T09:12:01.144228Z 00O [0KUsing FF_USE_POD_ACTIVE_DEADLINE_SECONDS, the Pod activeDeadlineSeconds will be set to the job timeout: 1h0m0s...[0;m
+2026-11-03T09:12:01.144265Z 00O [0;33mWARNING: Advanced Pod Spec configuration enabled, merging the provided PodSpec to the generated one. This is a beta feature and is subject to change. Feedback is collected in this issue: https://gitlab.com/gitlab-org/gitlab-runner/-/issues/29659 ...[0;m
+2026-11-03T09:12:01.199561Z 00O [0KSubscribing to Kubernetes Pod events...[0;m
+2026-11-03T09:12:01.236973Z 00E Type      Reason             Message
+2026-11-03T09:12:01.237014Z 00E Warning   FailedScheduling   0/1 nodes are available: waiting for ephemeral volume controller to create the persistentvolumeclaim "runner-0abcdefg-project-1-concurrent-4-a1b2c3d4-builds". preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+2026-11-03T09:12:09.502640Z 00E Normal   Scheduled   Successfully assigned ci/runner-0abcdefg-project-1-concurrent-4-a1b2c3d4 to node-1
+2026-11-03T09:12:11.793358Z 00E Normal   Pulled   Container image "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v18.5.0" already present on machine
+2026-11-03T09:12:12.000422Z 00E Normal   Created   Created container: init-permissions
+2026-11-03T09:12:12.406947Z 00E Normal   Started   Started container init-permissions
+2026-11-03T09:12:13.460470Z 00E Normal   Pulled   Container image "registry.example.com/base-images/golang:1.26.9-debian13@sha256:6d1a9b2c4e8f0a1b3c5d7e9f2a4c6e8b0d1f3a5c7e9b1d3f5a7c9e1b3d5f7a9c" already present on machine
+2026-11-03T09:12:13.529929Z 00E Normal   Created   Created container: build
+2026-11-03T09:12:13.866398Z 00E Normal   Started   Started container build
+2026-11-03T09:12:13.870123Z 00E Normal   Pulled   Container image "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v18.5.0" already present on machine
+2026-11-03T09:12:13.939697Z 00E Normal   Created   Created container: helper
+2026-11-03T09:12:14.372765Z 00E Normal   Started   Started container helper
+2026-11-03T09:12:17.407536Z 01O Running on runner-0abcdefg-project-1-concurrent-4-a1b2c3d4 via runner-pod-0...
+2026-11-03T09:12:17.407552Z 01O 
+2026-11-03T09:12:17.407596Z 00O section_end:1793697137:prepare_script
+2026-11-03T09:12:17.407599Z 00O+[0Ksection_start:1793697137:get_sources
+2026-11-03T09:12:17.408805Z 00O+[0K[0K[36;1mGetting source from Git repository[0;m[0;m
+2026-11-03T09:12:18.422155Z 01O [32;1mGitaly correlation ID: 01SYNTHETIC0000000000000000[0;m
+2026-11-03T09:12:18.422169Z 01O [32;1mFetching changes with git depth set to 50...[0;m
+2026-11-03T09:12:18.422177Z 01O Initialized empty Git repository in /builds/example/project/.git/
+2026-11-03T09:12:18.422191Z 01O [32;1mCreated fresh repository.[0;m
+2026-11-03T09:12:20.917416Z 01O [32;1mChecking out 1a2b3c4d as detached HEAD (ref is refs/merge-requests/1/head)...[0;m
+2026-11-03T09:12:21.418138Z 01O 
+2026-11-03T09:12:21.418155Z 01O [32;1mSkipping Git submodules setup[0;m
+2026-11-03T09:12:21.418161Z 01O 
+2026-11-03T09:12:21.418235Z 00O section_end:1793697141:get_sources
+2026-11-03T09:12:21.418238Z 00O+[0Ksection_start:1793697141:step_script
+2026-11-03T09:12:21.428909Z 00O+[0K[0K[36;1mExecuting "step_script" stage of the job script[0;m[0;m
+2026-11-03T09:12:21.916854Z 01O /scripts-1-1001/step_script: line 17: grep: command not found
+2026-11-03T09:12:21.916872Z 01O [32;1m$ go test -race -coverprofile=coverage.out ./...[0;m
+2026-11-03T09:12:23.104121Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/internal/core/ingest 1.204s coverage: 84.2% of statements
+2026-11-03T09:12:23.207530Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/internal/core/qualityreplay 2.311s coverage: 86.9% of statements
+2026-11-03T09:12:23.414998Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/internal/api 1.402s coverage: 82.5% of statements
+2026-11-03T09:12:24.418565Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/internal/core/agentloop 1.709s coverage: 83.8% of statements
+2026-11-03T09:12:24.552013Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/internal/core/anchorextract 0.644s coverage: 87.2% of statements
+2026-11-03T09:12:24.702338Z 01O ok  github.com/InnovAIte-Slovakia/wp6-gnothective/tests/docs 1.611s coverage: 91.7% of statements
+2026-11-03T09:12:24.703101Z 01O [32;1m$ sonar-scanner -Dsonar.qualitygate.wait=true[0;m
+2026-11-03T09:12:25.033032Z 01O 09:12:24.750 INFO  Load global settings (done) | time=3749ms
+2026-11-03T09:12:25.033081Z 01O 09:12:24.753 INFO  Loading required plugins
+2026-11-03T09:12:25.033104Z 01O 09:12:24.775 INFO  Load plugins index
+2026-11-03T09:12:25.033129Z 01O 09:12:24.798 INFO  Load plugins index (done) | time=23ms
+2026-11-03T09:12:25.033151Z 01O 09:12:24.799 INFO  Load/download plugins
+2026-11-03T09:12:26.780442Z 01O 09:12:26.480 INFO  Load/download plugins (done) | time=1681ms
+2026-11-03T09:12:27.331088Z 01O 09:12:27.081 INFO  Process project properties
+2026-11-03T09:12:27.331127Z 01O 09:12:27.122 INFO  Process project properties (done) | time=40ms
+2026-11-03T09:12:27.331154Z 01O 09:12:27.133 INFO  Project key: example-project
+2026-11-03T09:12:27.331178Z 01O 09:12:27.134 INFO  Base dir: /builds/example/project
+2026-11-03T09:12:27.331201Z 01O 09:12:27.134 INFO  Working dir: /builds/example/project/.scannerwork
+2026-11-03T09:12:27.331236Z 01O 09:12:27.146 INFO  Load project settings for component key: 'example-project'
+2026-11-03T09:12:27.331271Z 01O 09:12:27.169 INFO  Load project settings for component key: 'example-project' (done) | time=23ms
+2026-11-03T09:12:27.470913Z 01O 09:12:27.202 INFO  Load quality profiles
+2026-11-03T09:12:27.470947Z 01O 09:12:27.255 INFO  Load quality profiles (done) | time=53ms
+2026-11-03T09:12:27.470981Z 01O 09:12:27.277 INFO  Auto-configuring with CI 'Gitlab CI'
+2026-11-03T09:12:27.471013Z 01O 09:12:27.293 INFO  Load active rules
+2026-11-03T09:12:27.471047Z 01O 09:12:27.765 INFO  Load active rules (done) | time=472ms
+2026-11-03T09:12:27.471089Z 01O 09:12:27.772 INFO  Load analysis cache
+2026-11-03T09:12:27.471132Z 01O 09:12:27.914 INFO  Load analysis cache | time=141ms
+2026-11-03T09:12:28.120552Z 01O 09:12:27.992 INFO  Preprocessing files...
+2026-11-03T09:12:29.290884Z 01O 09:12:28.858 INFO  7 languages detected in 646 preprocessed files (done) | time=863ms
+2026-11-03T09:12:29.290919Z 01O 09:12:28.859 INFO  726 files ignored because of inclusion/exclusion patterns
+2026-11-03T09:12:29.290951Z 01O 09:12:28.859 INFO  26 files ignored because of scm ignore settings
+2026-11-03T09:12:29.290987Z 01O 09:12:28.862 INFO  Loading plugins for detected languages
+2026-11-03T09:12:29.291019Z 01O 09:12:28.862 INFO  Load/download plugins
+2026-11-03T09:12:29.291052Z 01O 09:12:30.881 INFO  Load/download plugins (done) | time=2018ms
+2026-11-03T09:12:31.500771Z 01O 09:12:31.136 INFO  Load project repositories
+2026-11-03T09:12:31.500804Z 01O 09:12:31.259 INFO  Load project repositories (done) | time=123ms
+2026-11-03T09:12:31.500839Z 01O 09:12:31.280 INFO  Indexing files...
+2026-11-03T09:12:31.500871Z 01O 09:12:31.280 INFO  Project configuration:
+2026-11-03T09:12:31.500902Z 01O 09:12:31.281 INFO    Excluded sources: **/vendor/**, **/dist/**, **/*.pem, **/*.crt, **/web/templates/**, **/web/assets/static/htmx*.js, **/tests/ui/**, **/*_test.go
+2026-11-03T09:12:31.500935Z 01O 09:12:31.281 INFO    Included tests: **/*_test.go
+2026-11-03T09:12:31.500969Z 01O 09:12:31.281 INFO    Excluded sources for coverage: **/*_test.go, **/cmd/**, **/*.css
+2026-11-03T09:12:31.501004Z 01O 09:12:31.495 INFO  646 files indexed (done) | time=214ms
+2026-11-03T09:12:31.700338Z 01O 09:12:31.518 INFO  Quality profile for css: Sonar way
+2026-11-03T09:12:31.700371Z 01O 09:12:31.522 INFO  Quality profile for docker: Sonar way
+2026-11-03T09:12:31.700405Z 01O 09:12:31.522 INFO  Quality profile for go: Sonar way
+2026-11-03T09:12:31.700438Z 01O 09:12:31.522 INFO  Quality profile for js: Sonar way
+2026-11-03T09:12:31.700471Z 01O 09:12:31.523 INFO  Quality profile for json: Sonar way
+2026-11-03T09:12:31.700504Z 01O 09:12:31.523 INFO  Quality profile for web: Sonar way
+2026-11-03T09:12:31.700537Z 01O 09:12:31.523 INFO  Quality profile for yaml: Sonar way
+2026-11-03T09:12:31.700570Z 01O 09:12:31.523 INFO  ------------- Run sensors on module Example Project
+2026-11-03T09:12:31.800771Z 01O 09:12:31.578 INFO  Load metrics repository
+2026-11-03T09:12:31.800803Z 01O 09:12:31.627 INFO  Load metrics repository (done) | time=49ms
+2026-11-03T09:12:32.600184Z 01O 09:12:32.379 INFO  Sensor HTML [web]
+2026-11-03T09:12:32.600217Z 01O 09:12:32.831 INFO  Sensor HTML [web] (done) | time=453ms
+2026-11-03T09:12:32.600249Z 01O 09:12:32.832 INFO  Sensor JaCoCo XML Report Importer [jacoco]
+2026-11-03T09:12:32.600282Z 01O 09:12:32.833 INFO  'sonar.coverage.jacoco.xmlReportPaths' is not defined. Using default locations: target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,build/reports/jacoco/test/jacocoTestReport.xml
+2026-11-03T09:12:32.600315Z 01O 09:12:32.835 INFO  No report imported, no coverage information will be imported by JaCoCo XML Report Importer
+2026-11-03T09:12:32.600348Z 01O 09:12:32.835 INFO  Sensor JaCoCo XML Report Importer [jacoco] (done) | time=4ms
+2026-11-03T09:12:32.600381Z 01O 09:12:32.877 INFO  Sensor Code Quality and Security for Go [go]
+2026-11-03T09:12:32.600414Z 01O 09:12:32.883 INFO  24 folders (183 files) to be analyzed
+2026-11-03T09:12:44.200617Z 01O 09:12:43.985 INFO  18 / 24 folders analyzed, current folder: /builds/example/project/internal/core/triage (11 files, parsing)
+2026-11-03T09:12:44.200652Z 01O 09:12:44.955 INFO  24/24 folders (183 files) have been analyzed
+2026-11-03T09:12:44.200686Z 01O 09:12:44.956 INFO  Sensor Code Quality and Security for Go [go] (done) | time=12119ms
+2026-11-03T09:12:44.200719Z 01O 09:12:44.957 INFO  Sensor Go Cover sensor for Go coverage [go]
+2026-11-03T09:12:44.200752Z 01O 09:12:44.958 INFO  Load coverage report from '/builds/example/project/coverage.out'
+2026-11-03T09:12:45.800123Z 01O 09:12:45.350 INFO  Sensor Go Cover sensor for Go coverage [go] (done) | time=394ms
+2026-11-03T09:12:45.800156Z 01O 09:12:45.351 INFO  Sensor IaC CloudFormation Sensor [iac]
+2026-11-03T09:12:45.800189Z 01O 09:12:45.379 INFO  There are no files to be analyzed for the CloudFormation language
+2026-11-03T09:12:45.800222Z 01O 09:12:45.379 INFO  Sensor IaC CloudFormation Sensor [iac] (done) | time=29ms
+2026-11-03T09:12:45.800255Z 01O 09:12:45.379 INFO  Sensor IaC cfn-lint report Sensor [iac]
+2026-11-03T09:12:45.800288Z 01O 09:12:45.380 INFO  Sensor IaC cfn-lint report Sensor [iac] (done) | time=1ms
+2026-11-03T09:12:45.800321Z 01O 09:12:45.380 INFO  Sensor IaC Kubernetes Sensor [iac]
+2026-11-03T09:12:45.800354Z 01O 09:12:45.499 INFO  14 source files to be parsed
+2026-11-03T09:12:45.800387Z 01O 09:12:45.984 INFO  14/14 source files have been parsed
+2026-11-03T09:12:45.800420Z 01O 09:12:45.985 INFO  14 source files to be analyzed
+2026-11-03T09:12:45.800453Z 01O 09:12:46.072 INFO  14/14 source files have been analyzed
+2026-11-03T09:12:45.800486Z 01O 09:12:46.073 INFO  14 source files to be checked
+2026-11-03T09:12:45.800519Z 01O 09:12:46.137 INFO  14/14 source files have been checked
+2026-11-03T09:12:45.800552Z 01O 09:12:46.137 INFO  Sensor IaC Kubernetes Sensor [iac] (done) | time=757ms
+2026-11-03T09:12:45.800585Z 01O 09:12:46.138 INFO  Sensor IaC Docker Sensor [iac]
+2026-11-03T09:12:45.800618Z 01O 09:12:46.275 INFO  1 source file to be analyzed
+2026-11-03T09:12:45.800651Z 01O 09:12:46.349 INFO  1/1 source file has been analyzed
+2026-11-03T09:12:45.800684Z 01O 09:12:46.349 INFO  Sensor IaC Docker Sensor [iac] (done) | time=211ms
+2026-11-03T09:12:45.800717Z 01O 09:12:46.350 INFO  Sensor IaC hadolint report Sensor [iac]
+2026-11-03T09:12:45.800750Z 01O 09:12:46.350 INFO  Sensor IaC hadolint report Sensor [iac] (done) | time=1ms
+2026-11-03T09:12:45.800948Z 01O 09:12:46.368 INFO  Sensor Java Config Sensor [iac] (done) | time=10ms
+2026-11-03T09:12:47.200331Z 01O 09:12:46.368 INFO  Sensor JavaScript/TypeScript analysis [javascript]
+2026-11-03T09:12:47.200364Z 01O 09:12:46.754 INFO  Detected os: Linux arch: amd64 alpine: false. Platform: LINUX_X64
+2026-11-03T09:12:47.200397Z 01O 09:12:46.755 INFO  Deploy location /builds/example/project/.sonar/js/node-runtime, tagetRuntime: /builds/example/project/.sonar/js/node-runtime/node,  version: /builds/example/project/.sonar/js/node-runtime/version.txt
+2026-11-03T09:12:50.400781Z 01O 09:12:50.398 INFO  Using embedded Node.js runtime.
+2026-11-03T09:12:50.400814Z 01O 09:12:50.398 INFO  Using Node.js executable: '/builds/example/project/.sonar/js/node-runtime/node'.
+2026-11-03T09:12:53.400166Z 01O 09:12:53.459 INFO  Memory configuration: OS (64396 MB), Docker (4096 MB), Node.js (2096 MB).
+2026-11-03T09:12:53.400199Z 01O 09:12:53.564 INFO  WebSocket client connected on /ws
+2026-11-03T09:12:53.400232Z 01O 09:12:53.568 INFO  Plugin version: [11.4.1.34873]
+2026-11-03T09:12:54.700512Z 01O 09:12:53.579 WARN  Invalid character encountered in file /builds/example/project/internal/api/docsui/swagger-ui-bundle.js at line 2 for encoding UTF-8. Please fix file content or configure the encoding to be used using property 'sonar.sourceEncoding'.
+2026-11-03T09:12:56.200884Z 01O 09:12:56.398 INFO  Some of the project files were automatically excluded because they looked like generated code. Enable debug logging to see which files were excluded. You can disable bundle detection by setting sonar.javascript.detectBundles=false
+2026-11-03T09:12:56.700219Z 01O 09:12:56.633 INFO  Using generated tsconfig.json file using wildcards /tmp/tsconfig-xl123l.json
+2026-11-03T09:12:56.700252Z 01O 09:12:56.638 INFO  Found 1 tsconfig.json file(s): [/tmp/tsconfig-xl123l.json]
+2026-11-03T09:12:56.700285Z 01O 09:12:56.639 INFO  0 source files to be analyzed
+2026-11-03T09:12:56.700318Z 01O 09:12:56.639 INFO  0/0 source files have been analyzed
+2026-11-03T09:12:57.200717Z 01O 09:12:56.651 INFO  Sensor JavaScript/TypeScript analysis [javascript] (done) | time=10283ms
+2026-11-03T09:12:57.200750Z 01O 09:12:56.651 INFO  Sensor JavaScript inside YAML analysis [javascript]
+2026-11-03T09:12:57.200783Z 01O 09:12:56.679 INFO  No input files found for analysis
+2026-11-03T09:12:57.200882Z 01O 09:12:56.681 INFO  Sensor JavaScript inside YAML analysis [javascript] (done) | time=27ms
+2026-11-03T09:12:57.200915Z 01O 09:12:56.681 INFO  Sensor JavaScript inside HTML analysis [javascript]
+2026-11-03T09:12:57.200948Z 01O 09:12:56.693 INFO  2 source files to be analyzed
+2026-11-03T09:12:57.700281Z 01O 09:12:57.110 INFO  2/2 source files have been analyzed
+2026-11-03T09:12:57.700380Z 01O 09:12:57.119 INFO  Sensor JavaScript inside HTML analysis [javascript] (done) | time=433ms
+2026-11-03T09:12:57.700413Z 01O 09:12:57.120 INFO  Sensor CSS Rules [javascript]
+2026-11-03T09:12:57.700446Z 01O 09:12:57.131 INFO  4 source files to be analyzed
+2026-11-03T09:12:58.100779Z 01O 09:12:57.213 WARN  Failed to parse file file:///builds/example/project/web/assets/static/app.css, line 516, Unknown word /--bg-*//--border-*//--sp-*//--radius-*//
+2026-11-03T09:12:58.100812Z 01O 09:12:57.341 INFO  4/4 source files have been analyzed
+2026-11-03T09:12:58.100911Z 01O 09:12:57.343 INFO  Sensor CSS Rules [javascript] (done) | time=230ms
+2026-11-03T09:12:58.600244Z 01O 09:12:57.344 INFO  Sensor CSS Metrics [javascript]
+2026-11-03T09:12:58.600277Z 01O 09:12:57.478 INFO  Sensor CSS Metrics [javascript] (done) | time=136ms
+2026-11-03T09:12:58.600310Z 01O 09:12:57.479 INFO  Sensor TextAndSecretsSensor [text]
+2026-11-03T09:12:58.600343Z 01O 09:12:57.482 INFO  Available processors: 2
+2026-11-03T09:12:58.600376Z 01O 09:12:57.483 INFO  Using 2 threads for analysis.
+2026-11-03T09:12:59.600709Z 01O 09:12:58.153 INFO  Start fetching files for the text and secrets analysis
+2026-11-03T09:12:59.600742Z 01O 09:12:58.163 INFO  Using Git CLI to retrieve untracked files
+2026-11-03T09:12:59.600775Z 01O 09:12:58.169 WARN  Retrieving only language associated files, make sure to run the analysis inside a git repository to make use of inclusions specified via "sonar.text.inclusions"
+2026-11-03T09:12:59.600808Z 01O 09:12:58.171 INFO  Starting the text and secrets analysis
+2026-11-03T09:12:59.600841Z 01O 09:12:58.173 INFO  533 source files to be analyzed for the text and secrets analysis
+2026-11-03T09:13:01.100174Z 01O 09:13:00.936 WARN  Invalid character encountered in file /builds/example/project/internal/store/repo_store_misc_coverage_test.go at line 393 for encoding UTF-8. Please fix file content or configure the encoding to be used using property 'sonar.sourceEncoding'.
+2026-11-03T09:13:06.100507Z 01O 09:13:05.819 INFO  533/533 source files have been analyzed for the text and secrets analysis
+2026-11-03T09:13:06.100540Z 01O 09:13:05.824 INFO  Sensor TextAndSecretsSensor [text] (done) | time=7346ms
+2026-11-03T09:13:06.100573Z 01O 09:13:05.831 INFO  ------------- Run sensors on project
+2026-11-03T09:13:06.600906Z 01O 09:13:06.087 INFO  Sensor Zero Coverage Sensor
+2026-11-03T09:13:06.600939Z 01O 09:13:06.100 INFO  Sensor Zero Coverage Sensor (done) | time=16ms
+2026-11-03T09:13:06.600972Z 01O 09:13:06.101 INFO  ------------- Gather SCA dependencies on project
+2026-11-03T09:13:06.601005Z 01O 09:13:06.103 INFO  Dependency analysis skipped
+2026-11-03T09:13:06.601038Z 01O 09:13:06.175 INFO  SCM Publisher SCM provider for this project is: git
+2026-11-03T09:13:06.601071Z 01O 09:13:06.177 INFO  SCM Publisher 7 source files to be analyzed
+2026-11-03T09:13:07.100404Z 01O 09:13:06.923 INFO  SCM Publisher 7/7 source files have been analyzed (done) | time=745ms
+2026-11-03T09:13:07.100437Z 01O 09:13:07.024 INFO  CPD Executor 1 file had no CPD blocks
+2026-11-03T09:13:07.100470Z 01O 09:13:07.025 INFO  CPD Executor Calculating CPD for 184 files
+2026-11-03T09:13:07.600803Z 01O 09:13:07.257 INFO  CPD Executor CPD calculation finished (done) | time=233ms
+2026-11-03T09:13:07.600836Z 01O 09:13:07.263 INFO  SCM revision ID '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b'
+2026-11-03T09:13:08.601169Z 01O 09:13:08.173 INFO  Analysis report generated in 823ms, dir size=12.5 MB
+2026-11-03T09:13:10.101502Z 01O 09:13:09.930 INFO  Analysis report compressed in 1749ms, zip size=5.4 MB
+2026-11-03T09:13:10.601835Z 01O 09:13:10.495 INFO  Analysis report uploaded in 566ms
+2026-11-03T09:13:10.601868Z 01O 09:13:10.503 INFO  ------------- Check Quality Gate status
+2026-11-03T09:13:10.601901Z 01O 09:13:10.506 INFO  Waiting for the analysis report to be processed (max 600s)
+2026-11-03T09:13:25.102234Z 01O 09:13:24.633 INFO  QUALITY GATE STATUS: PASSED - View details on [MASKED]dashboard?id=example-project
+2026-11-03T09:13:25.602567Z 01O 09:13:25.257 INFO  Analysis total time: 58.595 s
+2026-11-03T09:13:25.602600Z 01O 09:13:25.259 INFO  SonarScanner Engine completed successfully
+2026-11-03T09:13:26.102933Z 01O 09:13:25.755 INFO  EXECUTION SUCCESS
+2026-11-03T09:13:26.102966Z 01O 09:13:25.757 INFO  Total time: 1:13.409s
+2026-11-03T09:13:26.602299Z 01O 
+2026-11-03T09:13:26.702312Z 01O 09:13:26.601 INFO  Server id: 00000000-SYNTHETIC0000000000
+2026-11-03T09:13:26.702345Z 01O 09:13:26.604 INFO  Scanner configuration cached in /builds/example/project/.scannerwork
+2026-11-03T09:13:26.902358Z 01O [32;1m$ go run ./ci/approval-gate[0;m
+2026-11-03T09:13:32.098753Z 01O approval-gate: FAIL — MR !1 nema pozadovane schvaleni (approved=false). Schval MR v GitLabu a spust pipeline znovu.
+2026-11-03T09:13:32.098778Z 01O exit status 1
+2026-11-03T09:13:32.098792Z 01O 
+2026-11-03T09:13:32.123452Z 00O [0;33mWARNING: Event retrieved from the cluster: 0/1 nodes are available: waiting for ephemeral volume controller to create the persistentvolumeclaim "runner-0abcdefg-project-1-concurrent-4-a1b2c3d4-builds". preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.[0;m
+2026-11-03T09:13:32.201517Z 00O section_end:1793697212:step_script
+2026-11-03T09:13:32.201529Z 00O+[0Ksection_start:1793697212:archive_cache
+2026-11-03T09:13:32.201536Z 00O+[0K[0K[36;1mUploading cache for coverage-report[0;m[0;m
+2026-11-03T09:13:32.703001Z 01O Saved cache coverage-report: /builds/example/project/.gitlab-ci-cache/coverage-report.zip
+2026-11-03T09:13:32.703044Z 01O [32;1mWARNING: file does not exist[0;m
+2026-11-03T09:13:33.004117Z 00O section_end:1793697213:archive_cache
+2026-11-03T09:13:33.004129Z 00O+[0Ksection_start:1793697213:cleanup_file_variables
+2026-11-03T09:13:33.104607Z 00O+[0K[0K[36;1mCleaning up project directory and file based variables[0;m[0;m
+2026-11-03T09:13:34.502230Z 01O 
+2026-11-03T09:13:34.502282Z 00O section_end:1793697214:cleanup_file_variables
+2026-11-03T09:13:34.502285Z 00O+[0K
+2026-11-03T09:13:34.560051Z 00O [31;1mERROR: Job failed: command terminated with exit code 1[0;m
+2026-11-03T09:13:34.566057Z 00O [0;m

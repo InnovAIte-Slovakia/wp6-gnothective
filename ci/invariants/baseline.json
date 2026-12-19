@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "note": "Ratchet baseline for the deterministic complexity invariants (prompt/manifest byte caps, reason markers, decision points, status mutators). Values are measured on the branch named in the change that bumps them. Raising a metric requires a waiver (issue ID + expiry) in waivers[] or a compensating reduction of another metric in the same change, so every movement of this file is a reviewable ratchet step. Metric definitions: ci/invariants/main.go.",
+  "metrics": {
+    "prompt_bytes": {
+      "value": 11146,
+      "cap": 11264
+    },
+    "manifest_bytes": {
+      "value": 5138,
+      "cap": 5200
+    },
+    "reason_markers": {
+      "value": 58
+    },
+    "decision_points": {
+      "value": 1217
+    },
+    "status_mutators": {
+      "value": 3
+    }
+  },
+  "waivers": [],
+  "_attribution": "Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash"
+}

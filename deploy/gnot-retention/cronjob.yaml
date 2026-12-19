@@ -1,0 +1,109 @@
+# cronjob.yaml — gnot-retention CronJob (retention design §DS-02).
+# §5 frozen spec: batch/v1 CronJob, schedule `17 3 * * *` + timeZone UTC
+# (neutral default, no DST transitions), concurrencyPolicy
+# Forbid (žiadne paralelné behy — denná retencia je sekvenčná operácia),
+# história 3 úspešné/3 neúspešné. jobTemplate: backoffLimit 2 (opakovanie celého
+# jobu pri neúspechu); restartPolicy Never je v POD template (one-shot, žiadne
+# reštarty pokusov — neúspešný beh = nový job po backoff).
+#
+# Reference manifest: this CronJob is a standalone deployment template, NOT part
+# of the Helm chart reconciled by ArgoCD — nothing rewrites its image reference.
+# The image is therefore fully qualified and immutably tagged: a bare repository
+# would render the mutable :latest, which makes rollbacks and audit trails
+# meaningless. Bump the tag together with the application release.
+# container cmd = binary argv `retention-run` (main.go dispatch, code int exit).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gnot-retention
+  labels:
+    app.kubernetes.io/name: gnothective-retention
+    app.kubernetes.io/component: retention-cronjob
+    app.kubernetes.io/part-of: gnothective
+spec:
+  schedule: "17 3 * * *"
+  timeZone: UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: gnot-retention
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            # Pod-level hardening: nebežíme ako root, read-only FS, žiadne
+            # pridelené kapacity, seccomp na RuntimeDefault (§5 + DHI base image).
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: gnot-retention
+              image: ghcr.io/innovaite-slovakia/wp6-gnothective:v1.0.0
+              command: ["/gnothective"]
+              args: ["retention-run"]
+              securityContext:
+                # Kontajner-level: drop ALL kapacity (privilege minimum),
+                # read-only koreňový FS (one-shot job nič nepíše na disk),
+                # allowPrivilegeEscalation false (žiadny setuid beh).
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                # §5: requests 100m/128Mi, limits 250m/256Mi. Retenčný beh je
+                # CPU-jemný (batch DELETE čaká na DB), pamäť držaná poolom.
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+              env:
+                # GNOT_DATABASE_URL = firebné tajomstvo, NIE v manifeste —
+                # SealedSecret (outside the scope of this manifest). Tu len
+                # odkaz keyRef; hodnota príde zo SealedSecret gnothective-db.
+                - name: GNOT_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: gnothective-db
+                      key: database-url
+                # §DS-02 parametre + §2.8 identity attrs (downward API).
+                - name: GNOT_RETENTION_DAYS
+                  value: "90"
+                - name: GNOT_EVENT_RETENTION_DAYS
+                  value: "30"
+                - name: GNOT_RETENTION_BATCH
+                  value: "500"
+                - name: GNOT_DEPLOY_ENV
+                  value: staging
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: POD_UID
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.uid
+                - name: POD_DEPLOYMENT_NAME
+                  valueFrom:
+                    # CronJob nemá Deployment; §2.8 vyžaduje tento attribute,
+                    # preto čítame workload-menovca z labelu kontajnera (meno
+                    # CronJobu). V Helm charte sa prehodí na reálny selector.
+                    fieldRef:
+                      fieldPath: metadata.labels['app.kubernetes.io/name']
+          # Rozdiel oproti dlho-bežiacemu deploymentu: retention je one-shot,
+          # preto nepotrebuje liveness/readiness sondy (job skončí = exit code).
+
+# Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash

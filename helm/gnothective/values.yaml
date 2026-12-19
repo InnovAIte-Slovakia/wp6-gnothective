@@ -1,0 +1,240 @@
+# values.yaml — gnothective Helm chart. Single source of truth
+# for image.tag: chart-bump (release stage) sets .image.tag to a full vX.Y.Z and
+# .version/.appVersion to TAG minus v (frozen-spec #3, E-V4 yq paths).
+#
+# These are CUSTOMER-NEUTRAL defaults — the chart must render for any cluster.
+# Deployment-specific values (image registry/repository, hostnames, endpoint
+# URLs, model ids, the corporate CA bundle, egress allowlists) belong in the
+# overlay that owns that deployment, never here. The ArgoCD staging overlay is
+# values-dev.yaml (excluded from the escrow export).
+#
+# image.registry + image.repository are concatenated by the gnothective.image
+# helper as "<registry>/<repository>"; leave registry empty when the repository
+# already carries a registry prefix.
+replicaCount: 1
+
+image:
+  registry: ""
+  repository: "gnothective"
+  # tag = concrete pin (SonarQube kubernetes:S6596): an empty tag
+  # renders as the mutable :latest. Default = last release (vX.Y.Z, chart-bump
+  # format); chart-bump overwrites it with the current CI_COMMIT_TAG and a
+  # deployment overlay pins a full commit SHA.
+  tag: "v1.0.0"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: gnothective
+  # automountServiceAccountToken: false is set on the pod — the backend does not
+  # call the Kubernetes API at runtime, which keeps the identity surface small.
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# Ingress exposure = Istio VirtualService only (no K8s Ingress) — architecture rev. 11.
+# The DNS name is deployment-specific: empty here, set by the overlay.
+istio:
+  ingress:
+    gateway: "istio-system/istio-gw"          # cluster-scoped gateway reference
+  virtualService:
+    enabled: false                            # chart contract: default false (frozen-spec #7)
+    host: ""                                  # set by the deployment overlay
+# K8s NetworkPolicy gate (deploy skill §1b NG variant): on clusters where the
+# platform team owns ingress policy, the app chart does not define it. default
+# true = chart contract for clusters with K8s NetworkPolicy enforcement
+# (frozen-spec #6 ingress-only scope); such deployments can disable it.
+networkPolicy:
+  enabled: true
+  # Namespace allowed to scrape /metrics: the selector matches the built-in
+  # kubernetes.io/metadata.name label, so any namespace name works.
+  monitoringNamespace: "observability"
+# Cilium egress CNP gate: some platforms define egress policy themselves (NG
+# variant) and the app chart must not. Template stays available for clusters
+# where the chart owns the CNP; default false (a cluster without the Cilium CRD
+# would break the whole ArgoCD sync, orbit precedent).
+ciliumNetworkPolicy:
+  enabled: false
+  # FQDN allowlist (TCP 443) — deployment-specific, therefore empty by default.
+  # Supply every HTTPS dependency of the backend when enabling the policy.
+  egressFQDNs: []
+# Custom TLS trust bundle (optional). Three ways, in precedence order:
+#   existingConfigMap — reference a ConfigMap that already exists in the cluster
+#                       (primary; nothing is rendered by the chart),
+#   pem               — inline PEM bundle via --set-file caBundle.pem=ca.pem,
+#   neither           — the pod keeps the image's system trust store.
+# key = key inside the ConfigMap, mounted file name and the file SSL_CERT_FILE
+# points at. A corporate CA bundle is NOT part of this repository.
+caBundle:
+  enabled: false
+  existingConfigMap: ""
+  pem: ""
+  key: "ca-bundle.crt"
+# SealedSecrets: a cluster without the SealedSecrets controller must keep this
+# off — a CR without its CRD breaks the whole ArgoCD sync. default true = chart
+# contract; deployments that manage plain Secrets themselves disable it.
+sealedSecrets:
+  enabled: true
+
+# Secret NAMES consumed by the Deployment via secretKeyRef. The keys inside the
+# Secrets are an application contract and stay fixed; only the names are
+# configurable. Defaults keep the historical gnothective-* names, so existing
+# installations render unchanged. If you rename one here, create that Secret
+# yourself (the chart-created SealedSecrets in sealedData keep the old names).
+secrets:
+  database:
+    existingSecret: gnothective-db
+  litellmKey:
+    existingSecret: gnothective-litellm-key
+  orbitDb:
+    existingSecret: gnothective-orbit-db
+  smtp:
+    existingSecret: gnothective-smtp
+  zabbix:
+    existingSecret: gnothective-zabbix
+  cursorHmac:
+    existingSecret: gnothective-cursor-hmac
+
+# 1 replica, concurrency=2 (architecture §2.8) => no HPA in this version.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+    # ephemeral-storage request (SonarQube kubernetes:S6897): the
+    # analyzer requires requests.ephemeral-storage specifically; the container
+    # has a read-only root FS, so ephemeral usage is minimal → 64Mi.
+    ephemeralStorage: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+# Probes (frozen-spec #4): liveness /healthz:8080 (never depends on a data
+# source), readiness /readyz:8080 (normal shape — the gate fails when the DB is
+# down, DEP-06).
+probes:
+  liveness:
+    path: /healthz
+    port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 15
+  readiness:
+    path: /readyz
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+# Non-secret GNOT_* config-layer variables read by internal/ code (config.go:40+).
+# Values = the defaults from the configuration contract (config.go:211+). Secrets are
+# NOT here — they go through sealedData + secretKeyRef (GNOT_LITELLM_KEY,
+# GNOT_DATABASE_URL, ORBIT_DB_DSN, GNOT_SMTP_*, Zabbix user/pass).
+# Empty endpoint values are placeholders: the deployment overlay supplies the
+# real ones, and the application falls back to its built-in defaults when unset.
+configMap:
+  data:
+    # Model ids: the aliases below are EXAMPLE overridable chart
+    # defaults for an OpenAI-compatible gateway endpoint — not a fixed routing
+    # catalog and not a customer binding. A deployment sets the model ids its
+    # own gateway exposes in the environment overlay; every value here is a
+    # default, and the chart renders whatever the overlay supplies.
+    GNOT_AGENT_MODEL: "deepseek-v4.1-flash"
+    GNOT_SEARCH_MODEL: "mimo-2.6-flash"
+    GNOT_ANALYZE_MODEL: "deepseek-v4.1-flash"
+    GNOT_AGENT_FALLBACK: "mimo-2.6-flash"
+    GNOT_SEARCH_FALLBACK: "glm-5.3"
+    # Verifier chain explicit = parity with the code default
+    # (modelconfig.defaultChains RoleVerify = {mimo-2.6-flash, glm-5.3-flash}).
+    # An empty value means "inherit the search env" (modelconfig.roleEnvInherit
+    # verify→search), which would keep the glm-5.3 lead primary as a verify
+    # fallback and detect the collision late via QuorumDegraded(). glm-5.3-flash
+    # is a separate catalog id; the lead primary is NOT a member of the verify
+    # chain by design (§2.3b — the verifier must not be the producer).
+    GNOT_VERIFY_MODEL: "mimo-2.6-flash"
+    GNOT_VERIFY_FALLBACK: "glm-5.3-flash"
+    GNOT_ANALYZE_FALLBACK: "mimo-2.6-flash"
+    # MCP servers and ingest sources are integration lists owned by the
+    # deployment overlay (empty = none configured by default).
+    GNOT_MCP_SERVERS: ""
+    # Ingest whitelist (#342): format `name[:label_filter]`, comma-separated.
+    # A bare name means NO environment filter, which is allowed only in local
+    # development (GNOT_DEPLOY_ENV=local-dev) — any other deployment REFUSES
+    # to start the pull loop until the source carries a filter, because an
+    # unfiltered source ingests findings from every environment writing
+    # service_name="orbit-agent" (local-dev agents polluted triage). Set
+    # `orbit-dev:deployment_environment_name="dev"` in the overlay.
+    GNOT_INGEST_SOURCES: ""
+    # SMTP recipient allowlist: an operational, non-secret knob, so
+    # it lives here and reaches the pod through envFrom.configMapRef — it does
+    # NOT belong in the gnothective-smtp Secret alongside host/port/from.
+    # Domains are matched case-insensitively. An EMPTY value is fail-closed
+    # (every recipient is rejected permanently) and never means "allow all".
+    # The reserved placeholder below admits example.com only: every real
+    # deployment sets its own domain in the overlay.
+    GNOT_SMTP_ALLOWED_DOMAINS: "example.com"
+    # STARTTLS verification name: empty = the relay host
+    # (GNOT_SMTP_HOST) is the name the relay certificate is verified against.
+    # Set it only when the relay presents a name that is absent from its own
+    # SAN/CN. Certificate verification is never disabled — this knob only
+    # chooses which name is checked.
+    GNOT_SMTP_TLS_SERVER_NAME: ""
+    # GUI base URL for direct links in notification e-mails (#359): the
+    # content links /investigations/<investigation>, /problems/<cluster> and
+    # /review-queue. An EMPTY value is fail-visible, not "link-less silence":
+    # the operator gets the fallback text instead of URLs, the startup logs
+    # exactly one WARN and gnothective_notify_links_total stays at zero, so a
+    # missing value is measurable. The overlay sets the deployment's GUI FQDN.
+    GNOT_UI_BASE_URL: ""
+    # Monitoring endpoint (address, not a secret) → ConfigMap. Empty by default;
+    # the overlay points it at the deployment's monitoring installation.
+    ZABBIX_BASE_URL: ""
+    GNOT_MAX_CONCURRENT: "2"
+    GNOT_BUDGET_TOKENS: "1000000"
+    GNOT_BUDGET_CALLS: "100"
+    GNOT_ACK_TTL_MAX: "24"
+    GNOT_DEPLOY_ENV: "staging"
+    GNOT_TEL_PROJECT: "ashlin"
+    GNOT_TEL_SERVICE_NAMESPACE: "gnothective"
+    GNOT_TEL_SERVICE_NAME: "gnothective-backend"
+    # OIDC issuer is deployment-specific (identity provider URL) → overlay.
+    GNOT_OIDC_ISSUER: ""
+    GNOT_OIDC_AUDIENCE: "gnothective-api"
+    GNOT_GUI_OIDC_CLIENT: "gnothective-gui"
+
+# SealedSecret data (secret contract): the value is NEVER
+# stored in the repo — these are placeholders; the real secret is encrypted
+# offline with kubeseal against the cluster certificate. Name scope per
+# frozen-spec #7.
+sealedData:
+  gnothective-litellm-key:
+    litellm-key: "REPLACE_WITH_SEALED_LITELLM_KEY"
+  gnothective-db:
+    database-url: "REPLACE_WITH_SEALED_DB_DSN"
+    # Optional dedicated DSN for DDL (migrations): it must be a
+    # direct host, not a pooler (migrate.go:221-251 ensureDirectDSN). The key is
+    # deliberately commented out: the deployment references it optional:true and
+    # Go then uses the GNOT_DATABASE_URL fallback ladder, so nothing breaks.
+    # migration-database-url: "REPLACE_WITH_SEALED_MIGRATION_DB_DSN"
+  gnothective-smtp:
+    host: "REPLACE_WITH_SEALED_SMTP_HOST"
+    port: "REPLACE_WITH_SEALED_SMTP_PORT"
+    from: "REPLACE_WITH_SEALED_SMTP_FROM"
+  gnothective-orbit-db:
+    dsn: "REPLACE_WITH_SEALED_ORBIT_DB_DSN"
+  # Primary Zabbix credentials = API key (owner decision,
+  # zabbix.go:109 key > user/password). The Secret carries an api-key key;
+  # user/password stay as a fallback branch for installations without a token —
+  # hence commented out (single source of truth = api-key).
+  gnothective-zabbix:
+    api-key: "REPLACE_WITH_SEALED_ZABBIX_API_KEY"
+    # user: "REPLACE_WITH_SEALED_ZABBIX_USER"
+    # password: "REPLACE_WITH_SEALED_ZABBIX_PASSWORD"
+  # Key for cursor (keyset pagination) HMAC. Without it the cursor
+  # endpoints return 500 (main.go:956-966); Go requires exactly 64 hex chars /
+  # 32 B (hexKeyVar, config.go:985-1004). Commented out = optional: the
+  # deployment references it optional:true, so both render and pod start work
+  # without it.
+  # gnothective-cursor-hmac:
+  #   cursor-hmac-key: "REPLACE_WITH_SEALED_CURSOR_HMAC_KEY"
+
+# Modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash (#359: GNOT_UI_BASE_URL v configMap.data — prázdny default je fail-visible cez fallback text, jeden WARN pri štarte a nulové série notify_links_total)
+# Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash

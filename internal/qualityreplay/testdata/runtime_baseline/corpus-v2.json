@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "corpus": "corpus-v2",
+  "corpus_digest": "8c58de993b5cf1bcf954342f4fcec9c261a21b5cfe26baf65af1a95ceeafea02",
+  "investigations": [
+    {
+      "investigation_id": "06fe7c32-03c1-f0d2-ea2f-20107714c7c9",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cd9-5d82-72c1-8791-b8ad199afc6d": "vacuous",
+        "01a16cd9-777b-7bce-8797-caefee28d855": "vacuous"
+      }
+    },
+    {
+      "investigation_id": "0a905e88-27c0-22ec-77f6-5004b0238e6c",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cb0-25a5-7bbe-9b37-dcda4daf4f1b": "partial"
+      }
+    },
+    {
+      "investigation_id": "0fbca14c-8066-a32d-23e3-b48be06135a7",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cda-f8e1-75cd-bde1-6d5d24f23b28": "partial",
+        "01a16cdb-6e0d-7193-88ef-a17ab34039d4": "partial",
+        "01a16cdb-7dd2-74cc-b6dc-90aa5a398a83": "partial"
+      }
+    },
+    {
+      "investigation_id": "130813ff-dd42-c0c1-50da-8b88dc636aab",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16d14-cf72-72ab-bbe4-009dba0705bf": "partial",
+        "01a16d14-d7e5-71b4-8b24-5f661968a7bd": "partial",
+        "01a16d14-db45-71a3-b0ea-8216142d7672": "partial"
+      }
+    },
+    {
+      "investigation_id": "197f4763-59e3-f416-a7f5-696608251730",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cf0-441c-7da4-bc4d-b7b307962385": "partial",
+        "01a16cf0-5b7b-7441-8ad6-2ae04a5df2a3": "partial",
+        "01a16cf1-5b6e-786c-ac1c-ea570e55e9f3": "partial",
+        "01a16cf2-4e43-7d28-b98b-99dc060d58fe": "partial"
+      }
+    },
+    {
+      "investigation_id": "1e22bfbc-1b7d-cd4e-fca4-399ebbfce093",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16ca7-2806-7a17-b0f8-b8c8e066688a": "partial",
+        "01a16ca7-5139-770c-bbbf-2f5a3e512e59": "partial",
+        "01a16ca7-92d1-78fa-a65f-e3d88b7ce663": "partial",
+        "01a16ca8-7bf9-7a85-9ca1-71494b0b7997": "partial"
+      }
+    },
+    {
+      "investigation_id": "2179a16f-d9f6-368f-ce97-34a524288080",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ]
+    },
+    {
+      "investigation_id": "392e989c-9d4b-2ede-2c2a-d2b0c0d70ed5",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16c91-a474-767d-8d05-813a8f1328ee": "partial",
+        "01a16c92-02a4-7cbd-ad5c-3124e64eee0c": "partial"
+      }
+    },
+    {
+      "investigation_id": "3fe52a09-1728-259b-11cd-d7f37f4f7343",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ]
+    },
+    {
+      "investigation_id": "453e5760-687a-4d9e-a448-024d2b72e5ee",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16ce2-786c-7f44-913e-1246f71af793": "vacuous",
+        "01a16ce2-92f2-7f2c-9214-1ad9c3eacb1e": "vacuous",
+        "01a16ce2-d7ea-784e-8d87-1454bd826c15": "vacuous"
+      }
+    },
+    {
+      "investigation_id": "4fea9bcc-61dc-9742-5ad7-bc2e27673d99",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ]
+    },
+    {
+      "investigation_id": "50b480b5-2f4f-db12-f60d-b108e3976211",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16c90-1a48-7aa2-809d-c1a9b54e1f64": "partial"
+      }
+    },
+    {
+      "investigation_id": "52ef4ba0-6220-dad3-6c48-cb136b711155",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ]
+    },
+    {
+      "investigation_id": "5ea01d71-72dc-1ca8-809b-371541938b3f",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "absence_kinds": {
+        "01a16c79-5969-7b62-8ee3-dadb5c0ccfcb": "vacuous"
+      }
+    },
+    {
+      "investigation_id": "6de7a28e-e789-b7d0-075d-1c245cef99e4",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "absence_kinds": {
+        "01a16d10-4b1f-7c72-9638-d0a8733b5142": "partial",
+        "01a16d10-7416-77f3-a656-dd649670d36f": "partial",
+        "01a16d10-8225-70a5-8ec5-b23bc45802ce": "falsifies_existence",
+        "01a16d10-cb5c-7565-922e-3f31d67b9d1b": "partial"
+      }
+    },
+    {
+      "investigation_id": "6f1a6e35-76b1-eafc-6dd8-7cf4fd7aed7a",
+      "status": "ELIMINATED_ALL",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cbe-8b67-7d15-8920-f61fb6b1f5d5": "vacuous",
+        "01a16cbe-a445-7c51-9356-9bfb15c29f2f": "vacuous",
+        "01a16cbe-fdd1-76b3-baab-8a6101fd8d9b": "vacuous",
+        "01a16cbf-099a-70c3-be97-4775091e6a59": "partial"
+      }
+    },
+    {
+      "investigation_id": "702f542f-420c-355f-38c0-f21891a31adc",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ]
+    },
+    {
+      "investigation_id": "780010a7-6985-1c80-a45d-475588ccc300",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "absence_kinds": {
+        "01a16d30-47d1-7b91-b253-dba096b994b8": "partial",
+        "01a16d30-746b-774f-bc60-e3a5b015ef3c": "partial",
+        "01a16d30-c10b-75e8-88f8-ed0ad2f13312": "partial",
+        "01a16d30-d64f-79ac-8157-9bb6ec38a8e7": "partial"
+      }
+    },
+    {
+      "investigation_id": "79f0a74d-529c-3130-4973-d3391af43145",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16d22-aacb-78f3-882e-45756360490f": "partial",
+        "01a16d22-c414-787b-a167-ff4c68b42e95": "falsifies_observable_behavior"
+      }
+    },
+    {
+      "investigation_id": "81b06eda-8737-f031-9e36-07174d2e8536",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16c70-5418-7004-a526-b948bc797b96": "partial",
+        "01a16c70-8627-76c4-8537-b9548209aa61": "partial"
+      }
+    },
+    {
+      "investigation_id": "8a18d9d5-3ff5-1205-bacb-21c97cf97309",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cf3-dba5-79f4-99f6-8477ffc4568f": "partial",
+        "01a16cf3-e59d-7871-b2ea-55b2f7d5c2ce": "partial",
+        "01a16cf3-ffea-7c70-a2ea-b6448150af45": "partial",
+        "01a16cf4-1135-7063-a4d8-9deb6fb0fd11": "partial",
+        "01a16cf4-5d6c-73dd-a320-284e766113f4": "partial"
+      }
+    },
+    {
+      "investigation_id": "940cbb09-a402-7a21-ddeb-0034bb22e5cc",
+      "status": "UNRESOLVED",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16d15-7299-7781-9a42-bd5a4f198ba4": "partial",
+        "01a16d15-da99-715e-ad55-8e9a0495ac28": "vacuous"
+      }
+    },
+    {
+      "investigation_id": "aeea3ed3-d3d9-cdd8-0edd-af80fe55f352",
+      "status": "UNRESOLVED",
+      "survivors": null
+    },
+    {
+      "investigation_id": "c11bae8f-d436-ecea-28b8-548846b1c273",
+      "status": "UNRESOLVED",
+      "survivors": null
+    },
+    {
+      "investigation_id": "ca7d3a69-a056-372b-7341-b289c85a14e2",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16cf5-dbdf-7c9b-a897-c75d094ba11e": "partial",
+        "01a16cf6-3906-7eaa-8ab9-e6d30155d406": "partial",
+        "01a16cf7-35ac-77a5-9579-78ae7a8a6172": "partial",
+        "01a16cf7-3cbd-7308-941a-b286ef6ec117": "partial"
+      }
+    },
+    {
+      "investigation_id": "ccf474e8-30e0-48e3-7546-1f52c9a9bbab",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2"
+      ],
+      "absence_kinds": {
+        "01a16d2b-c160-713c-a65b-ce41b9d24a5a": "partial",
+        "01a16d2b-c647-7a5e-8cc6-4f24d6032c72": "partial"
+      }
+    },
+    {
+      "investigation_id": "e7cc780f-027e-5e66-ea91-57b5bf82a568",
+      "status": "UNPROVEN",
+      "survivors": [
+        "H1",
+        "H2"
+      ],
+      "absence_kinds": {
+        "01a16d0b-f8a6-7463-b95f-b0cfca9bcc39": "partial",
+        "01a16d0c-0452-7d00-9a9a-32eaed564d6a": "partial"
+      }
+    },
+    {
+      "investigation_id": "fea8ef3a-e6fa-088c-30fc-f5e40c2795b7",
+      "status": "ELIMINATED_ALL",
+      "survivors": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "absence_kinds": {
+        "01a16c8b-89b5-78db-a898-3e54f6980df5": "falsifies_existence",
+        "01a16c8b-91c0-763b-bff8-7f634e263928": "vacuous"
+      }
+    }
+  ]
+}

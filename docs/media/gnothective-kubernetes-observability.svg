@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" width="1180" height="720" role="img" aria-labelledby="gnotK8sObsTitle gnotK8sObsDesc">
+  <title id="gnotK8sObsTitle">gnothective on Kubernetes: deployment objects and the observability flow</title>
+  <desc id="gnotK8sObsDesc">A white diagram with one Kubernetes cluster frame on the left containing the backend Deployment with its probes, the Service and Istio VirtualService, the ConfigMap and Secret references, the gnot-retention CronJob and the ingress NetworkPolicy. Arrows lead to an OpenTelemetry collector for traces, to Prometheus scraping the metrics port, and to Loki receiving JSON logs from stdout. Tempo, Prometheus and Loki feed one Grafana dashboard. A bottom band explains the degraded mode used when the collector is unavailable.</desc>
+  <!-- Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash -->
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: #ffffff; stroke: #666666; stroke-dasharray: 7 5; }
+    .part { fill: #dae8fc; stroke: #6c8ebf; }
+    .det { fill: #d5e8d4; stroke: #82b366; }
+    .ai { fill: #fff2cc; stroke: #d6b656; }
+    .journal { fill: #f8cecc; stroke: #b85450; }
+    .poly { fill: #e1d5e7; stroke: #9673a6; }
+    .repo { fill: #f5f5f5; stroke: #666666; }
+    text { font-family: Calibri, Arial, Helvetica, sans-serif; }
+    .h { font-size: 21px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12.5px; fill: #475569; }
+    .t { font-size: 13.5px; font-weight: 600; fill: #1f2933; }
+    .tt { font-size: 12.5px; font-weight: 600; fill: #1f2933; }
+    .s { font-size: 11.5px; fill: #334155; }
+    .lbl { font-size: 11px; fill: #475569; }
+    .ar { stroke: #475569; stroke-width: 1.5; fill: none; }
+  </style>
+  <defs>
+    <marker id="arrowK8s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="720"/>
+  <text class="h" x="40" y="44">Kubernetes deployment and observability flow</text>
+  <text class="sub" x="40" y="68">One namespace: Helm release, probes, the retention CronJob and the telemetry backends they feed.</text>
+
+  <rect class="frame" x="40" y="96" width="420" height="430" rx="8"/>
+  <text class="tt" x="56" y="120">Kubernetes cluster (one Helm release)</text>
+
+  <rect class="part" x="64" y="134" width="372" height="126" rx="6"/>
+  <text class="t" x="80" y="160">Deployment: backend pod</text>
+  <text class="s" x="80" y="182">probes /healthz and /readyz on 8080</text>
+  <text class="s" x="80" y="202">container port named metrics</text>
+  <text class="s" x="80" y="222">OTel SDK: traces, metrics, logs</text>
+  <text class="s" x="80" y="242">non-root, read-only root filesystem</text>
+
+  <rect class="part" x="64" y="276" width="180" height="68" rx="6"/>
+  <text class="tt" x="78" y="302">Service :8080</text>
+  <text class="s" x="78" y="322">VirtualService (Istio)</text>
+
+  <rect class="det" x="256" y="276" width="180" height="68" rx="6"/>
+  <text class="tt" x="270" y="302">ConfigMap + Secrets</text>
+  <text class="s" x="270" y="322">GNOT_* and secret refs</text>
+
+  <rect class="det" x="64" y="356" width="372" height="68" rx="6"/>
+  <text class="t" x="80" y="382">CronJob gnot-retention</text>
+  <text class="s" x="80" y="402">17 3 * * * UTC, Forbid</text>
+
+  <rect class="poly" x="64" y="436" width="180" height="68" rx="6"/>
+  <text class="tt" x="78" y="462">NetworkPolicy</text>
+  <text class="s" x="78" y="482">ingress 8080 only</text>
+
+  <rect class="det" x="256" y="436" width="180" height="68" rx="6"/>
+  <text class="tt" x="270" y="462">OTLP export</text>
+  <text class="s" x="270" y="482">HTTP :4318, /v1/traces</text>
+
+  <rect class="poly" x="530" y="110" width="200" height="100" rx="6"/>
+  <text class="t" x="546" y="136">OTel collector</text>
+  <text class="s" x="546" y="158">receives OTLP/HTTP</text>
+  <text class="s" x="546" y="178">routes traces to Tempo</text>
+  <text class="s" x="546" y="198">batches and retries</text>
+
+  <rect class="poly" x="800" y="110" width="300" height="80" rx="6"/>
+  <text class="t" x="816" y="138">Tempo</text>
+  <text class="s" x="816" y="160">trace storage</text>
+  <text class="s" x="816" y="180">OTLP receiver on 4318</text>
+
+  <rect class="poly" x="800" y="230" width="300" height="80" rx="6"/>
+  <text class="t" x="816" y="258">Prometheus</text>
+  <text class="s" x="816" y="280">scrapes /metrics on the cycle</text>
+  <text class="s" x="816" y="300">pod annotations define the target</text>
+
+  <rect class="poly" x="800" y="350" width="300" height="80" rx="6"/>
+  <text class="t" x="816" y="378">Loki</text>
+  <text class="s" x="816" y="400">JSON log lines from stdout</text>
+  <text class="s" x="816" y="420">parsed by the log collector</text>
+
+  <rect class="part" x="800" y="470" width="300" height="80" rx="6"/>
+  <text class="t" x="816" y="498">Grafana</text>
+  <text class="s" x="816" y="520">APP-GNOTHECTIVE dashboard</text>
+  <text class="s" x="816" y="540">one view across all four signals</text>
+
+  <path class="ar" d="M436,160 H524" marker-end="url(#arrowK8s)"/>
+  <text class="lbl" x="446" y="152">OTLP</text>
+
+  <path class="ar" d="M436,228 H760 V270 H794" marker-end="url(#arrowK8s)"/>
+  <text class="lbl" x="600" y="220">scrape /metrics</text>
+
+  <path class="ar" d="M436,250 H730 V390 H794" marker-end="url(#arrowK8s)"/>
+  <text class="lbl" x="500" y="242">JSON logs on stdout</text>
+
+  <path class="ar" d="M1100,150 H1120 M1100,270 H1120 M1100,390 H1120" />
+  <path class="ar" d="M1120,150 V510 H1106" marker-end="url(#arrowK8s)"/>
+
+  <rect class="det" x="40" y="556" width="1100" height="118" rx="8"/>
+  <text class="t" x="60" y="584">Degraded mode when the collector is unavailable</text>
+  <text class="s" x="60" y="608">One warning is logged at startup; no OTLP batch exporter is installed.</text>
+  <text class="s" x="60" y="630">Spans stay in memory, so traceId and spanId still correlate log lines.</text>
+  <text class="s" x="60" y="652">Metrics on /metrics and JSON logs on stdout are unaffected.</text>
+
+  <rect class="part" x="40" y="690" width="16" height="11"/>
+  <text class="lbl" x="62" y="700">participating component</text>
+  <rect class="det" x="230" y="690" width="16" height="11"/>
+  <text class="lbl" x="252" y="700">deterministic step or stored data</text>
+  <rect class="poly" x="470" y="690" width="16" height="11"/>
+  <text class="lbl" x="492" y="700">external provider or boundary</text>
+  <text class="lbl" x="720" y="700">Solid arrows show data flow; the dashed frame is the cluster boundary.</text>
+</svg>

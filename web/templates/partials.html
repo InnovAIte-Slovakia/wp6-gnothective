@@ -1,0 +1,490 @@
+{{/*
+  partials.html - standalone polling + inline-refresh partialy (P3 S4 +
+  G1, §6.1/§6.2). Definuje blocky "dashboardKPI", "problemsList",
+  "muteRulesTable", "configSections", "adminRuntime", "adminMaintenance" vykresľované
+  ako samostatná template-množina (r.partials, Funcs(guiFuncMap())) pre GET partial
+  route (handleGUIPartialDashboardKPI/handleGUIPartialProblems/gui_data.go +
+  handleGUIPartialMuteRules/handleGUIPartialConfigSections/handleGUIPartialAdminRuntime/
+  handleGUIPartialAdminMaintenance). Zároveň sú to JEDINÝ zdroj pravdy (single source
+  of truth, navHealthChip precedent): config.html volá {{ template "muteRulesTable" . }}
+  a {{ template "configSections" . }}, admin.html volá {{ template "adminRuntime" . }}
+  a {{ template "adminMaintenance" . }} — layout-embed aj standalone route zdieľajú ten
+  istý block. KAŽDÝ G1 block re-kreuje vlastný wrapper (id + hx-get + hx-trigger=
+  "<event> from:body" + hx-swap=outerHTML) aby listener prežil swap (rovnaký mechanizmus
+  ako #kpi-strip / #problems-list). Fragmenty, žiadny document wrapper (ExecuteTemplate
+  priamo block; pozor: token 'html' v komentároch tu spúšťa Web:S5254 — citovať bez
+  lomených zátvoriek). Server-render, polling/refresh rieši htmx (hx-get/hx-swap/
+  outerHTML), 0 biznis logiky v šablóne (D4).
+
+  M7 komponenty (vlna F1) — "m7-verdict-badge", "m7-band-tag",
+  "m7-inv-badge", "m7-ttl", "m7-review-kind-badge": tenké obaly nad guiFuncMap
+  funkciami (verdictBadge/bandTag/invBadge/ttlFmt/reviewKindBadge), takže šablóna
+  nesie 0 logiky. Prefix "m7-" je proti kolízii s existujúcimi partial názvami
+  (riziká/pasce: mitigácia prefixom).
+*/}}
+{{ define "dashboardKPI" }}
+{{ if .Payload.KPI }}
+{{ $sb := .Payload.Statusband }}
+{{/* Prehľad nad foldom: stavový pás + KPI rad 5 v JEDNOM
+     polling wrappri (15 s, outerHTML) — pás aj karty sa obnovujú spolu, takže
+     čísla v páse a v KPI rade nikdy nepochádzajú z dvoch okamihov. Tokeny pása
+     skladá server (guiStatusbandTokens / Tokens) — šablóna nevymýšľa text ani
+     farbu; horúce farby nesú tokeny s Hot príznakom (AK: ≤ 2 v páse).
+     v wall režime (.Payload.Wall) blok NEnesie vlastný polling
+     — wall.html obnovuje CELÝ #wall-root raz za 15 s (hx-select/hx-target
+     #wall-root), takže druhá súbežná obnova KPI pásu by bola zbytočný request
+     a druhý swap v tom istom cykle. Markup kariet aj pásu zostáva identický
+     (single source čísel platí v oboch režimoch). */}}
+<div id="dash-overview" class="dash-overview" data-testid="dash-overview"{{ if not .Payload.Wall }}
+     hx-get="/partials/dashboard-kpi" hx-trigger="every 15s" hx-swap="outerHTML"{{ end }}>
+  <section class="statusband{{ with $sb.StateClass }} {{ . }}{{ end }}" data-testid="statusband" aria-label="System state">
+  {{ range $i, $t := $sb.Tokens }}
+    <span class="sb-token{{ if $t.Hot }} sb-token--{{ $t.Hot }}{{ end }}"{{ if eq $i 0 }} title="{{ $sb.SystemStateTooltip }}"{{ end }} data-testid="statusband-token">{{ $t.Text }}</span>
+  {{ end }}
+  </section>
+  <section id="kpi-strip" class="kpi-strip" aria-label="Key performance indicators">
+{{ range .Payload.KPI }}
+  <a class="kpi-card{{ with .Tone }} kpi-card--{{ . }}{{ end }}" href="{{ .Href }}"{{ if .Tooltip }} title="{{ .Tooltip }}"{{ end }}{{ if .TestID }} data-testid="{{ .TestID }}-card"{{ end }}>
+    <span class="kpi-label">{{ .Label }}</span>
+    <span class="kpi-value"{{ if .TestID }} data-testid="{{ .TestID }}"{{ end }}>{{ .Value }}</span>
+    {{ if .Subtitle }}<span class="kpi-subtitle">{{ .Subtitle }}</span>{{ end }}
+  </a>
+{{ end }}
+  </section>
+</div>
+{{ end }}
+{{ end }}
+{{ define "problemsList" }}
+{{/* problems list section — single source of truth pre problems.html + standalone
+     polling route /partials/problems (P3 S4). Tento block RE-KREJE vlastný
+     #problems-list wrapper (id + polling hx-get s kanonickým query z
+     guiProblemsPollURL), aby hx-swap="outerHTML" fungoval opakovane (rovnaký
+     mechanizmus ako block "dashboardKPI" → #kpi-strip): po swape fragment opäť
+     nesie wrapper s id/hx, takže ďalší poll má čo nahradiť.
+     Obsahuje: validáčný Err banner (400 branch, HTML-first), ActionErr banner (mutačná
+     akcia), active filter chips (filter-echo), verdict-first tabuľku (
+     pruh P-band / Verdict / Inv / Zdroj-anchors / Výskytov / Trend / Posledný, ⚑ pending
+     review, fingerprint+score LEN v title riadku, stĺpec State odstránený, ⋯row-menu so
+     S3 hx-post wiring), empty state, next-cursor pagination. Nil-safe (prázdne Rows ⇒
+     empty state; prázdny NextCursor ⇒ žiadna pagination). $.Level = root (guiViewData),
+     row-menu = editor+ (ge $.Level 2).
+     Wrapper NESIE hx-include ani hx-vals. htmx 2 dedí hx-vals do
+     potomkov (hx-disinherit kryje len hx-include cesty), takže chip klik posielal
+     cursor podpísaný pre STARÝ filter (errCursorScope ⇒ 400, tichý no-op) a poll
+     s NextCursorom posúval stranu každých 15 s. Vlastný hx-get preto nesie presne
+     query URL stránky (vrátane cursora zobrazenej strany): poll = tá istá strana,
+     chip klik (bez cursora) = prvá strana nového výberu. Filtrovací formulár
+     (#problem-filters) je aj tak MIMO tohto wrapperu (problems.html). */}}
+<div id="problems-list" class="problems-list"
+     hx-get="{{ guiProblemsPollURL .Payload.Filters }}" hx-trigger="every 15s, refreshProblems from:body" hx-swap="outerHTML">
+{{ if .Payload.Err }}
+  <div class="error-banner" role="alert">Invalid query — {{ .Payload.Err }}</div>
+{{ end }}
+{{ if .Payload.ActionErr }}
+  <div class="error-banner" role="alert">Action failed — {{ .Payload.ActionErr }}</div>
+{{ end }}
+{{ $f := .Payload.Filters }}
+{{ if or $f.State $f.Flow $f.EntityHost $f.EntityIP $f.Band $f.Since $f.Sort $f.Limit }}
+<div class="filter-chips" aria-label="Active filters">
+  {{ if $f.State }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "state" }}?{{ $q }}{{ end }}" title="remove filter state: {{ $f.State }}">state: {{ $f.State }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.Flow }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "flow" }}?{{ $q }}{{ end }}" title="remove filter flow: {{ $f.Flow }}">flow: {{ $f.Flow }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.EntityHost }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "entity_host" }}?{{ $q }}{{ end }}" title="remove filter entity_host: {{ $f.EntityHost }}">entity_host: {{ $f.EntityHost }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.EntityIP }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "entity_ip" }}?{{ $q }}{{ end }}" title="remove filter entity_ip: {{ $f.EntityIP }}">entity_ip: {{ $f.EntityIP }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.Band }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "priority" }}?{{ $q }}{{ end }}" title="remove filter priority: {{ $f.Band }}">priority: {{ $f.Band }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.Since }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "since" }}?{{ $q }}{{ end }}" title="remove filter since: {{ $f.Since }}">since: {{ $f.Since }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.Sort }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "sort" }}?{{ $q }}{{ end }}" title="remove filter sort: {{ $f.Sort }}">sort: {{ $f.Sort }}<span aria-hidden="true"> ×</span></a>{{ end }}
+  {{ if $f.Limit }}<a class="chip filter-chip" href="/problems{{ with $q := guiProblemFilterQuery $f "limit" }}?{{ $q }}{{ end }}" title="remove filter limit: {{ $f.Limit }}">limit: {{ $f.Limit }}<span aria-hidden="true"> ×</span></a>{{ end }}
+</div>
+{{ end }}
+{{/* Segment chipy: band P1..P4 + ⚑ pending review + VŠETKO
+     a časové presety DNES/24H/7D/BEZ LIMITU. Číslo v chipe je pravdivý COUNT(*)
+     z jedného grupovaného count dotazu (Payload.Chips, D3) — nikdy počet riadkov
+     ukážky (zakázaný vzor K-8); nil Chips ⇒ „—" (úprimná absencia). Každý chip je
+     hx-get na partial (/partials/problems → nahradí #problems-list) + hx-push-url
+     na plnú URL (F5 readback) + href fallback bez JS. hx-disinherit="hx-include"
+     na riadku chipov zostáva ako obrana: odstránila hx-include/hx-vals
+     z wrappera #problems-list (filtre aj cursor nesie jeho vlastný hx-get), takže
+     dnes je to no-op — drží však kontrakt, keby niektorý predok hx-include znova
+     dostal (do URL chipu sa nesmú primiešať hodnoty filtrovacieho formulára —
+     duplicitné kľúče band/time/priority by prepli iný segment, než aký je v URL
+     chipu). */}}
+{{ $c := .Payload.Chips }}
+<div class="chips-toolbar" data-testid="problems-toolbar">
+<div class="seg-chips seg-chips--band" role="group" aria-label="P-band" hx-disinherit="hx-include">
+  <a data-testid="chip-band-P1" class="seg-chip seg-chip--p1{{ if eq $f.Band "P1" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "band" "P1" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "band" "P1" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "band" "P1" }}" hx-target="#problems-list" hx-swap="outerHTML" title="P1 — count in the current time window">P1 <span class="seg-chip-count">{{ if $c }}{{ $c.P1 }}{{ else }}—{{ end }}</span></a>
+  <a data-testid="chip-band-P2" class="seg-chip seg-chip--p2{{ if eq $f.Band "P2" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "band" "P2" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "band" "P2" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "band" "P2" }}" hx-target="#problems-list" hx-swap="outerHTML" title="P2 — count in the current time window">P2 <span class="seg-chip-count">{{ if $c }}{{ $c.P2 }}{{ else }}—{{ end }}</span></a>
+  <a data-testid="chip-band-P3" class="seg-chip seg-chip--p3{{ if eq $f.Band "P3" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "band" "P3" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "band" "P3" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "band" "P3" }}" hx-target="#problems-list" hx-swap="outerHTML" title="P3 — count in the current time window">P3 <span class="seg-chip-count">{{ if $c }}{{ $c.P3 }}{{ else }}—{{ end }}</span></a>
+  <a data-testid="chip-band-P4" class="seg-chip seg-chip--p4{{ if eq $f.Band "P4" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "band" "P4" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "band" "P4" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "band" "P4" }}" hx-target="#problems-list" hx-swap="outerHTML" title="P4 — count in the current time window">P4 <span class="seg-chip-count">{{ if $c }}{{ $c.P4 }}{{ else }}—{{ end }}</span></a>
+  <a data-testid="chip-review" class="seg-chip seg-chip--review{{ if $f.Review }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "review" "1" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "review" "1" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "review" "1" }}" hx-target="#problems-list" hx-swap="outerHTML" title="⚑ only problems with a pending review item">⚑ <span class="seg-chip-count">{{ if $c }}{{ $c.Review }}{{ else }}—{{ end }}</span></a>
+  <a data-testid="chip-all" class="seg-chip seg-chip--all{{ if eq $f.Band "" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "band" "" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "band" "" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "band" "" }}" hx-target="#problems-list" hx-swap="outerHTML" title="no band filter">ALL <span class="seg-chip-count">{{ if $c }}{{ $c.Total }}{{ else }}—{{ end }}</span></a>
+</div>
+<div class="seg-chips seg-chips--time" role="group" aria-label="Time window" hx-disinherit="hx-include">
+  <a data-testid="chip-time-dnes" class="seg-chip{{ if eq $f.Time "dnes" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "time" "dnes" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "time" "dnes" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "time" "dnes" }}" hx-target="#problems-list" hx-swap="outerHTML" title="calendar day in the configured time zone (from 00:00), not 24 h">Today</a>
+  <a data-testid="chip-time-24h" class="seg-chip{{ if eq $f.Time "24h" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "time" "24h" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "time" "24h" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "time" "24h" }}" hx-target="#problems-list" hx-swap="outerHTML" title="sliding window last_seen ≥ now − 24 h">24H</a>
+  <a data-testid="chip-time-7d" class="seg-chip{{ if eq $f.Time "7d" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "time" "7d" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "time" "7d" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "time" "7d" }}" hx-target="#problems-list" hx-swap="outerHTML" title="list default — sliding 7 days">7D</a>
+  <a data-testid="chip-time-all" class="seg-chip{{ if eq $f.Time "all" }} seg-chip--active{{ end }}" href="{{ guiSegmentURL $f "/problems" "time" "all" }}" hx-get="{{ guiSegmentURL $f "/partials/problems" "time" "all" }}" hx-push-url="{{ guiSegmentURL $f "/problems" "time" "all" }}" hx-target="#problems-list" hx-swap="outerHTML" title="no time filter">No limit</a>
+</div>
+<span class="seg-summary" data-testid="problems-shown-total">showing {{ .Payload.Shown }}{{ if $c }} of {{ .Payload.Total }}{{ else }} of —{{ end }}</span>
+<span class="seg-summary-note">fingerprint + score in tooltips</span>
+</div>
+{{ if .Payload.Rows }}
+<div class="panel problems-panel">
+<table class="table problems-table" data-testid="problems-table">
+  <thead data-testid="problems-head">
+    <tr>
+      <th scope="col" class="pband-cell" title="P-band (D1)"></th>
+      <th scope="col">Verdict</th>
+      <th scope="col" title="investigation state — closed ≠ resolved">Inv</th>
+      <th scope="col" title="⚑ = awaiting review">Source / anchors</th>
+      <th scope="col" class="num">Occurrences</th>
+      <th scope="col" class="num" title="orbit_event occurrences: 24h vs previous 24h">Trend</th>
+      <th scope="col" class="num">Last seen</th>
+      {{ if ge $.Level 2 }}<th title="Row actions" scope="col" class="row-menu-cell">⋯</th>{{ end }}
+    </tr>
+  </thead>
+  <tbody>
+  {{ range .Payload.Rows }}
+    {{ $a := guiAnchorsCell .Anchors }}
+    {{/* riadok otvára panel vlastnou udalosťou "openDetail" — deleguje ju
+         app.js s guardom a,button,summary,input,select,textarea. Podmienkový
+         hx-trigger="click" s event filtrom htmx 2.0.11 kompiluje cez Function()/eval; platformová
+         CSP (script-src 'self' 'unsafe-inline', bez 'unsafe-eval', nastavená na
+         ingressu MIMO repa) ho zhodí EvalError-om a htmx trigger pridá BEZ strážcu →
+         klik na ⋯/Investigate/Acknowledge otvorí aj panel. Vlastná udalosť = žiadny
+         eval, strážca funguje rovnako lokálne aj na dev/prod. */}}
+    <tr data-row data-testid="problem-row" data-id="{{ .ID }}" data-band="{{ .Band }}"
+        hx-get="/problems/{{ .ID }}" hx-target="#detail-panel" hx-swap="outerHTML"
+        hx-push-url="{{ guiProblemPanelURL $f .ID }}"
+        hx-trigger="openDetail"
+        hx-disinherit="hx-include"
+        title="fingerprint {{ .Fingerprint }} · score {{ guiScore .PriorityScore }} · occurrences ×{{ .RecurrenceCount }} · 24h: {{ .Occ24h }} · prev. 24h: {{ .OccPrev24h }}">
+      <td class="pband-cell" data-testid="problem-row-band"><span class="pband-bar pband-{{ .Band }}" aria-hidden="true"></span>{{ bandTag .Band }}</td>
+      <td data-testid="problem-row-verdict">{{ if .Verdict }}{{ verdictBadge .Verdict }}{{ else }}<span class="verdict-none">—</span>{{ end }}</td>
+      <td data-testid="problem-row-inv">{{ if .InvestigationState }}{{ invBadge .InvestigationState }}{{ else }}— inv{{ end }}</td>
+      <td class="anchors" data-testid="problem-row-anchors" title="{{ $a.Title }}">{{ if .HasPendingReview }}<span class="flagmark" title="⚑ awaiting review">⚑</span> {{ end }}<span class="anchors-text">{{ $a.Text }}</span></td>
+      <td class="num">×{{ .RecurrenceCount }}</td>
+      <td class="num" data-testid="problem-row-trend">{{ guiTrend . }}</td>
+      <td class="num">{{ guiTimeHTML .LastSeen }} <a class="row-detail-link" href="/problems/{{ .ID }}">detail</a></td>
+      {{ if ge $.Level 2 }}
+      <td class="row-menu-cell">
+        <details class="row-menu">
+           <summary class="row-menu-btn" title="Row actions" aria-label="Row actions">⋯</summary>
+           <div class="row-menu-body">
+             <form method="post" action="/problems/{{ .ID }}/investigate" class="row-menu-ack" hx-post="/problems/{{ .ID }}/investigate" hx-target="#toast-stack" hx-swap="beforeend">
+               <button type="submit" class="row-menu-item" data-row-action="investigate" title="Start investigation">Investigate</button>
+             </form>
+             <form method="post" action="/problems/{{ .ID }}/acknowledge" class="row-menu-ack" hx-post="/problems/{{ .ID }}/acknowledge" hx-target="#toast-stack" hx-swap="beforeend">
+               <input type="hidden" name="kind" value="problem">
+               <label class="row-menu-field">TTL (h)
+                 <input type="number" name="ttl_hours" value="24" min="1" max="168" title="TTL hours">
+               </label>
+               <label class="row-menu-field">Note
+                 <input type="text" name="note" placeholder="optional note" title="Note">
+               </label>
+               <button type="submit" class="row-menu-item">Acknowledge</button>
+             </form>
+             <a class="row-menu-item" href="{{ guiProblemMuteURL .Anchors }}" title="Create a mute rule for the service/flow problem">Mute…</a>
+           </div>
+         </details>
+      </td>
+      {{ end }}
+    </tr>
+  {{ end }}
+  </tbody>
+</table>
+</div>
+{{ else }}
+<div class="empty"><p>No problems match the current filters.</p><a class="btn btn-ghost" href="/problems">Reset filters</a></div>
+  {{ end }}
+
+{{ if .Payload.NextCursor }}
+<p class="pagination">
+  <span class="pagination-prev" aria-disabled="true" title="keyset pagination only goes forward (the next page is in next-cursor)">← Prev</span>
+  {{ with $q := guiProblemFilterQuery .Payload.Filters "" }}
+  <a class="pagination-next" href="/problems?{{ $q }}&cursor={{ $.Payload.NextCursor }}">Next →</a>
+  {{ else }}
+  <a class="pagination-next" href="/problems?cursor={{ $.Payload.NextCursor }}">Next →</a>
+  {{ end }}
+</p>
+{{ end }}
+{{/* „+ ďalších": koľko riadkov ešte zostáva nad rámec aktuálnej
+     strany (Payload.More = Total − Shown, nikdy vymyslené číslo). Klik je
+     hx-get s next-cursorom na partial + push-url (F5 vráti tú istú stranu);
+     hx-disinherit zostáva obrana — wrapper #problems-list už hx-include nemá
+    , takže do URL kliku sa nesmie primiešať nič z predkov. */}}
+{{ if and .Payload.NextCursor (gt .Payload.More 0) }}
+{{ with $q := guiProblemFilterQuery .Payload.Filters "" }}
+<p class="pagination pagination-more">
+  <a data-testid="chip-more" class="seg-chip seg-chip--more" href="/problems?{{ $q }}{{ if $q }}&{{ end }}cursor={{ $.Payload.NextCursor }}" hx-get="/partials/problems?{{ $q }}{{ if $q }}&{{ end }}cursor={{ $.Payload.NextCursor }}" hx-push-url="/problems?{{ $q }}{{ if $q }}&{{ end }}cursor={{ $.Payload.NextCursor }}" hx-target="#problems-list" hx-swap="outerHTML" hx-disinherit="hx-include" title="next page; {{ $.Payload.More }} rows remaining">+ more ({{ $.Payload.More }})</a>
+</p>
+{{ end }}
+{{ end }}
+</div>
+{{ end }}
+{{ define "detailPanel" }}
+{{/* Bočný panel detailu problému (P-2 fallback §7.3). Renderujú
+     ho TRI cesty z jedného zdroja pravdy: problems.html (mount vedľa tabuľky,
+     prázdny hidden wrapper keď nič nie je vybrané), problem_detail.html (deep-link
+     s otvoreným panelom) a htmx fragment GET /problems/{id} pod HX-Request
+     (renderDetailPanelFragment, outerHTML swap do #detail-panel — wrapper sa
+     re-kreuje, rovnaký mechanizmus ako problemsList/muteRulesTable).
+     Obsah: band tag, fingerprint, score (LEN tu — tabuľka ho nemá), výskyty,
+     anchors, inline verdikt poslednej investigácie s odkazom na jej detail a ⚑
+     odkaz na review bod; akcie Investigate / Acknowledge s TTL / Mute… volajú
+     EXISTUJÚCE endpointy (actions.go/problemack.go) — žiadny nový endpoint.
+     ŽIADNE SSE: panel je statický fragment, live dáta až po re-selekte (§7.3). */}}
+{{ $d := .Detail }}
+{{ $lv := .Level }}
+<aside id="detail-panel" class="detail-panel panel" data-testid="detail-panel"{{ with $d.Problem }} data-id="{{ .ID }}"{{ end }}>
+{{ if $d.Problem }}
+  {{ $p := $d.Problem }}
+  <div class="panel-h">
+    <span class="t">Problem detail</span>
+    <span class="r">Esc = close</span>
+    <button type="button" class="detail-panel-close" data-testid="detail-panel-close" data-close-detail-panel title="Close panel (Esc)" aria-label="Close problem detail">×</button>
+  </div>
+  <div class="detail-panel-body">
+  <div class="detail-panel-head">
+    <span class="detail-panel-band" data-testid="detail-panel-band">{{ bandTag $p.Band }}</span>
+    <code class="detail-panel-fingerprint" data-testid="detail-panel-fingerprint" title="{{ $p.Fingerprint }}" data-copy="{{ $p.Fingerprint }}">{{ $p.Fingerprint }}</code>
+  </div>
+  <dl class="kv detail-panel-kv">
+    <dt>Score</dt><dd data-testid="detail-panel-score">{{ guiScore $p.PriorityScore }}</dd>
+    <dt>Occurrences</dt><dd data-testid="detail-panel-occurrences">×{{ $p.RecurrenceCount }} <span class="detail-panel-window">(24 h {{ $p.Occ24h }} · prev 24 h {{ $p.OccPrev24h }})</span></dd>
+    <dt>Last seen</dt><dd>{{ guiTimeHTML $p.LastSeen }}</dd>
+  </dl>
+  <div class="inline-verdict detail-panel-verdict" data-testid="detail-panel-verdict">
+    {{ if $d.LastInvestigation }}
+      <span class="chip state-{{ guiDash $d.LastInvestigation.State }}">{{ guiDash $d.LastInvestigation.State }}</span>
+      <a href="/investigations/{{ $d.LastInvestigation.ID }}" data-testid="detail-panel-investigation-link" title="Open the latest investigation detail">{{ $d.LastInvestigation.VerdictText }}</a>
+    {{ else }}
+      <span class="verdict-none">— inv</span>
+    {{ end }}
+  </div>
+  {{ if $d.ReviewID }}<div class="inline-verdict detail-panel-review">
+    <a class="flagmark" href="/review-queue?item={{ $d.ReviewID }}" data-testid="detail-panel-review-link" title="Open the review item in the review queue">⚑ Awaiting review</a>
+    <a class="detail-panel-review-go" href="/review-queue?item={{ $d.ReviewID }}" title="Open the review item in the review queue">→ resolve in review</a>
+  </div>{{ end }}
+  <div class="detail-panel-anchors" data-testid="detail-panel-anchors">
+    {{ if $d.Anchors }}
+    <ul class="anchor-chips">
+      {{ range $d.Anchors }}
+      <li><span class="anchor-chip" title="{{ .Type }}={{ .Value }}"><code>{{ .Type }}</code>=<code>{{ .Value }}</code></span></li>
+      {{ end }}
+    </ul>
+    {{ else }}
+    <p class="placeholder">No anchors (—).</p>
+    {{ end }}
+  </div>
+  {{ if ge $lv 2 }}
+  <div class="action-bar detail-panel-actions" aria-label="Problem actions">
+    <form method="post" action="/problems/{{ $p.ID }}/investigate" hx-post="/problems/{{ $p.ID }}/investigate" hx-target="#toast-stack" hx-swap="beforeend">
+      <button type="submit" class="btn btn-primary">Investigate</button>
+    </form>
+    <details class="row-menu action-menu">
+      <summary class="btn" title="Acknowledge this problem">Acknowledge ▾</summary>
+      <div class="row-menu-body">
+        <form method="post" action="/problems/{{ $p.ID }}/acknowledge" class="row-menu-ack" hx-post="/problems/{{ $p.ID }}/acknowledge" hx-target="#toast-stack" hx-swap="beforeend">
+          <input type="hidden" name="kind" value="problem">
+          <label class="row-menu-field">TTL (h)
+            <input type="number" name="ttl_hours" value="24" min="1" max="168">
+          </label>
+          <label class="row-menu-field">Note
+            <input type="text" name="note" placeholder="optional note">
+          </label>
+          <button type="submit" class="row-menu-item">Acknowledge</button>
+        </form>
+      </div>
+    </details>
+    <a class="btn btn-warn" href="{{ guiProblemMuteURL $p.Anchors }}" title="Create a mute rule for the service/flow problem (outside /api/v1)">Mute…</a>
+  </div>
+  {{ end }}
+  </div>
+{{ else }}
+  <p class="placeholder">{{ if $d.Err }}{{ $d.Err }}{{ else }}Problem not available.{{ end }}</p>
+{{ end }}
+</aside>
+{{ end }}
+{{ define "muteRulesTable" }}
+{{/* mute rules list section — single source of truth pre config.html + standalone
+     route /partials/mute-rules-table (G1). Re-kreuje vlastný #mute-rules-table
+     wrapper (id + hx-get + hx-trigger="refreshMuteRules from:body" + hx-swap=outerHTML),
+     aby listener prežil swap (rovnaký mechanizmus ako #problems-list): po mute create/
+     delete handler nastaví HX-Trigger refreshMuteRules (bubbluje z #toast-stack na body),
+     section chytí event, GET-ne partial a nahradí sa čerstvou tabuľkou. $.Level = root
+     (guiViewData). Obsahuje: tabuľka (service/flow/severity wildcard, starts/ends, ttl,
+     permanent, created/expires, created_by) + per-row delete form (hx-post → #toast-stack)
+     + empty state. Nil-safe (prázdne MuteRules ⇒ empty state). */}}
+<section id="mute-rules-table" class="card"
+         hx-get="/partials/mute-rules-table" hx-trigger="refreshMuteRules from:body" hx-swap="outerHTML">
+  <h2>Mute rules</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Service</th><th>Flow</th><th>Severity</th>
+        <th>Starts</th><th>Ends</th><th>TTL h</th><th>Flag</th>
+        <th>Created</th><th>Expires</th><th>By</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {{ range .Payload.MuteRules }}
+      <tr>
+        <td>{{ if .Service }}{{ .Service }}{{ else }}<span title="wildcard — any value">*</span>{{ end }}</td>
+        <td>{{ if .Flow }}{{ .Flow }}{{ else }}<span title="wildcard — any value">*</span>{{ end }}</td>
+        <td>{{ if .Severity }}{{ .Severity }}{{ else }}<span title="wildcard — any value">*</span>{{ end }}</td>
+        <td>{{ guiTimeStrHTML .StartsAt }}</td>
+        <td>{{ guiTimeStrHTML .EndsAt }}</td>
+        <td>{{ .TTLHours }}</td>
+        <td>{{ if .Permanent }}<span class="badge">permanent</span>{{ else }}temporal{{ end }}</td>
+        <td>{{ guiTimeStrHTML .CreatedAt }}</td>
+        <td>{{ guiTimeStrHTML .ExpiresAt }}</td>
+        <td>{{ guiDash .CreatedBy }}</td>
+        <td class="row-actions">
+          <form method="post" action="/config/mute-rules/{{ .ID }}/delete" class="inline-form" hx-post="/config/mute-rules/{{ .ID }}/delete" hx-target="#toast-stack" hx-swap="beforeend">
+            <button type="submit" class="btn-danger" title="Delete this mute rule">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {{ else }}
+      <tr><td colspan="11" class="placeholder">No mute rules — empty list is valid.</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+</section>
+{{ end }}
+{{ define "configSections" }}
+{{/* config sections card-grid — single source of truth pre config.html + standalone
+     route /partials/config-sections (G1). Re-kreuje vlastný #config-sections
+     wrapper (id + hx-get + hx-trigger="refreshConfigSection from:body" + hx-swap=outerHTML),
+     aby listener prežil swap: po config save handler nastaví HX-Trigger refreshConfigSection,
+     card-grid sa nahradí čerstvými section kartami (doc/updatedBy/updatedAt z configControl).
+     $.Level = root (guiViewData). Obsahuje: section karty (JSON overlay textarea POST
+     /config/{section}, hx-post → #toast-stack) + else-vetva „config seam not wired". */}}
+<section id="config-sections" class="card-grid"
+         hx-get="/partials/config-sections" hx-trigger="refreshConfigSection from:body" hx-swap="outerHTML">
+{{ range .Payload.Sections }}
+  <section class="card">
+    <h2>{{ .Name }}</h2>
+    <p class="muted">Overlay document · last changed
+      {{ if .UpdatedBy }}{{ .UpdatedBy }}{{ else }}system{{ end }}
+      · {{ if .UpdatedAt }}{{ .UpdatedAt }}{{ else }}—{{ end }}</p>
+    <form method="post" action="/config/{{ .Name }}" class="stack" hx-post="/config/{{ .Name }}" hx-target="#toast-stack" hx-swap="beforeend">
+      <textarea name="doc" rows="8" spellcheck="false" placeholder='{}'>{{ .Doc }}</textarea>
+      <div class="card-actions">
+        <button type="submit" class="btn">Save {{ .Name }}</button>
+      </div>
+    </form>
+  </section>
+{{ else }}
+  <p class="placeholder">Config sections unavailable — config seam not wired.</p>
+{{ end }}
+</section>
+{{ end }}
+{{ define "adminRuntime" }}
+{{/* admin runtime card — single source of truth pre admin.html + standalone route
+     /partials/admin-runtime (G1, admin). Re-kreuje vlastný #admin-runtime
+     wrapper (id + hx-get + hx-trigger="refreshAdminRuntime from:body" + hx-swap=outerHTML),
+     aby listener prežil swap: po POST /admin/runtime handler nastaví HX-Trigger
+     refreshAdminRuntime, card sa nahradí čerstvým runtime profilom (max_concurrent atď).
+     $.Level = root (guiViewData). Obsahuje: kv current hodnôt (Runtime nil ⇒ „runtime
+     seam not wired") + max_concurrent set form (POST /admin/runtime, hx-post → #toast-stack). */}}
+<section id="admin-runtime" class="card"
+         hx-get="/partials/admin-runtime" hx-trigger="refreshAdminRuntime from:body" hx-swap="outerHTML">
+  <h2>Runtime</h2>
+  {{ if .Payload.Runtime }}
+  <dl class="kv">
+    <div><dt>max_concurrent</dt><dd>{{ .Payload.Runtime.MaxConcurrent }}</dd></div>
+    <div><dt>ingest interval (s)</dt><dd>{{ .Payload.Runtime.IngestIntervalSeconds }}</dd></div>
+    <div><dt>rate limit / min</dt><dd>{{ .Payload.Runtime.RateLimitPerMinute }}</dd></div>
+    <div><dt>maintenance</dt><dd>{{ if .Payload.Runtime.Maintenance }}paused{{ else }}running{{ end }}</dd></div>
+  </dl>
+  {{ else }}
+  <p class="placeholder">Runtime profile unavailable — runtime seam not wired.</p>
+  {{ end }}
+  <form method="post" action="/admin/runtime" class="stack inline" hx-post="/admin/runtime" hx-target="#toast-stack" hx-swap="beforeend">
+    <label>max_concurrent
+      <input type="number" name="max_concurrent" min="1" max="1000"
+             value="{{ if .Payload.Runtime }}{{ .Payload.Runtime.MaxConcurrent }}{{ end }}">
+    </label>
+    <button type="submit" class="btn">Set concurrency</button>
+  </form>
+</section>
+{{ end }}
+{{ define "adminMaintenance" }}
+{{/* admin maintenance card — single source of truth pre admin.html + standalone route
+     /partials/admin-maintenance (G1, admin). Re-kreuje vlastný
+     #admin-maintenance wrapper (id + hx-get + hx-trigger="refreshAdminMaintenance from:body"
+     + hx-swap=outerHTML), aby listener prežil swap: po POST /admin/maintenance handler
+     nastaví HX-Trigger refreshAdminMaintenance, card sa nahradí čerstvým stavom + checkboxom.
+     $.Level = root (guiViewData). Obsahuje: current state (Runtime nil ⇒ unknown) + toggle
+     form (POST /admin/maintenance, hx-post → #toast-stack). */}}
+<section id="admin-maintenance" class="card"
+         hx-get="/partials/admin-maintenance" hx-trigger="refreshAdminMaintenance from:body" hx-swap="outerHTML">
+  <h2>Maintenance</h2>
+  <p class="muted">Current state:
+    {{ if .Payload.Runtime }}{{ if .Payload.Runtime.Maintenance }}paused{{ else }}running{{ end }}
+    {{ else }}unknown{{ end }}</p>
+  <form method="post" action="/admin/maintenance" class="stack inline" hx-post="/admin/maintenance" hx-target="#toast-stack" hx-swap="beforeend">
+    <label class="checkbox"><input type="checkbox" name="enabled" value="on"{{ if .Payload.Runtime }}{{ if .Payload.Runtime.Maintenance }} checked{{ end }}{{ end }}> Enable maintenance pause</label>
+    <button type="submit" class="btn">Apply</button>
+  </form>
+</section>
+{{ end }}
+{{/* ---- M7 komponenty (vlna F1) --------------------------------
+     Tenké obaly nad guiFuncMap funkciami: žiadna logika v šablóne (D4), každý
+     badge nesie glyf AJ text (farba nikdy nie je jediný nositeľ významu).
+     Konzumenti volajú {{ template "m7-verdict-badge" .RootCauseStatus }} atď.;
+     m7-ttl berie guiTTLData{ExpiresAt *time.Time, Kind string} (nil +
+     unproven_finding ⇒ „bez expirácie"). Prefix "m7-" = ochrana proti kolízii
+     s existujúcimi partial názvami. */}}
+{{ define "m7-verdict-badge" }}
+{{ verdictBadge . }}
+{{ end }}
+{{ define "m7-band-tag" }}
+{{ bandTag . }}
+{{ end }}
+{{ define "m7-inv-badge" }}
+{{ invBadge . }}
+{{ end }}
+{{ define "m7-ttl" }}
+{{ ttlFmt .ExpiresAt .Kind }}
+{{ end }}
+{{ define "m7-review-kind-badge" }}
+{{ reviewKindBadge . }}
+{{ end }}
+{{ define "m7-evidence-pop" }}
+{{/* Popover excerptu dôkazu (vlna F3). Renderujú ho OBE
+     item-bound GET cesty (GET /review-queue/{id}/evidence/{evidence_id} a
+     GET /investigations/{id}/evidence/{evidence_id}) z jedného zdroja pravdy
+     (renderEvidencePop → partials množina, block "m7-evidence-pop"); UI-12 naň
+     naviaže klik v karte review cez hx-get. Plain HTML fragment — ŽIADNY inline
+     JS, žiadne hx-* atribúty (cieľ určuje volajúci).
+     Stav nesie server (Available/Empty/Unavailable) — šablóna nevynucuje
+     logiku: vlastný dôkaz ⇒ excerpt + identita (tool/ts/id), neznámy dôkaz
+     (retention) ⇒ „dôkaz nedostupný" (200), cudzí dôkaz/neznáma položka ⇒
+     rovnaký text (404). data-investigation = VÄZBA, ktorú testy overujú
+     (klik v karte A nikdy neukáže excerpt investigácie B, nález D). */}}
+<div class="m7-evidence-pop" data-testid="m7-evidence-pop"
+     data-evidence-id="{{ .EvidenceID }}"{{ if .InvestigationID }} data-investigation="{{ .InvestigationID }}"{{ end }}>
+{{ if .Available }}
+  <div class="m7-evidence-pop-head">
+    <code data-testid="m7-evidence-tool">{{ .Tool }}</code>
+    <time data-testid="m7-evidence-ts"{{ if .TsISO }} datetime="{{ .TsISO }}"{{ end }}>{{ .Ts }}</time>
+    <code data-testid="m7-evidence-id">{{ .EvidenceID }}</code>
+  </div>
+  <p class="m7-evidence-excerpt" data-testid="m7-evidence-excerpt">{{ .Excerpt }}</p>
+{{ else }}
+  <p class="placeholder" data-testid="{{ .StateTestID }}">evidence unavailable</p>
+{{ end }}
+</div>
+{{ end }}
+
+
+
+
+
+
+
+
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->
+

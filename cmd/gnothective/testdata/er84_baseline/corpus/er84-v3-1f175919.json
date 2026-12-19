@@ -1,0 +1,98 @@
+{
+  "_attribution": "Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash (issue #269/ER-84 STAGE-3b fixture korpus — real-tool replay)",
+  "evidence": [
+    {
+      "id": "ev-er84-v3-1f175919",
+      "query": "{service_name=\"orbit-agent\"}",
+      "raw_result": "baseline: 2026-11-08T09:30:00Z..2026-11-08T09:59:00Z series=\"{service_name=\\\"orbit-agent\\\"}\" delta=-12.000 z=-3.46 n=12 verdict_hint=COUNTER\n0 entries for {service_name=\"orbit-agent\"} in from 2026-11-08T10:00:00Z to 2026-11-08T10:29:00Z",
+      "result_hash": "sha256:er84-er84-v3-1f175919",
+      "tool": "loki_query",
+      "ts": "2026-11-08T10:30:00Z"
+    }
+  ],
+  "hypotheses": [
+    {
+      "evidence_ids": [
+        "ev-er84-v3-1f175919"
+      ],
+      "id": "h-er84-v3-1f175919-root",
+      "ord": 1,
+      "quoted_evidence": [],
+      "reason": null,
+      "status": "PROVEN",
+      "text": "Client 203.0.113.180 aborted the connection mid-transfer, causing broken pipe"
+    },
+    {
+      "eliminated_by": [
+        "ev-er84-v3-1f175919"
+      ],
+      "evidence_ids": [
+        "ev-er84-v3-1f175919"
+      ],
+      "id": "h-er84-v3-1f175919-rival",
+      "ord": 2,
+      "quoted_evidence": [],
+      "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+      "status": "ELIMINATED",
+      "text": "orbit flow is the consumer that stopped reading"
+    }
+  ],
+  "investigation_id": "er84-v3-1f175919",
+  "problem": {
+    "category": "er84-baseline-fixture",
+    "created_at": "2026-11-08T09:00:00Z",
+    "id": "p-er84-v3-1f175919",
+    "shared_anchors": [],
+    "updated_at": "2026-11-08T10:30:00Z"
+  },
+  "report": {
+    "confidence": 0.8,
+    "created_at": "2026-11-08T10:30:00Z",
+    "data_limited": false,
+    "data_limited_sources": [],
+    "id": "rep-er84-v3-1f175919",
+    "investigation_id": "er84-v3-1f175919",
+    "json": {
+      "hypotheses": [
+        {
+          "evidence_ids": [
+            "ev-er84-v3-1f175919"
+          ],
+          "id": "h-er84-v3-1f175919-root",
+          "ord": 1,
+          "quoted_evidence": [],
+          "reason": null,
+          "status": "PROVEN",
+          "text": "Client 203.0.113.180 aborted the connection mid-transfer, causing broken pipe"
+        },
+        {
+          "eliminated_by": [
+            "ev-er84-v3-1f175919"
+          ],
+          "evidence_ids": [
+            "ev-er84-v3-1f175919"
+          ],
+          "id": "h-er84-v3-1f175919-rival",
+          "ord": 2,
+          "quoted_evidence": [],
+          "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+          "status": "ELIMINATED",
+          "text": "orbit flow is the consumer that stopped reading"
+        }
+      ],
+      "root_cause": {
+        "confidence": 0.8,
+        "evidence_ids": [
+          "ev-er84-v3-1f175919"
+        ],
+        "statement": "Client 203.0.113.180 aborted the connection mid-transfer, causing broken pipe",
+        "status": "PROVEN"
+      }
+    },
+    "markdown": "# er84-v3-1f175919",
+    "quorum_degraded": false,
+    "root_cause_status": "PROVEN",
+    "verifier_verdict": "approved"
+  },
+  "schema_version": 1
+}

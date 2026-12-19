@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 870" role="img" aria-labelledby="title desc" width="1180" height="870">
+  <title id="title">gnothective system architecture</title>
+  <desc id="desc">Five layers of a Go service: signal sources feed a deterministic L1 to L5 triage funnel; investigations run as a budgeted agent loop; a citation gate and a second-model quorum verifier arbitrate the verdict; PostgreSQL stores problems, investigations, evidence and reports; REST, SSE and an HTMX GUI expose the system; OpenTelemetry and OIDC cut across all layers.</desc>
+  <!-- Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash -->
+  <rect x="0" y="0" width="1180" height="870" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+    .part { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.5; }
+    .det  { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.5; }
+    .ai   { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.5; }
+    .journal { fill: #f8cecc; stroke: #b85450; stroke-width: 1.5; }
+    .poly { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.5; }
+    .repo { fill: #f5f5f5; stroke: #666666; stroke-width: 1.5; }
+    text { font-family: Calibri, Arial, Helvetica, sans-serif; fill: #1f2430; }
+    .title { font-size: 22px; font-weight: bold; }
+    .sub   { font-size: 12.5px; fill: #4a5462; }
+    .lane  { font-size: 13px; font-weight: bold; fill: #3a4351; }
+    .t     { font-size: 13.5px; font-weight: bold; }
+    .s     { font-size: 12px; }
+    .edge  { stroke: #5b6472; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <text class="title" x="40" y="40">gnothective system architecture</text>
+  <text class="sub" x="40" y="62">Layered Go service: ingest to triage to investigation to verified verdict, with PostgreSQL as the system of record.</text>
+  <text class="lane" x="40" y="94">1 - Signal sources</text>
+  <g class="node">
+    <rect class="part" x="40" y="104" width="260" height="80" rx="8"/>
+    <text class="t" x="170" y="131" text-anchor="middle">Ingest adapters</text>
+    <text class="s" x="170" y="149" text-anchor="middle">event stream, log pull,</text>
+    <text class="s" x="170" y="167" text-anchor="middle">trace pull, dep probes</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="320" y="104" width="260" height="80" rx="8"/>
+    <text class="t" x="450" y="131" text-anchor="middle">L1 route</text>
+    <text class="s" x="450" y="149" text-anchor="middle">blacklist, state-track,</text>
+    <text class="s" x="450" y="167" text-anchor="middle">full triage + noise tag</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="600" y="104" width="260" height="80" rx="8"/>
+    <text class="t" x="730" y="131" text-anchor="middle">L2 fingerprint</text>
+    <text class="s" x="730" y="149" text-anchor="middle">anchor hash, SHA-256</text>
+    <text class="s" x="730" y="167" text-anchor="middle">prefix of 16 hex chars</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="880" y="104" width="260" height="80" rx="8"/>
+    <text class="t" x="1010" y="131" text-anchor="middle">L3 correlate</text>
+    <text class="s" x="1010" y="149" text-anchor="middle">typed adjacency pairs</text>
+    <text class="s" x="1010" y="167" text-anchor="middle">30-min window, merge-only</text>
+  </g>
+  <text class="lane" x="40" y="214">2 - Deterministic triage funnel (no model calls)</text>
+  <g class="node">
+    <rect class="det" x="40" y="222" width="204" height="92" rx="8"/>
+    <text class="t" x="142" y="255" text-anchor="middle">L1</text>
+    <text class="s" x="142" y="273" text-anchor="middle">route by flow type</text>
+    <text class="s" x="142" y="291" text-anchor="middle">tag noisy flows</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="264" y="222" width="204" height="92" rx="8"/>
+    <text class="t" x="366" y="255" text-anchor="middle">L2</text>
+    <text class="s" x="366" y="273" text-anchor="middle">fingerprint</text>
+    <text class="s" x="366" y="291" text-anchor="middle">dedup by anchors</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="488" y="222" width="204" height="92" rx="8"/>
+    <text class="t" x="590" y="255" text-anchor="middle">L3</text>
+    <text class="s" x="590" y="273" text-anchor="middle">correlate</text>
+    <text class="s" x="590" y="291" text-anchor="middle">merge-only clusters</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="712" y="222" width="204" height="92" rx="8"/>
+    <text class="t" x="814" y="255" text-anchor="middle">L4</text>
+    <text class="s" x="814" y="273" text-anchor="middle">score 0-1</text>
+    <text class="s" x="814" y="291" text-anchor="middle">bands P1 to P4</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="936" y="222" width="204" height="92" rx="8"/>
+    <text class="t" x="1038" y="255" text-anchor="middle">L5</text>
+    <text class="s" x="1038" y="273" text-anchor="middle">EWMA vs throughput</text>
+    <text class="s" x="1038" y="291" text-anchor="middle">alert, never drop</text>
+  </g>
+  <text class="lane" x="40" y="348">3 - Autonomous investigation</text>
+  <g class="node">
+    <rect class="ai" x="40" y="356" width="260" height="96" rx="8"/>
+    <text class="t" x="170" y="391" text-anchor="middle">Lead agent</text>
+    <text class="s" x="170" y="409" text-anchor="middle">plan, tool_call, finding,</text>
+    <text class="s" x="170" y="427" text-anchor="middle">final_report</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="320" y="356" width="260" height="96" rx="8"/>
+    <text class="t" x="450" y="391" text-anchor="middle">Search sub-agent</text>
+    <text class="s" x="450" y="409" text-anchor="middle">read-only tools,</text>
+    <text class="s" x="450" y="427" text-anchor="middle">evidence retrieval</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="600" y="356" width="260" height="96" rx="8"/>
+    <text class="t" x="730" y="400" text-anchor="middle">Analyze sub-agent</text>
+    <text class="s" x="730" y="418" text-anchor="middle">one synthesis step</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="880" y="356" width="260" height="96" rx="8"/>
+    <text class="t" x="1010" y="391" text-anchor="middle">Budget guard</text>
+    <text class="s" x="1010" y="409" text-anchor="middle">1M tokens, 100 calls,</text>
+    <text class="s" x="1010" y="427" text-anchor="middle">20 min wall clock</text>
+  </g>
+  <text class="lane" x="40" y="484">4 - Verification and verdict</text>
+  <g class="node">
+    <rect class="det" x="40" y="492" width="340" height="100" rx="8"/>
+    <text class="t" x="210" y="520" text-anchor="middle">Citation gate</text>
+    <text class="s" x="210" y="538" text-anchor="middle">every cited ID resolves</text>
+    <text class="s" x="210" y="556" text-anchor="middle">numeric + quote grounding</text>
+    <text class="s" x="210" y="574" text-anchor="middle">statement basis required</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="400" y="492" width="340" height="100" rx="8"/>
+    <text class="t" x="570" y="520" text-anchor="middle">Quorum verifier</text>
+    <text class="s" x="570" y="538" text-anchor="middle">second model, citation-only</text>
+    <text class="s" x="570" y="556" text-anchor="middle">phantom evidence =&gt; reject</text>
+    <text class="s" x="570" y="574" text-anchor="middle">collision =&gt; degraded</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="760" y="492" width="380" height="100" rx="8"/>
+    <text class="t" x="950" y="520" text-anchor="middle">Adjudicator</text>
+    <text class="s" x="950" y="538" text-anchor="middle">R2, R1, R3, R4, R5, R6</text>
+    <text class="s" x="950" y="556" text-anchor="middle">PROVEN, UNPROVEN, ELIMINATED_ALL</text>
+    <text class="s" x="950" y="574" text-anchor="middle">UNRESOLVED, POTENTIAL_CANDIDATE</text>
+  </g>
+  <text class="lane" x="40" y="622">5 - System of record and interfaces</text>
+  <g class="node">
+    <rect class="journal" x="40" y="630" width="330" height="92" rx="8"/>
+    <text class="t" x="205" y="654" text-anchor="middle">PostgreSQL</text>
+    <text class="s" x="205" y="672" text-anchor="middle">45 embedded migrations</text>
+    <text class="s" x="205" y="690" text-anchor="middle">problems, investigations,</text>
+    <text class="s" x="205" y="708" text-anchor="middle">evidence, reports, review queue</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="390" y="630" width="330" height="92" rx="8"/>
+    <text class="t" x="555" y="663" text-anchor="middle">Notification outbox</text>
+    <text class="s" x="555" y="681" text-anchor="middle">rules engine, tier state,</text>
+    <text class="s" x="555" y="699" text-anchor="middle">delivery with dead letters</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="740" y="630" width="200" height="92" rx="8"/>
+    <text class="t" x="840" y="663" text-anchor="middle">REST /api/v1</text>
+    <text class="s" x="840" y="681" text-anchor="middle">41 documented paths,</text>
+    <text class="s" x="840" y="699" text-anchor="middle">SSE streams</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="960" y="630" width="180" height="92" rx="8"/>
+    <text class="t" x="1050" y="663" text-anchor="middle">HTMX GUI</text>
+    <text class="s" x="1050" y="681" text-anchor="middle">server-rendered,</text>
+    <text class="s" x="1050" y="699" text-anchor="middle">vendored assets</text>
+  </g>
+  <text class="lane" x="40" y="758">Cross-cutting</text>
+  <g class="node">
+    <rect class="part" x="40" y="766" width="352" height="72" rx="8"/>
+    <text class="t" x="216" y="789" text-anchor="middle">OpenTelemetry</text>
+    <text class="s" x="216" y="807" text-anchor="middle">OTLP traces, metrics, JSON logs</text>
+    <text class="s" x="216" y="825" text-anchor="middle">identity set once at start-up</text>
+  </g>
+  <g class="node">
+    <rect class="poly" x="412" y="766" width="352" height="72" rx="8"/>
+    <text class="t" x="588" y="789" text-anchor="middle">OIDC and RBAC</text>
+    <text class="s" x="588" y="807" text-anchor="middle">PKCE session, JWT bearer</text>
+    <text class="s" x="588" y="825" text-anchor="middle">guest &lt; viewer &lt; editor &lt; admin</text>
+  </g>
+  <g class="node">
+    <rect class="repo" x="784" y="766" width="352" height="72" rx="8"/>
+    <text class="t" x="960" y="789" text-anchor="middle">Deployment artifact</text>
+    <text class="s" x="960" y="807" text-anchor="middle">single static Go binary</text>
+    <text class="s" x="960" y="825" text-anchor="middle">embedded templates and assets</text>
+  </g>
+  <polyline class="edge" points="450,184 450,218"/>
+  <polyline class="edge" points="730,184 730,218"/>
+  <polyline class="edge" points="1010,184 1010,218"/>
+  <polyline class="edge" points="480,314 480,352"/>
+  <polyline class="edge" points="800,314 800,352"/>
+  <polyline class="edge" points="1040,314 1040,352"/>
+  <polyline class="edge" points="570,452 570,488"/>
+  <polyline class="edge" points="950,452 950,488"/>
+  <polyline class="edge" points="570,592 570,626"/>
+  <polyline class="edge" points="990,592 990,626"/>
+  <polyline class="edge" points="300,722 300,762"/>
+  <polyline class="edge" points="800,722 800,762"/>
+</svg>

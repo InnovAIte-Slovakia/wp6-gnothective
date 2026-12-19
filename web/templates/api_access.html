@@ -1,0 +1,54 @@
+{{/*
+  api_access.html — view "/api-access" (variant 1).
+  MINIMUM REQUIRED ROLE: viewer+ (every logged-in role). The route and this
+  view are server-gated: issuer empty ⇒ handler 404 and the nav tab is not
+  rendered (.APIAccess from guiGuard).
+
+  VARIANT 1 (locked decision): the UI NEVER issues or displays a token.
+ gnothective has no API keys of its own — machine
+  identity is Keycloak client_credentials, humans use the existing login.
+  This page is a guide only: step-by-step zero-to-curl, the REAL token
+  endpoint derived server-side from the mounted issuer (never hardcoded
+  environment URLs), client-id hint, audience note and copy-to-clipboard
+  buttons wired through app.js [data-copy] delegation (NO inline JS).
+
+  Payload: guiAPIAccessData —
+    TokenURL  string  {issuer}/protocol/openid-connect/token
+    ClientID  string  gnothective-ci (hint for the realm admin)
+    Audience  string  gnothective-api (token aud check)
+    TokenCurl string  full client_credentials request (copy target)
+    APICurl   string  curl -H "Authorization: Bearer $TOKEN" … (copy target)
+*/}}
+{{ define "title" }}API access · gnothective{{ end }}
+{{ define "body" }}
+<h1 class="page-h1">API access <span class="sub">bearer token · Keycloak</span></h1>
+<section class="panel" data-testid="api-access">
+  <div class="panel-h"><h2 class="t">From zero to a working curl</h2><span class="r">client_credentials · TTL ~5 min</span></div>
+  <div class="panel-b">
+ <p class="muted">gnothective does not issue its own API keys. Machines obtain a bearer token from Keycloak with <code>client_credentials</code>; people use the existing web login. This page is a guide only — no token is issued or displayed here.</p>
+    <ol class="stack">
+      <li>
+        <strong>1. Service account client.</strong> Ask the realm admin for a confidential service-account client <code>{{ .Payload.ClientID }}</code> with the audience <code>{{ .Payload.Audience }}</code> and a realm role <code>gnothective:viewer</code> (or <code>gnothective:editor</code>).
+      </li>
+      <li>
+        <strong>2. Request a token.</strong> Use the realm token endpoint below. The secret stays in <code>$GNOT_CLIENT_SECRET</code>; never commit it.
+        <pre class="code-block" data-testid="api-access-token-curl"><code>{{ .Payload.TokenCurl }}</code></pre>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ .Payload.TokenCurl }}" data-testid="api-access-copy-token">Copy token request</button>
+      </li>
+      <li>
+        <strong>3. Call the API.</strong> Send the token as a bearer header. The call below targets a protected read endpoint (<code>/api/v1/problems</code>): without a token it answers <code>401 Unauthorized</code> (problem+json), with a valid one <code>200 OK</code> — that is what proves the token works.
+        <pre class="code-block" data-testid="api-access-api-curl"><code>{{ .Payload.APICurl }}</code></pre>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ .Payload.APICurl }}" data-testid="api-access-copy-curl">Copy curl</button>
+      </li>
+    </ol>
+    <div class="sprava-sec">
+      <h3 class="sprava-sec-h">TTL, rotation and errors</h3>
+      <p class="muted">Access tokens live ~5 minutes (realm setting <code>accessTokenLifespan</code>; verify yours in the realm admin console). Re-run step 2 before expiry; for continuous use, request a new token when the API answers <code>401</code>. Rotate the client secret in Keycloak, update <code>$GNOT_CLIENT_SECRET</code> and restart consumers.</p>
+      <p class="muted"><code>401 Unauthorized</code> — missing, expired or invalid token. <code>403 Forbidden</code> — valid token without the required role; the problem+json body names it in <code>required_role</code> (<code>viewer</code>, <code>editor</code>, <code>admin</code>).</p>
+      <p class="muted">Token endpoint: <code data-testid="api-access-token-url">{{ .Payload.TokenURL }}</code> · client <code>{{ .Payload.ClientID }}</code> · audience <code>{{ .Payload.Audience }}</code></p>
+    </div>
+  </div>
+</section>
+{{ end }}
+{{ template "layout" . }}
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->

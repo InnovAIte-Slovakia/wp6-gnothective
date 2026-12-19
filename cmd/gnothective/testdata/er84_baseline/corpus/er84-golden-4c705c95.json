@@ -1,0 +1,98 @@
+{
+  "_attribution": "Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash (issue #269/ER-84 STAGE-3b fixture korpus — real-tool replay)",
+  "evidence": [
+    {
+      "id": "ev-er84-golden-4c705c95",
+      "query": "litellm_deployment_success_responses_total{api_provider=\"hosted_vllm\"}",
+      "raw_result": "baseline: 2026-11-08T09:30:00Z..2026-11-08T09:59:00Z series=\"__name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\" delta=-1.133 z=-27008250468884440.00 n=29 verdict_hint=COUNTER\n2026-11-08T10:00:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:01:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:02:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:03:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:04:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:05:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:06:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:07:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:08:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:09:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:10:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:11:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:12:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:13:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:14:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:15:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:16:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:17:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:18:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:19:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:20:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:21:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:22:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:23:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:24:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:25:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:26:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:27:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:28:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\n2026-11-08T10:29:00Z | 0 | __name__=litellm_deployment_success_responses_total,api_provider=hosted_vllm\nmetric help: litellm_deployment_success_responses_total: (unavailable)",
+      "result_hash": "sha256:er84-er84-golden-4c705c95",
+      "tool": "prom_query",
+      "ts": "2026-11-08T10:30:00Z"
+    }
+  ],
+  "hypotheses": [
+    {
+      "evidence_ids": [
+        "ev-er84-golden-4c705c95"
+      ],
+      "id": "h-er84-golden-4c705c95-root",
+      "ord": 1,
+      "quoted_evidence": [],
+      "reason": null,
+      "status": "PROVEN",
+      "text": "hosted_vllm upstream model backends are unhealthy, degrading litellm model serving"
+    },
+    {
+      "eliminated_by": [
+        "ev-er84-golden-4c705c95"
+      ],
+      "evidence_ids": [
+        "ev-er84-golden-4c705c95"
+      ],
+      "id": "h-er84-golden-4c705c95-rival",
+      "ord": 2,
+      "quoted_evidence": [],
+      "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+      "status": "ELIMINATED",
+      "text": "Anchor IP 192.0.2.201 is a LoadBalancer/ingress address that is failing to route to litellm"
+    }
+  ],
+  "investigation_id": "er84-golden-4c705c95",
+  "problem": {
+    "category": "er84-baseline-fixture",
+    "created_at": "2026-11-08T09:00:00Z",
+    "id": "p-er84-golden-4c705c95",
+    "shared_anchors": [],
+    "updated_at": "2026-11-08T10:30:00Z"
+  },
+  "report": {
+    "confidence": 0.8,
+    "created_at": "2026-11-08T10:30:00Z",
+    "data_limited": false,
+    "data_limited_sources": [],
+    "id": "rep-er84-golden-4c705c95",
+    "investigation_id": "er84-golden-4c705c95",
+    "json": {
+      "hypotheses": [
+        {
+          "evidence_ids": [
+            "ev-er84-golden-4c705c95"
+          ],
+          "id": "h-er84-golden-4c705c95-root",
+          "ord": 1,
+          "quoted_evidence": [],
+          "reason": null,
+          "status": "PROVEN",
+          "text": "hosted_vllm upstream model backends are unhealthy, degrading litellm model serving"
+        },
+        {
+          "eliminated_by": [
+            "ev-er84-golden-4c705c95"
+          ],
+          "evidence_ids": [
+            "ev-er84-golden-4c705c95"
+          ],
+          "id": "h-er84-golden-4c705c95-rival",
+          "ord": 2,
+          "quoted_evidence": [],
+          "reason": "baseline comparison shows the state is new (|z|\u003e=3)",
+          "status": "ELIMINATED",
+          "text": "Anchor IP 192.0.2.201 is a LoadBalancer/ingress address that is failing to route to litellm"
+        }
+      ],
+      "root_cause": {
+        "confidence": 0.8,
+        "evidence_ids": [
+          "ev-er84-golden-4c705c95"
+        ],
+        "statement": "hosted_vllm upstream model backends are unhealthy, degrading litellm model serving",
+        "status": "PROVEN"
+      }
+    },
+    "markdown": "# er84-golden-4c705c95",
+    "quorum_degraded": false,
+    "root_cause_status": "PROVEN",
+    "verifier_verdict": "approved"
+  },
+  "schema_version": 1
+}

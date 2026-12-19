@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 910" role="img" aria-labelledby="title desc" width="1180" height="910">
+  <title id="title">Verdict state machine</title>
+  <desc id="desc">A report's claims pass the citation gate with numeric grounding, quote support and statement grounding, then an independent quorum verifier; the adjudicator applies ordered rules to produce exactly one verdict among PROVEN, UNPROVEN, ELIMINATED_ALL, UNRESOLVED and POTENTIAL_CANDIDATE. Downgrades are the only automatic transition, and unprovable but valuable findings reach the review queue for an operator decision.</desc>
+  <!-- Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash -->
+  <rect x="0" y="0" width="1180" height="910" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+    .part { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.5; }
+    .det  { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.5; }
+    .ai   { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.5; }
+    .journal { fill: #f8cecc; stroke: #b85450; stroke-width: 1.5; }
+    .poly { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.5; }
+    .repo { fill: #f5f5f5; stroke: #666666; stroke-width: 1.5; }
+    text { font-family: Calibri, Arial, Helvetica, sans-serif; fill: #1f2430; }
+    .title { font-size: 22px; font-weight: bold; }
+    .sub   { font-size: 12.5px; fill: #4a5462; }
+    .lane  { font-size: 13px; font-weight: bold; fill: #3a4351; }
+    .t     { font-size: 13.5px; font-weight: bold; }
+    .s     { font-size: 12px; }
+    .edge  { stroke: #5b6472; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <text class="title" x="40" y="40">Verdict state machine</text>
+  <text class="sub" x="40" y="62">Claims pass deterministic grounding and an independent quorum verifier before the adjudicator assigns exactly one verdict.</text>
+  <text class="lane" x="40" y="96">Verification input</text>
+  <g class="node">
+    <rect class="repo" x="40" y="104" width="240" height="100" rx="8"/>
+    <text class="t" x="160" y="141" text-anchor="middle">Report claims</text>
+    <text class="s" x="160" y="159" text-anchor="middle">statement + evidence IDs</text>
+    <text class="s" x="160" y="177" text-anchor="middle">produced by the lead</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="320" y="104" width="250" height="100" rx="8"/>
+    <text class="t" x="445" y="141" text-anchor="middle">Citation gate</text>
+    <text class="s" x="445" y="159" text-anchor="middle">per-claim PASS or FAIL</text>
+    <text class="s" x="445" y="177" text-anchor="middle">failures are recorded</text>
+  </g>
+  <g class="node">
+    <rect class="ai" x="610" y="104" width="250" height="100" rx="8"/>
+    <text class="t" x="735" y="141" text-anchor="middle">Quorum verifier</text>
+    <text class="s" x="735" y="159" text-anchor="middle">verify chain, one call,</text>
+    <text class="s" x="735" y="177" text-anchor="middle">citation-only mandate</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="900" y="104" width="240" height="100" rx="8"/>
+    <text class="t" x="1020" y="141" text-anchor="middle">Adjudicator</text>
+    <text class="s" x="1020" y="159" text-anchor="middle">single verdict authority,</text>
+    <text class="s" x="1020" y="177" text-anchor="middle">ordered rules R2, R1, R3-R6</text>
+  </g>
+  <text class="lane" x="40" y="240">Annotations</text>
+  <text class="lane" x="470" y="240">Grounding checks</text>
+  <g class="node">
+    <rect class="det" x="320" y="248" width="250" height="66" rx="8"/>
+    <text class="t" x="445" y="277" text-anchor="middle">Numeric grounding</text>
+    <text class="s" x="445" y="295" text-anchor="middle">numbers must occur in evidence</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="320" y="330" width="250" height="66" rx="8"/>
+    <text class="t" x="445" y="359" text-anchor="middle">Quote support</text>
+    <text class="s" x="445" y="377" text-anchor="middle">quoted text inside excerpt</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="320" y="412" width="250" height="66" rx="8"/>
+    <text class="t" x="445" y="441" text-anchor="middle">Statement grounding</text>
+    <text class="s" x="445" y="459" text-anchor="middle">basis required for claim</text>
+  </g>
+  <g class="node">
+    <rect class="poly" x="40" y="248" width="240" height="84" rx="8"/>
+    <text class="t" x="160" y="268" text-anchor="middle">Honest downgrade</text>
+    <text class="s" x="160" y="286" text-anchor="middle">PROVEN to UNRESOLVED</text>
+    <text class="s" x="160" y="304" text-anchor="middle">when an elimination</text>
+    <text class="s" x="160" y="322" text-anchor="middle">lacks counter-evidence</text>
+  </g>
+  <g class="node">
+    <rect class="poly" x="40" y="352" width="240" height="84" rx="8"/>
+    <text class="t" x="160" y="381" text-anchor="middle">Phantom evidence</text>
+    <text class="s" x="160" y="399" text-anchor="middle">hard reject, report</text>
+    <text class="s" x="160" y="417" text-anchor="middle">becomes UNRESOLVED</text>
+  </g>
+  <g class="node">
+    <rect class="poly" x="40" y="456" width="240" height="84" rx="8"/>
+    <text class="t" x="160" y="476" text-anchor="middle">Verifier collision</text>
+    <text class="s" x="160" y="494" text-anchor="middle">verify chain equals</text>
+    <text class="s" x="160" y="512" text-anchor="middle">producer: degraded,</text>
+    <text class="s" x="160" y="530" text-anchor="middle">PROVEN stands</text>
+  </g>
+  <g class="node">
+    <rect class="poly" x="40" y="560" width="240" height="84" rx="8"/>
+    <text class="t" x="160" y="589" text-anchor="middle">Unverified claims</text>
+    <text class="s" x="160" y="607" text-anchor="middle">degraded report,</text>
+    <text class="s" x="160" y="625" text-anchor="middle">routed to review</text>
+  </g>
+  <text class="lane" x="900" y="240">Verdicts</text>
+  <g class="node">
+    <rect class="det" x="900" y="248" width="240" height="76" rx="8"/>
+    <text class="t" x="1020" y="273" text-anchor="middle">PROVEN</text>
+    <text class="s" x="1020" y="291" text-anchor="middle">one verified survivor</text>
+    <text class="s" x="1020" y="309" text-anchor="middle">all rivals refuted</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="900" y="340" width="240" height="76" rx="8"/>
+    <text class="t" x="1020" y="365" text-anchor="middle">UNPROVEN</text>
+    <text class="s" x="1020" y="383" text-anchor="middle">two or more grounded</text>
+    <text class="s" x="1020" y="401" text-anchor="middle">survivors</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="900" y="432" width="240" height="76" rx="8"/>
+    <text class="t" x="1020" y="457" text-anchor="middle">ELIMINATED_ALL</text>
+    <text class="s" x="1020" y="475" text-anchor="middle">all hypotheses refuted</text>
+    <text class="s" x="1020" y="493" text-anchor="middle">with evidence</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="900" y="524" width="240" height="76" rx="8"/>
+    <text class="t" x="1020" y="549" text-anchor="middle">UNRESOLVED</text>
+    <text class="s" x="1020" y="567" text-anchor="middle">evidence does not</text>
+    <text class="s" x="1020" y="585" text-anchor="middle">settle the question</text>
+  </g>
+  <g class="node">
+    <rect class="det" x="900" y="616" width="240" height="76" rx="8"/>
+    <text class="t" x="1020" y="641" text-anchor="middle">POTENTIAL_CANDIDATE</text>
+    <text class="s" x="1020" y="659" text-anchor="middle">one supported candidate,</text>
+    <text class="s" x="1020" y="677" text-anchor="middle">a rival still open</text>
+  </g>
+  <g class="node">
+    <rect class="journal" x="900" y="716" width="240" height="84" rx="8"/>
+    <text class="t" x="1020" y="745" text-anchor="middle">Review Queue</text>
+    <text class="s" x="1020" y="763" text-anchor="middle">human confirmation,</text>
+    <text class="s" x="1020" y="781" text-anchor="middle">downgrade, reopen</text>
+  </g>
+  <text class="lane" x="40" y="828">Operator decisions</text>
+  <g class="node">
+    <rect class="part" x="40" y="836" width="260" height="52" rx="8"/>
+    <text class="t" x="170" y="867" text-anchor="middle">confirm</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="320" y="836" width="260" height="52" rx="8"/>
+    <text class="t" x="450" y="867" text-anchor="middle">downgrade</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="600" y="836" width="260" height="52" rx="8"/>
+    <text class="t" x="730" y="867" text-anchor="middle">reinvestigate</text>
+  </g>
+  <g class="node">
+    <rect class="part" x="880" y="836" width="260" height="52" rx="8"/>
+    <text class="t" x="1010" y="867" text-anchor="middle">close</text>
+  </g>
+  <polyline class="edge" points="280,154 316,154"/>
+  <polyline class="edge" points="570,154 606,154"/>
+  <polyline class="edge" points="860,154 896,154"/>
+  <polyline class="edge" points="445,204 445,244"/>
+  <polyline class="edge" points="445,314 445,326"/>
+  <polyline class="edge" points="445,396 445,408"/>
+  <polyline class="edge" points="1020,204 1020,244"/>
+  <polyline class="edge" points="1020,692 1020,712"/>
+  <polyline class="edge" points="1020,800 1020,824"/>
+</svg>

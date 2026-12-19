@@ -1,0 +1,26 @@
+{{/*
+  login.html - minimal login landing.
+
+  Standalone (pre-authentication): it does NOT extend layout.html because no
+  session/role exists yet. The button links to GET /login, which (S2) redirects
+  to the Keycloak authorize endpoint for client gnothective-gui, PKCE S256,
+  with state + nonce. NO external URLs: this page only references /login and the
+  embedded /static/app.css.
+*/}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · gnothective</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="login-box">
+    <h1>gnothective</h1>
+    <p class="muted">Sign in with Keycloak to continue.</p>
+    <a class="btn" href="/login">Sign in</a>
+  </div>
+</body>
+</html>
+<!-- Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash -->

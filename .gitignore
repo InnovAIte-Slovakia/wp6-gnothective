@@ -1,0 +1,18 @@
+# build artifacts
+/bin/
+/dist/
+*.log
+
+# local / env
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# editor
+.idea/
+.vscode/
+
+# csa knowledge store (phase 0 bootstrap; host-env specific)
+# Generated/modified by AI Kilo, used model litellm/glm-5.3
+ai_docs/

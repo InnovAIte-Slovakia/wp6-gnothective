@@ -1,0 +1,53 @@
+# networkpolicy.yaml — gnot-retention sieťová izolácia (retention design §DS-02).
+# §5 frozen spec: default-deny ingress (CronJob nikto
+# neiniciuje z klustra — beží z kube-scheduler, nie z inej služby), egress
+# povolený IBA DNS (kube-dns 53 UDP/TCP, aby si kontajner vyžiadal meno DB)
+# + TCP 5432 na Postgres (selektor app.kubernetes.io/name=postgres). Všetok
+# ostatný egress je zamietnutý — retention nepotrebuje žiadny iný výstup
+# (žiadny LLM, žiadne webhooky, žiadny Loki prístup z tohto jobu).
+#
+# staging poznámka (frozen spec): reálne selektory preberie Helm chart; tento
+# manifest je self-contained ukážka s overeným app.kubernetes.io/name=postgres
+# selectorom (kubeconform -strict 1.33.6 zelený).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gnot-retention
+  labels:
+    app.kubernetes.io/name: gnothective-retention
+    app.kubernetes.io/component: retention-cronjob
+    app.kubernetes.io/part-of: gnothective
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gnothective-retention
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  # default-deny ingress: prázdny ingress zoznam + policyType Ingress = žiadny
+  # prichádzajúci spoj nie je povolený (CronJob nemá ingress potrebu).
+  egress:
+    # DNS: kube-dns (kube-system, kľúč k8s-app=kube-dns) — 53 UDP aj TCP.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Postgres: iba 5432 na DB pody (selektor preberie Helm chart v stagingu).
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+
+# Generated/modified by AI csa-implementor, used model gti-litellm/deepseek-v4.1-flash

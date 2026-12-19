@@ -1,0 +1,50 @@
+{
+  "_attribution": "Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash (issue #269/ER-84 STAGE-3b fixture korpus — real-tool replay)",
+  "counts": {
+    "evidence_total": 6,
+    "hypotheses_total": 12,
+    "investigations_total": 6,
+    "with_report": 6
+  },
+  "db_provenance": "synthetic ER-84 baseline fixture (cmd/gnothective/testdata/er84_baseline) — NOT a frozen production corpus; windows replayed through the real runObsQuery",
+  "dump_tool": "hand-crafted synthetic fixture (issue #269/ER-84 STAGE-3b)",
+  "files": [
+    {
+      "bytes": 5476,
+      "file": "corpus/er84-golden-4c023a38.json",
+      "sha256": "0a285240d24e60a51a2ca95cbb414231414bc19f6706bb33f5cc56c6e6776347"
+    },
+    {
+      "bytes": 6509,
+      "file": "corpus/er84-golden-4c705c95.json",
+      "sha256": "442e12652afebaeec8af83b4f6e4468cfbfbe6cb09bba5f51da7a342bed70860"
+    },
+    {
+      "bytes": 5998,
+      "file": "corpus/er84-golden-5f4ee9d5.json",
+      "sha256": "3196937b0ee00cfad9beb7c42f7dd5134389c0a122fda0258756c90c71f8896f"
+    },
+    {
+      "bytes": 3112,
+      "file": "corpus/er84-v3-1f175919.json",
+      "sha256": "f90952c86ee1f8ce479acfb4ad946905e7e1e844303e167909d929dbb45ccd60"
+    },
+    {
+      "bytes": 5617,
+      "file": "corpus/er84-v3-b5511d52.json",
+      "sha256": "5afcfc6f862949fe308cb548ea5f5c8665f155693eea842efb73993dd027cc13"
+    },
+    {
+      "bytes": 6548,
+      "file": "corpus/er84-v3-e5e11c31.json",
+      "sha256": "59c847659065d384803ad06680a391d709239c026383936203762cdd4ed8c01c"
+    }
+  ],
+  "freeze_ts": "2026-11-08T10:30:00Z",
+  "metrics": {
+    "m3_denominator": 6
+  },
+  "population_policy": "synthetic: 6 investigations (5 golden-shaped + 1 v3); each rival is counter-cited by a measured baseline row",
+  "schema_version": 1,
+  "semantics_version": "absence-not-proof/v1"
+}

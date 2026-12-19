@@ -1,0 +1,63 @@
+<!-- Swagger UI shell for gnothective (S5).
+     Odvodené z swagger-ui-dist/index.html, ale vedomo skrátené na to, čo
+     reálne vendujeme: originál volá aj index.css, swagger-ui-standalone-preset.js
+     a swagger-initializer.js, pričom initializer míňa verejný petstore
+     dokument. V internom prostredí bez CDN nesmie súbor
+     odkazovať nič, čo v binárke nie je — preto sú tu len absolútne lokálne
+     cesty (/docs/*) a inline inicializátor s url /openapi.json z tej istej
+     binárky. Absolútne (nie ./) preto, že /docs sa obsluhuje priamo ako 200
+     (žiadne presmerovanie na /docs/) a z URL /docs by odkaz „./asset" rezolvoval
+     na /asset — teda mimo Mount a na 404.
+
+     Zámerné absencie: OAuth2 redirect (autentifikácia tu nie je), žiadny
+     standalone layout preset (ten pridáva horný pruh s URL entry boxom —
+     dokument je fixný, voľba zdroja by bola klamlivá sloboda), žiadny
+     externý CDN odkaz (test DocsIndexHasNoExternalReferences to stráži). -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>gnothective — Swagger UI</title>
+    <link rel="stylesheet" type="text/css" href="/docs/swagger-ui.css">
+    <link rel="icon" type="image/png" href="/docs/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="/docs/favicon-16x16.png" sizes="16x16">
+    <style>
+      /* Ekvivalent vendovaného index.css — inline, aby shell neodkazoval
+         na asset, ktorý sme nezvendorili. */
+      html {
+        box-sizing: border-box;
+        overflow: -moz-scrollbars-vertical;
+        overflow-y: scroll;
+      }
+      *,
+      *:before,
+      *:after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        background: #fafafa;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="/docs/swagger-ui-bundle.js" charset="UTF-8"></script>
+    <script charset="UTF-8">
+      // Vrstva 0 (guest): Swagger UI je verejný kúsok kontraktu, žiadny
+      // token tu netreba — RBAC vynucovanie rieši middleware.
+      // layout sa nenastavuje: bez standalone presetu ostáva BaseLayout,
+      // ktorý je súčasťou základného (apis) presetu v bundli.
+      window.onload = function () {
+        globalThis.ui = SwaggerUIBundle({
+          url: "/openapi.json",
+          dom_id: "#swagger-ui",
+          deepLinking: true,
+          presets: [SwaggerUIBundle.presets.apis],
+          plugins: [SwaggerUIBundle.plugins.DownloadUrl]
+        });
+      };
+    </script>
+    <!-- Generated/modified by AI Kilo Agent, used model gti-litellm/glm-5.3-flash -->
+  </body>
+</html>

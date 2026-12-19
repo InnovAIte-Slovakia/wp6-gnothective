@@ -1,0 +1,28 @@
+{{- if .Values.istio.virtualService.enabled }}
+{{/*
+Istio VirtualService — jediná vstupná expozícia gnothective (žiadny K8s Ingress).
+Gateway a host dodáva nasadenie cez Helm values (.Values.istio.*).
+timeout 900s = dlhšie LLM volania / SSE streamy. default false = chart kontrakt.
+*/}}
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: {{ include "gnothective.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "gnothective.labels" . | nindent 4 }}
+spec:
+  gateways:
+    - {{ .Values.istio.ingress.gateway | quote }}
+  hosts:
+    - {{ .Values.istio.virtualService.host | quote }}
+  http:
+    - route:
+        - destination:
+            host: {{ include "gnothective.name" . }}.{{ .Release.Namespace }}.svc.cluster.local
+            port:
+              number: {{ .Values.service.port }}
+      # LLM volania / SSE streamy môžu trvať minúty
+      timeout: 900s
+{{- end }}
+# Generated/modified by AI Kilo, used model litellm/glm-5.3

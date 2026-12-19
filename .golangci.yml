@@ -1,0 +1,33 @@
+# Generated/modified by AI Kilo, used model gti-litellm/deepseek-v4.1-flash
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # v2 default sada = errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - copyloopvar    # var shadowing v loopoch (Go 1.22+ sémantika)
+    - misspell       # preklepy v komentároch
+    - unconvert      # zbytočné konverzie typov
+    - unparam        # parametre funkcie nikdy nepoužité
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [errcheck, unparam]
+      - path: cmd/
+        linters: [errcheck]
+      # Slovenské slová v komentároch (proces, stratí…) — US-English slovník
+      # ich mylne vyhodnotí ako preklep; anglický ekvivalent nie je zamýšľaný.
+      - text: "`(proces|Proces|strat)` is a misspelling"
+        linters:
+          - misspell
+
+formatters:
+  enable:
+    - gofmt          # kanonické zarovnanie (taby)
+    - goimports      # zoskupenie importov: std / externé / lokálne
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/InnovAIte-Slovakia/wp6-gnothective

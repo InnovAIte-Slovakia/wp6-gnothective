@@ -1,0 +1,16 @@
+Gnothective is installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Next steps:
+- An empty image.tag renders the mutable :latest. Pin a concrete vX.Y.Z tag in
+  values.yaml (.image.tag) or with --set image.tag=<tag>; the release pipeline
+  bumps it together with Chart.yaml .version and .appVersion.
+- Encrypt the Secret values offline: run kubeseal --format yaml --cert <cluster.crt>
+  against the placeholders in templates/sealedsecrets.yaml. No secret value is
+  stored in the chart or in the repository.
+- One replica with concurrency=2 means this version ships without an HPA.
+- The NetworkPolicy allows ingress from the monitoring namespace
+  (networkPolicy.monitoringNamespace, default "observability") and from the
+  Istio ingress gateway. Confirm both selectors against your own cluster with
+  negative connectivity tests before relying on them.
+
+# Generated/modified by AI Kilo, used model litellm/glm-5.3
